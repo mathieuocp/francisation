@@ -1,0 +1,255 @@
+{
+  const $ = s => document.querySelector(s), app = $('#app');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[c]));
+  const P = p => p === null ? '—' : p + ' %';
+  const TYPES = { choix: 'Choix de réponse', trou: 'Mots manquants', assoc: 'Association', carte: 'Carte recto verso' };
+  const Q = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
+  const pointsDe = n => Object.keys(POINTS).filter(s => PAGES[n][s]);
+  const date = t => new Date(t).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' });
+  const image = s => /^\p{Extended_Pictographic}\uFE0F?$/u.test(s);
+  let S = { vue: 'entree' }, B = null, actions = {};
+
+  const lire = async () => { B = await D.lire(); };
+  const actives = () => QUESTIONS.filter(q => !B.retirees.includes(q.id));
+  async function dessiner(garderDefil) {
+    await lire(); const y = scrollY, f = document.activeElement?.id;
+    app.innerHTML = VUES[S.vue](); scrollTo(0, garderDefil ? y : 0);
+    if (f) document.getElementById(f)?.focus({ preventScroll: true });
+    if (S.vue === 'serie') $('#rep')?.focus();
+  }
+  const aller = o => { Object.assign(S, o); return dessiner(); };
+  const DEMO = '<p class="demo">Démonstration : élèves et résultats fictifs, gardés dans ce navigateur seulement.</p>';
+
+  /* Voix de l'appareil, en français, pour écouter l'énoncé. */
+  function dire(t) {
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/___/g, '…').replace(/\p{Extended_Pictographic}|[\u200d\uFE0F«»→]/gu, ' '));
+    u.lang = 'fr-CA'; u.rate = .85; const v = speechSynthesis.getVoices(); u.voice = v.find(x => x.lang.replace('_', '-') === 'fr-CA') || v.find(x => x.lang.startsWith('fr')) || null; speechSynthesis.speak(u);
+  }
+
+  const VUES = {
+    entree: () => `<div class="tete"><h1>Révision en francisation</h1></div>${DEMO}
+      <div class="entree">
+      <form class="carte" data-f="eleve"><h2>Élève</h2>
+        <label>Groupe<input id="c-groupe" autocomplete="off" required value="FRAN-1"></label>
+        <label>Initiales<input id="c-ini" autocomplete="off" required placeholder="ML1"></label>
+        <label>Code à 4 chiffres<input id="c-nip" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
+        <p class="err" id="e-eleve" role="alert" hidden></p><button class="p">Entrer</button></form>
+      <div><form class="carte" data-f="prof"><h2>Enseignant</h2>
+        <label>Code<input id="c-prof" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
+        <p class="err" id="e-prof" role="alert" hidden></p><button class="p">Entrer</button></form>
+      <div class="carte"><h2>Essayer sans code</h2><div class="rang">
+        ${[['AB1', 1], ['ML1', 2], ['ML2', 3], ['YT1', 4]].map(([i, n]) => `<button data-a="essai" data-v="${i}">Élève, niveau ${n}</button>`).join('')}
+        <button data-a="essaiProf">Enseignant</button></div></div></div></div>`,
+
+    eleve: () => {
+      const e = B.eleves.find(x => x.id === S.eleve), ts = B.tentatives.filter(t => t.e === e.id && t.n === e.niveau);
+      const ms = B.missions.filter(m => m.groupe === e.groupe && (!m.eleves.length || m.eleves.includes(e.id)) && !B.series.some(s => s.e === e.id && s.m === m.id));
+      return `<div class="tete"><div><h1>Bonjour ${esc(e.ini)}</h1><p style="margin:6px 0 0"><span class="niveau">Niveau ${e.niveau}</span></p></div><button data-a="sortir">Quitter</button></div>
+      ${ms.map(m => `<section class="carte"><h2>Mission : ${esc(m.titre)}</h2>${m.msg ? `<p>${esc(m.msg)}</p>` : ''}
+        <p class="doux">${m.nb} questions${m.echeance ? `, à faire avant le ${date(m.echeance + 'T12:00')}` : ''}</p><button class="p" data-a="mission" data-v="${m.id}">Commencer la mission</button></section>`).join('')}
+      <section class="carte grand"><h2>${NOTION.nom}</h2><p>10 questions de votre niveau.</p><button data-a="jouer" data-v="">Commencer</button></section>
+      <h2>Choisir un point</h2><div class="points">${pointsDe(e.niveau).map(s => { const m = C.maitrise(ts.filter(t => t.s === s));
+        return `<button data-a="jouer" data-v="${s}">${POINTS[s].nom}<span class="barre ${m.etat}"><i style="width:${m.p ?? 0}%"></i></span><span class="doux">${m.etat === 'peu' ? 'À découvrir' : m.etat === 'reussi' ? `Réussi, ${m.p} %` : `À travailler, ${m.p} %`}</span></button>`; }).join('')}</div>`;
+    },
+
+    serie: () => {
+      const s = S.serie, q = s.file[s.k], total = s.file.length;
+      const tete = `<div class="avance"><button data-a="arreter">Arrêter</button><div class="barre"><i style="width:${100 * s.k / total}%"></i></div><span>${s.k + 1} / ${total}</span></div>`;
+      const ecouter = 'speechSynthesis' in window && (q.t === 'carte' || /\p{L}/u.test(q.q || '')) ? `<button data-a="ecouter">Écouter</button>` : '';
+      const enonce = q.q ? `<p class="enonce">${esc(q.q).replace('___', `<span class="trou">${s.rep && !q.r ? esc(q.b) : '&nbsp;'}</span>`)}</p>` : '';
+      let corps;
+      if (q.t === 'carte') corps = `<div class="fiche"><p class="enonce">${esc(q.q)}</p>${s.verso ? `<p class="amorce">${esc(q.a)}</p>${s.exemple ? `<p>${esc(q.b)}</p>` : ''}` : ''}</div>
+        ${s.verso ? `<div class="rang">${s.exemple ? '' : '<button data-a="exemple">Voir un exemple</button>'}${ecouter}</div><p class="consigne" style="margin-top:18px">Répondre à voix haute, c’était…</p><div class="rang"><button class="p" data-a="auto" data-v="facile">Facile</button><button data-a="auto" data-v="revoir">À revoir</button></div>`
+          : `<p class="consigne">Répondez à voix haute, puis tournez la carte.</p><div class="rang"><button class="p" data-a="verso">Tourner la carte</button>${ecouter}</div>`}`;
+      else if (q.t === 'assoc') corps = `<div class="paires"><div>${s.g.map(i => `<button data-a="gauche" data-v="${i}" id="g${i}" ${s.faits.includes(i) ? 'disabled class="bon"' : s.sel === i ? 'class="sel" aria-pressed="true"' : ''}>${esc(q.p[i][0])}</button>`).join('')}</div>
+        <div>${s.dr.map(i => `<button data-a="droite" data-v="${i}" id="d${i}" ${s.faits.includes(i) ? 'disabled' : ''} class="${image(q.p[i][1]) ? 'img' : ''} ${s.faits.includes(i) ? 'bon' : s.rate === i ? 'faux' : ''}">${esc(q.p[i][1])}</button>`).join('')}</div></div>`;
+      else if (q.r) corps = `<form class="ecrire" data-f="ecrire"><input id="rep" aria-label="Votre réponse" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required value="${esc(s.rep?.texte)}" ${s.rep ? `disabled class="${s.rep.ok ? 'bon' : 'faux'}"` : ''}><button class="p" ${s.rep ? 'hidden' : ''}>Vérifier</button></form>`;
+      else corps = `<div class="choix ${q.t === 'trou' ? 'mots' : ''} ${s.opts.every(image) ? 'imgs' : ''}">${s.opts.map((o, i) => `<button data-a="repondre" data-v="${i}" ${s.rep ? 'disabled' : ''} class="${image(o) ? 'img' : ''} ${s.rep ? o === q.b ? 'bon' : o === s.rep.texte ? 'faux' : '' : ''}">${esc(o)}</button>`).join('')}</div>`;
+      return `<div class="serie">${tete}${q.t === 'carte' ? '' : `<div class="tete" style="margin:0"><p class="consigne">${esc(q.c)}</p>${ecouter}</div>${enonce}`}${corps}
+        ${s.rep ? `<div class="retour ${s.rep.ok ? '' : 'non'}"><p><b>${s.rep.ok ? '✓ Bonne réponse' : '✗ ' + (q.t === 'assoc' ? 'À revoir' : `La bonne réponse : ${esc(q.r ? q.r[0] : q.b)}`)}</b></p><p>${esc(q.x)}</p><button class="p" id="suite" data-a="suite">Continuer</button></div>` : ''}</div>`;
+    },
+
+    bilan: () => {
+      const s = S.serie, r = s.res;
+      return `<div class="serie"><h1>Série terminée</h1>${s.nb ? `<p class="score">${s.ok1} / ${s.nb}</p><p>bonnes réponses du premier coup</p>` : ''}
+      <ul class="liste">${pointsDe(s.niveau).filter(p => r[p]).map(p => `<li>${r[p][0] === r[p][1] ? '✓' : '↻'} <b>${POINTS[p].nom}</b> : ${r[p][0]} / ${r[p][1]}</li>`).join('')}</ul>
+      <div class="rang" style="margin-top:18px"><button class="p" data-a="jouer" data-v="">Nouvelle série</button><button data-a="accueil">Retour à l’accueil</button></div></div>`;
+    },
+
+    prof: () => `<div class="tete"><h1>Espace enseignant</h1><button data-a="sortir">Quitter</button></div>${DEMO}
+      <nav aria-label="Sections">${Object.entries(ONGLETS).map(([k, [n]]) => `<button data-a="onglet" data-v="${k}" ${S.onglet === k ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav>${ONGLETS[S.onglet][1]()}`
+  };
+
+  /* ───────── Espace enseignant ───────── */
+  const F = { groupe: 'g1', niveau: '', jours: '' };
+  const opt = (l, v) => l.map(([k, n]) => `<option value="${esc(k)}" ${String(k) === String(v) ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  const optGroupes = v => opt(B.groupes.map(g => [g.id, g.code]), v), optNiv = v => opt([1, 2, 3, 4].map(n => [n, 'Niveau ' + n]), v);
+  const filtres = () => `<div class="carte champs"><label>Groupe<select id="f-groupe" data-c="groupe">${opt([['', 'Tous']], F.groupe)}${optGroupes(F.groupe)}</select></label>
+    <label>Niveau<select id="f-niveau" data-c="niveau">${opt([['', 'Tous']], F.niveau)}${optNiv(F.niveau)}</select></label>
+    <label>Période<select id="f-jours" data-c="jours">${opt([['', 'Toute la période'], [7, '7 derniers jours'], [30, '30 derniers jours']], F.jours)}</select></label></div>`;
+  function donnees() {
+    const el = B.eleves.filter(e => (!F.groupe || e.groupe === F.groupe) && (!F.niveau || e.niveau === +F.niveau)).sort((a, b) => a.niveau - b.niveau || a.ini.localeCompare(b.ini));
+    const niv = Object.fromEntries(el.map(e => [e.id, e.niveau])), min = F.jours ? Date.now() - F.jours * 864e5 : 0;
+    return { el, ts: B.tentatives.filter(t => niv[t.e] === t.n && t.d >= min) };
+  }
+  const classe = m => m.etat === 'peu' ? 'c0' : m.p < 50 ? 'c1' : m.p < C.SEUIL ? 'c2' : m.p < 90 ? 'c3' : 'c4';
+  const nomEleve = e => esc(e.ini) + (F.groupe ? '' : ` <span class="doux">${esc(B.groupes.find(g => g.id === e.groupe).code)}</span>`);
+  const btEleve = e => `<button class="lien" data-a="fiche" data-v="${e.id}">${nomEleve(e)}</button>`;
+  const lignesPoints = (niveau, ts) => pointsDe(niveau).map(s => { const m = C.maitrise(ts.filter(t => t.s === s)); return `<div class="lig"><span>${POINTS[s].nom}</span><span class="barre ${m.etat}"><i style="width:${m.p ?? 0}%"></i></span><span>${m.etat === 'peu' ? 'Peu de réponses' : `${m.p} %, ${m.etat === 'reussi' ? 'réussi' : 'à travailler'}`}</span></div>`; }).join('');
+
+  const ONGLETS = {
+    eleves: ['Élèves', () => {
+      if (S.fiche) return fiche(B.eleves.find(e => e.id === S.fiche));
+      const { el, ts } = donnees(), st = C.stat(ts);
+      return `${filtres()}<div class="kpi">${[[new Set(ts.map(t => t.e)).size + ' / ' + el.length, 'élèves actifs'], [ts.length, 'exercices faits'], [P(st.ok), 'réussite'], [P(st.ok1), 'réussis du premier coup'], [st.dur === null ? '—' : st.dur + ' s', 'temps moyen par question']].map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join('')}</div>
+      <section class="carte"><div class="tete" style="margin:0"><h2>Résultats par élève</h2><button data-a="copier">Copier pour Excel</button></div>
+      <p class="doux">Résultats au niveau actuel. Choisissez un élève pour ouvrir sa fiche.</p>
+      <div class="defile"><table id="t-eleves"><thead><tr><th>Élève<th>Niveau<th>Exercices<th>Réussite<th>1<sup>er</sup> coup<th>Dernière activité<th>À travailler</tr></thead><tbody>${el.map(e => {
+        const x = ts.filter(t => t.e === e.id), s = C.stat(x), w = pointsDe(e.niveau).filter(p => C.maitrise(x.filter(t => t.s === p)).etat === 'travail');
+        return `<tr><td>${btEleve(e)}<td><select id="n-${e.id}" aria-label="Niveau de ${esc(e.ini)}" data-c="niv" data-v="${e.id}">${optNiv(e.niveau)}</select><td>${s.nb}<td>${P(s.ok)}<td>${P(s.ok1)}<td>${x.length ? date(Math.max(...x.map(t => t.d))) : '—'}<td>${w.map(p => POINTS[p].court).join(', ') || '—'}</tr>`; }).join('')}</tbody></table></div></section>`;
+    }],
+    points: ['Points difficiles', () => {
+      const { el, ts } = donnees(), er = C.erreurs(ts), pts = Object.keys(POINTS).filter(s => el.some(e => PAGES[e.niveau][s]));
+      const m = (e, s) => C.maitrise(ts.filter(t => t.e === e.id && t.s === s));
+      let detail = '';
+      if (S.point && pts.includes(S.point)) {
+        const g = { reussi: [], travail: [], peu: [] }; el.filter(e => PAGES[e.niveau][S.point]).forEach(e => g[m(e, S.point).etat].push(e));
+        detail = `<section class="carte" id="detail"><h2>${POINTS[S.point].nom}</h2><div class="trois">${[['travail', 'À travailler'], ['reussi', 'Réussi'], ['peu', 'Peu de réponses']].map(([k, n]) => `<div><h3 style="margin-top:0">${n} (${g[k].length})</h3><div class="puces">${g[k].map(e => `<button data-a="fiche" data-v="${e.id}">${nomEleve(e)}</button>`).join('') || '—'}</div></div>`).join('')}</div>
+        ${g.travail.length && F.groupe ? `<p style="margin:16px 0 0"><button class="p" data-a="cibler" data-v="${g.travail.map(e => e.id).join(',')}">Créer une mission pour ${g.travail.length > 1 ? `ces ${g.travail.length} élèves` : 'cet élève'}</button></p>` : ''}</section>`;
+      }
+      return `${filtres()}<section class="carte"><h2>Carte de chaleur : ${NOTION.nom.toLowerCase()}</h2><p class="doux">Réussite du premier coup sur les ${C.FENETRE} dernières réponses, au niveau actuel. Choisissez un point pour voir qui l’a réussi.</p>
+      ${el.length ? `<div class="defile"><table class="chaleur" id="chaleur"><thead><tr><th>Élève${pts.map(s => `<th><button data-a="point" data-v="${s}">${POINTS[s].court}</button>`).join('')}</tr></thead><tbody>${el.map(e => `<tr><th>${btEleve(e)} niv. ${e.niveau}${pts.map(s => { if (!PAGES[e.niveau][s]) return '<td class="c0" title="Pas au programme de ce niveau">·'; const x = m(e, s); return `<td class="${classe(x)}" title="${esc(e.ini)}, ${POINTS[s].nom} : ${x.n} réponse${x.n > 1 ? 's' : ''}">${x.etat === 'peu' ? '—' : x.p + ' %'}`; }).join('')}</tr>`).join('')}
+      <tr class="tot"><th>Ensemble${pts.map(s => { const x = C.stat(ts.filter(t => t.s === s)); return `<td>${P(x.ok1)}`; }).join('')}</tr></tbody></table></div>
+      <div class="legende"><span><i class="c1"></i>Moins de 50 %</span><span><i class="c2"></i>50 à 79 %</span><span><i class="c3"></i>80 à 89 %</span><span><i class="c4"></i>90 % et plus</span><span>— Moins de ${C.MIN} réponses</span><span>· Pas à ce niveau</span></div>` : '<p>Aucun élève pour ces filtres.</p>'}</section>${detail}
+      <section class="carte"><h2>Erreurs fréquentes</h2>${er.length ? `<ul class="liste">${er.map(x => `<li><b>${ERREURS[x.code].nom}</b> : ${x.nb} fois, ${x.el.length} élève${x.el.length > 1 ? 's' : ''}<br><span class="doux">${ERREURS[x.code].regle}</span></li>`).join('')}</ul>` : '<p>Aucune erreur reconnue pour ces filtres.</p>'}</section>`;
+    }],
+    missions: ['Missions', () => {
+      const M = S.mission ||= { groupe: F.groupe || B.groupes[0].id, points: [], eleves: [] }, el = B.eleves.filter(e => e.groupe === M.groupe).sort((a, b) => a.niveau - b.niveau || a.ini.localeCompare(b.ini));
+      return `<form class="carte" data-f="mission"><h2>Nouvelle mission</h2><p class="doux">Un même sujet pour tous. Chaque élève reçoit les questions de son niveau.</p>
+      <div class="champs"><label>Titre<input id="m-titre" required maxlength="60" value="${esc(M.titre ?? NOTION.nom)}"></label><label>Groupe<select id="m-groupe" data-c="mgroupe">${optGroupes(M.groupe)}</select></label>
+      <label>Nombre de questions<select id="m-nb">${opt([5, 8, 10, 12].map(n => [n, n]), M.nb ?? 8)}</select></label><label>Échéance (facultatif)<input id="m-date" type="date" value="${esc(M.echeance)}"></label></div>
+      <label style="margin-top:12px">Message aux élèves (facultatif)<input id="m-msg" maxlength="140" value="${esc(M.msg)}"></label>
+      <fieldset style="margin-top:16px"><legend>Points à travailler (aucun choix : tous)</legend><div class="cases">${Object.keys(POINTS).map(s => `<label><input type="checkbox" name="mp" value="${s}" ${M.points.includes(s) ? 'checked' : ''}>${POINTS[s].nom}</label>`).join('')}</div></fieldset>
+      <fieldset><legend>Élèves (aucun choix : tout le groupe)</legend><div class="cases">${el.map(e => `<label><input type="checkbox" name="me" value="${e.id}" ${M.eleves.includes(e.id) ? 'checked' : ''}>${esc(e.ini)}, niv. ${e.niveau}</label>`).join('')}</div></fieldset><p class="err" id="e-mission" role="alert" hidden></p><button class="p">Envoyer la mission</button></form>
+      <section class="carte"><h2>Missions envoyées</h2><ul class="liste">${B.missions.slice().reverse().map(m => { const v = B.eleves.filter(e => m.eleves.length ? m.eleves.includes(e.id) : e.groupe === m.groupe), f = v.map(e => [e, B.series.find(s => s.e === e.id && s.m === m.id)]);
+        return `<li><div class="tete" style="margin:0"><div><b>${esc(m.titre)}</b> <span class="doux">${esc(B.groupes.find(g => g.id === m.groupe).code)}${m.echeance ? `, avant le ${date(m.echeance + 'T12:00')}` : ''}</span></div><button data-a="supMission" data-v="${m.id}">Supprimer</button></div>
+        <p>${f.filter(x => x[1]).length} sur ${v.length} ${v.length > 1 ? 'élèves ont terminé' : 'élève a terminé'}</p><div class="puces">${f.map(([e, s]) => `<span class="puce ${s ? 'bon' : ''}">${esc(e.ini)} ${s ? `✓ ${s.ok1}/${s.nb}` : 'à faire'}</span>`).join('')}</div></li>`; }).join('') || '<li>Aucune mission.</li>'}</ul></section>`;
+    }],
+    banque: ['Banque', () => {
+      const n = S.bn || 1, l = QUESTIONS.filter(q => q.n === n), et = q => B.retirees.includes(q.id) ? 'retiree' : B.validees.includes(q.id) ? 'validee' : '';
+      return `<div class="carte"><div class="champs"><label>Niveau<select id="b-niv" data-c="bn">${optNiv(n)}</select></label><p style="margin:0">${l.filter(q => et(q) === 'validee').length} approuvées sur ${l.length}</p></div>
+      <p class="doux" style="margin:12px 0 0">Une question à vérifier reste visible pour les élèves pendant l’essai. Une question retirée ne l’est plus.</p></div>
+      <section class="carte"><ul class="liste">${l.map(q => `<li class="q"><p class="doux">${TYPES[q.t]} · ${POINTS[q.s].nom} · ${esc(q.i)} · Programme, p. ${PAGES[q.n][q.s]}</p><p>${q.c ? esc(q.c) + ' ' : ''}<b>${esc(q.q || '')}</b></p>
+        <p>${q.p ? q.p.map(p => esc(p.join(' → '))).join(' · ') : q.t === 'carte' ? `Amorce : ${esc(q.a)}<br>Exemple : ${esc(q.b)}` : `✓ ${esc(q.r ? q.r.join(' ou ') : q.b)}${q.m ? ' &nbsp; ✗ ' + q.m.map(m => esc(m[0])).join(' ✗ ') : ''}`}</p>
+        <label style="max-width:220px"><select id="q-${q.id}" aria-label="État de la question" data-c="etat" data-v="${q.id}">${opt([['', 'À vérifier'], ['validee', 'Approuvée'], ['retiree', 'Retirée']], et(q))}</select></label></li>`).join('')}</ul></section>`;
+    }],
+    groupes: ['Groupes', () => `
+      ${S.avis ? `<p class="retour" role="status">${esc(S.avis)}</p>` : ''}
+      <form class="carte" data-f="ajout"><h2>Ajouter un élève</h2><div class="champs"><label>Groupe<select id="a-groupe">${optGroupes(F.groupe || B.groupes[0].id)}</select></label><label>Initiales<input id="a-ini" required pattern="[A-Za-zÀ-ÿ]{1,4}" maxlength="4" autocomplete="off" title="1 à 4 lettres"></label>
+      <label>Niveau<select id="a-niv">${optNiv(1)}</select></label><label>Code à 4 chiffres<input id="a-nip" required pattern="[0-9]{4}" maxlength="4" inputmode="numeric" autocomplete="off" title="4 chiffres"></label><button class="p">Ajouter</button></div>
+      <p class="doux" style="margin:12px 0 0">Un numéro s’ajoute aux initiales : ML1, ML2. N’inscrivez aucun nom.</p></form>
+      ${B.groupes.map(g => `<section class="carte"><h2>${esc(g.nom)} <span class="doux">${esc(g.code)}</span></h2><ul class="liste">${B.eleves.filter(e => e.groupe === g.id).map(e => `<li class="tete" style="margin:0"><span><b>${esc(e.ini)}</b>, niveau ${e.niveau}</span>
+        ${S.nip === e.id ? `<form class="rang" data-f="nip" data-v="${e.id}"><input id="nip" style="width:130px" aria-label="Nouveau code à 4 chiffres" placeholder="4 chiffres" required pattern="[0-9]{4}" maxlength="4" inputmode="numeric" autocomplete="off"><button class="p">Enregistrer</button></form>`
+          : S.sup === e.id ? `<span class="rang">Effacer l’élève et ses résultats?<button data-a="supOui" data-v="${e.id}">Effacer</button><button data-a="supNon">Annuler</button></span>`
+          : `<span class="rang"><button data-a="nip" data-v="${e.id}">Nouveau code</button><button data-a="sup" data-v="${e.id}">Supprimer</button></span>`}</li>`).join('') || '<li>Aucun élève.</li>'}</ul></section>`).join('')}
+      <form class="carte" data-f="groupe"><h2>Créer un groupe</h2><div class="champs"><label>Nom<input id="g-nom" required maxlength="40"></label><label>Code du groupe<input id="g-code" required maxlength="12" autocomplete="off"></label><button class="p">Créer</button></div><p class="err" id="e-groupe" role="alert" hidden></p></form>
+      <section class="carte"><h2>Démonstration</h2><button data-a="raz">Remettre les données de départ</button></section>`]
+  };
+
+  function fiche(e) {
+    const tous = B.tentatives.filter(t => t.e === e.id), ts = tous.filter(t => t.n === e.niveau), st = C.stat(ts), er = C.erreurs(ts);
+    const cartes = ts.filter(t => t.auto), passes = [1, 2, 3, 4].filter(n => n !== e.niveau && tous.some(t => t.n === n));
+    const ser = B.series.filter(s => s.e === e.id).sort((a, b) => b.d - a.d).slice(0, 6);
+    return `<p><button data-a="fermer">← Tous les élèves</button></p>
+    <section class="carte"><div class="tete"><h2 style="margin:0;font-size:26px">${esc(e.ini)}</h2><label>Niveau<select id="n-${e.id}" data-c="niv" data-v="${e.id}">${optNiv(e.niveau)}</select></label></div>
+    <div class="kpi" style="margin:0">${[[st.nb, 'exercices faits'], [P(st.ok), 'réussite'], [P(st.ok1), 'réussis du premier coup'], [st.dur === null ? '—' : st.dur + ' s', 'temps moyen par question']].map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join('')}</div></section>
+    <section class="carte"><h2>${NOTION.nom}, niveau ${e.niveau}</h2>${lignesPoints(e.niveau, ts)}<p style="margin:14px 0 0"><button class="p" data-a="cibler" data-v="${e.id}">Créer une mission pour ${esc(e.ini)}</button></p></section>
+    <section class="carte"><h2>Erreurs fréquentes</h2>${er.length ? `<ul class="liste">${er.map(x => `<li><b>${ERREURS[x.code].nom}</b> : ${x.nb} fois<br><span class="doux">${ERREURS[x.code].regle}</span></li>`).join('')}</ul>` : '<p>Aucune erreur reconnue.</p>'}</section>
+    <section class="carte"><h2>Cartes à l’oral</h2><p>${cartes.length ? `L’élève s’évalue : ${cartes.filter(t => t.auto === 'facile').length} facile${cartes.filter(t => t.auto === 'facile').length > 1 ? 's' : ''}, ${cartes.filter(t => t.auto === 'revoir').length} à revoir.` : 'Aucune carte faite à ce niveau.'}</p></section>
+    <section class="carte"><h2>Dernières séries</h2>${ser.map(s => `<div class="lig"><span>${date(s.d)}${s.m ? ', mission' : ''}</span><span class="barre"><i style="width:${C.pct(s.ok1, s.nb) ?? 0}%"></i></span><span>${s.ok1} / ${s.nb}</span></div>`).join('') || '<p>Aucune série terminée.</p>'}</section>
+    ${passes.map(n => `<section class="carte"><h2>Historique, niveau ${n}</h2>${lignesPoints(n, tous.filter(t => t.n === n))}</section>`).join('')}`;
+  }
+
+  /* ───────── Série de questions ───────── */
+  async function commencer(points, nb, mission) {
+    await lire(); const e = B.eleves.find(x => x.id === S.eleve);
+    const file = C.serie(actives(), B.tentatives.filter(t => t.e === e.id), { niveau: e.niveau, points, nb });
+    if (!file.length) return annoncer('Aucune question disponible.');
+    S.serie = { file, k: 0, niveau: e.niveau, mission, nb: 0, ok1: 0, res: {}, reprises: {} }; preparer(); aller({ vue: 'serie' });
+  }
+  function preparer() {
+    const s = S.serie, q = s.file[s.k]; Object.assign(s, { rep: null, verso: false, exemple: false, t0: Date.now(), fini: false });
+    if (q.t === 'assoc') Object.assign(s, { g: C.melange(q.p.map((_, i) => i)), dr: C.melange(q.p.map((_, i) => i)), faits: [], sel: null, rate: null, fautes: 0 });
+    else if (q.m) s.opts = C.melange([q.b, ...q.m.map(m => m[0])]);
+  }
+  const duree = () => Math.min(300, Math.round((Date.now() - S.serie.t0) / 1000));
+  async function noter(texte, { ok, err }) {
+    const s = S.serie, q = s.file[s.k]; if (s.rep) return; s.rep = { texte, ok };
+    if (q.id in s.reprises) { if (ok) await D.repriseReussie(s.reprises[q.id]); }
+    else {
+      const id = await D.ajouterTentative({ e: S.eleve, q: q.id, n: q.n, s: q.s, dur: duree(), ok1: ok, ok: ok || q.t === 'assoc', ...(err ? { err } : {}) });
+      s.nb++; if (ok) s.ok1++; const r = s.res[q.s] ||= [0, 0]; r[1]++; if (ok) r[0]++;
+      if (!ok && q.t !== 'assoc') { s.reprises[q.id] = id; s.file.push(q); }
+    }
+    annoncer(ok ? 'Bonne réponse' : 'À revoir'); await dessiner(true); $('#suite')?.focus();
+  }
+  async function suite() {
+    const s = S.serie; if (s.fini) return; s.fini = true;
+    if (++s.k < s.file.length) { preparer(); return dessiner(); }
+    await D.finSerie({ e: S.eleve, nb: s.nb, ok1: s.ok1, m: s.mission || null }); aller({ vue: 'bilan' });
+  }
+  function annoncer(t) { $('#annonce').textContent = ''; setTimeout(() => { $('#annonce').textContent = t; }, 30); }
+  const erreur = (id, t) => { const p = $(id); p.textContent = t; p.hidden = false; };
+  const entrerEleve = async (g, i, n) => { const r = await D.connexionEleve(g, i, n); if (r.erreur) return erreur('#e-eleve', r.erreur); aller({ vue: 'eleve', eleve: r.eleve.id }); };
+  const entrerProf = async n => { const r = await D.connexionEnseignant(n); if (r.erreur) return erreur('#e-prof', r.erreur); aller({ vue: 'prof', onglet: 'points', fiche: null, point: null }); };
+
+  actions = {
+    essai: v => entrerEleve('FRAN-1', v, '1234'), essaiProf: () => entrerProf('0000'),
+    sortir: () => { S = { vue: 'entree' }; dessiner(); }, accueil: () => aller({ vue: 'eleve' }), arreter: () => { window.speechSynthesis?.cancel(); aller({ vue: 'eleve' }); },
+    jouer: v => commencer(v ? [v] : [], v ? 6 : 10), mission: v => { const m = B.missions.find(x => x.id === v), n = B.eleves.find(e => e.id === S.eleve).niveau; commencer(m.points.filter(p => PAGES[n][p]), m.nb, m.id); },
+    repondre: v => { const s = S.serie, t = s.opts[v]; return noter(t, C.corriger(s.file[s.k], t)); }, suite,
+    gauche: v => { S.serie.sel = +v; S.serie.rate = null; dessiner(true); },
+    droite: async v => {
+      const s = S.serie, q = s.file[s.k], i = +v; if (s.sel === null) return annoncer('Choisissez d’abord à gauche.');
+      if (s.sel === i) { s.faits.push(i); s.sel = s.rate = null; if (s.faits.length === q.p.length) return noter('', { ok: !s.fautes, err: s.fautes ? q.s === 'tuvous' ? 'tuvous' : 'sens' : undefined }); } else { s.fautes++; s.rate = i; annoncer('Essayez encore.'); }
+      dessiner(true);
+    },
+    verso: () => { S.serie.verso = true; dessiner(true); }, exemple: () => { S.serie.exemple = true; dessiner(true); },
+    auto: async v => { const s = S.serie, q = s.file[s.k]; if (s.fini) return; await D.ajouterTentative({ e: S.eleve, q: q.id, n: q.n, s: q.s, dur: duree(), auto: v }); suite(); },
+    ecouter: () => { const s = S.serie, q = s.file[s.k]; dire(q.t === 'carte' && s.verso ? s.exemple ? q.b : q.a : s.rep && q.q.includes('___') && !q.r ? q.q.replace('___', q.b) : q.q); },
+    onglet: v => aller({ onglet: v, fiche: null, point: null, avis: null, nip: null, sup: null, mission: null }), fiche: v => aller({ onglet: 'eleves', fiche: v }), fermer: () => aller({ fiche: null }),
+    point: async v => { S.point = S.point === v ? null : v; await dessiner(true); $('#detail')?.scrollIntoView({ block: 'nearest' }); },
+    cibler: v => { const ids = v.split(','), e = B.eleves.find(x => x.id === ids[0]); aller({ onglet: 'missions', mission: { groupe: e.groupe, eleves: ids, points: S.onglet === 'points' && S.point ? [S.point] : [], titre: S.onglet === 'points' && S.point ? POINTS[S.point].nom : undefined }, fiche: null }); },
+    supMission: async v => { await D.supprimerMission(v); dessiner(true); },
+    nip: v => { S.nip = v; S.sup = null; dessiner(true).then(() => $('#nip').focus()); }, sup: v => { S.sup = v; S.nip = null; dessiner(true); }, supNon: () => { S.sup = null; dessiner(true); },
+    supOui: async v => { await D.supprimerEleve(v); S.sup = null; S.avis = 'Élève supprimé.'; dessiner(); },
+    raz: async () => { await D.reinitialiser(); S.avis = 'Données de départ remises.'; dessiner(); },
+    copier: async (_, b) => {
+      const t = [...$('#t-eleves').rows].map(r => [...r.cells].map(c => c.querySelector('select')?.value ?? c.textContent.trim()).join('\t')).join('\n');
+      try { await navigator.clipboard.writeText(t); b.textContent = 'Copié : collez dans Excel'; } catch { b.textContent = 'Copie refusée par le navigateur'; }
+    }
+  };
+  const memMission = () => { if ($('#m-titre')) Object.assign(S.mission, { titre: $('#m-titre').value, nb: $('#m-nb').value, echeance: $('#m-date').value, msg: $('#m-msg').value, points: [...document.querySelectorAll('[name=mp]:checked')].map(x => x.value) }); };
+  const changements = {
+    groupe: v => { F.groupe = v; dessiner(true); }, niveau: v => { F.niveau = v; dessiner(true); }, jours: v => { F.jours = v; dessiner(true); },
+    niv: async (v, id) => { await D.changerNiveau(id, +v); annoncer('Niveau changé'); dessiner(true); }, bn: v => { S.bn = +v; dessiner(); },
+    etat: async (v, id) => { await D.etatQuestion(id, v); dessiner(true); }, mgroupe: v => { memMission(); S.mission.groupe = v; S.mission.eleves = []; dessiner(true); }
+  };
+  const formulaires = {
+    eleve: () => entrerEleve($('#c-groupe').value, $('#c-ini').value, $('#c-nip').value), prof: () => entrerProf($('#c-prof').value),
+    ecrire: () => { const t = $('#rep').value; if (t.trim()) noter(t, C.corriger(S.serie.file[S.serie.k], t)); },
+    mission: async () => {
+      memMission(); const M = S.mission, el = [...document.querySelectorAll('[name=me]:checked')].map(x => x.value);
+      const vises = B.eleves.filter(e => el.length ? el.includes(e.id) : e.groupe === M.groupe), sans = M.points.length ? vises.filter(e => !M.points.some(p => PAGES[e.niveau][p])) : [];
+      if (sans.length) return erreur('#e-mission', `Ces points ne sont pas au programme du niveau de : ${sans.map(e => e.ini).join(', ')}. Ajoutez un point ou retirez ces élèves.`);
+      await D.ajouterMission({ titre: M.titre, groupe: M.groupe, points: M.points, nb: +M.nb, echeance: M.echeance, eleves: el, msg: M.msg }); S.mission = null; annoncer('Mission envoyée'); dessiner();
+    },
+    ajout: async () => { const n = $('#a-nip').value, e = await D.ajouterEleve($('#a-groupe').value, $('#a-ini').value, +$('#a-niv').value, n); S.avis = `Élève ajouté. Initiales : ${e.ini}. Code : ${n}.`; dessiner(); },
+    nip: async v => { const n = $('#nip').value, e = B.eleves.find(x => x.id === v); await D.nouveauNip(v, n); S.nip = null; S.avis = `Nouveau code de ${e.ini} : ${n}.`; dessiner(); },
+    groupe: async () => { const r = await D.ajouterGroupe($('#g-nom').value, $('#g-code').value); if (r.erreur) return erreur('#e-groupe', r.erreur); S.avis = 'Groupe créé.'; dessiner(); }
+  };
+  app.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) actions[b.dataset.a](b.dataset.v, b); });
+  app.addEventListener('change', e => { const c = e.target.dataset.c; if (c) changements[c](e.target.value, e.target.dataset.v); });
+  app.addEventListener('submit', e => { e.preventDefault(); formulaires[e.target.dataset.f](e.target.dataset.v); });
+  dessiner();
+}
