@@ -28,18 +28,18 @@
     K('posspers', 'Que dites-vous?', 'Le crayon est à vous.', 'C’est mon crayon.', [['C’est ton crayon.', 'poss'], ['C’est son crayon.', 'poss']], 'À moi : mon.'),
     K('posspers', 'Que dites-vous?', 'Vous parlez à un monsieur que vous ne connaissez pas.', 'Quelle est votre adresse?', [['Quelle est ton adresse?', 'tuvous']], 'Une personne inconnue : votre. C’est poli.'),
     L('posspers', 'poss', 'Associez la personne et le mot.', [['Je', 'mon nom'], ['Tu', 'ton nom'], ['Il', 'son nom'], ['Vous', 'votre nom']], 'Je : mon. Tu : ton. Il : son. Vous : votre.'),
-    T('posspers', 'Carlos a un fils. ___ fils s’appelle Luis.', 'Son', [['Mon', 'poss'], ['Ton', 'poss']], 'Le fils de Carlos : son fils.'),
-    F('possgenre', 'Présentez une personne de votre famille.', 'C’est mon… / C’est ma…', 'C’est ma sœur. Elle s’appelle Ana.')
+    T('posspers', 'Le fils de Carlos s’appelle Luis. C’est ___ fils.', 'son', [['mon', 'poss'], ['ton', 'poss']], 'Le fils de Carlos : son fils.'),
+    F('possgenre', 'Présentez une personne que vous aimez.', 'C’est mon… / C’est ma…', 'C’est mon ami. Il s’appelle Luis.')
   ]);
   bloc('lieu', 1, 'Comprendre et donner des renseignements concernant l’identité', [
     T('ville', 'J’habite ___ Saguenay.', 'à', [['de', 'prep'], ['du', 'prep']], 'Habiter + à + ville.'),
-    K('ville', 'Choisissez la réponse.', 'Où habitez-vous?', 'J’habite à Rivière-du-Loup.', [['Je viens du Pérou.', 'prep'], ['Je suis péruvien.', 'sens']], 'Où habitez-vous? Une ville : à.'),
+    K('ville', 'Choisissez la réponse.', 'Où habitez-vous?', 'J’habite à Rivière-du-Loup.', [['Je viens du Pérou.', 'sens'], ['Je suis péruvien.', 'sens']], 'Où habitez-vous? Une ville : à.'),
     T('ville', 'Ana habite ___ Québec et travaille à Lévis.', 'à', [['de', 'prep'], ['des', 'prep']], 'Habiter + à + ville.'),
     T('pays', 'Je viens ___ Japon.', 'du', [['de', 'contraction'], ['des', 'nombre']], 'Le Japon : du Japon.'),
     T('pays', 'Je viens ___ Colombie.', 'de', [['du', 'genre'], ['des', 'nombre']], 'La Colombie : de Colombie.'),
     T('pays', 'Je viens ___ États-Unis.', 'des', [['du', 'nombre'], ['de', 'contraction']], 'Les États-Unis : des États-Unis.'),
     L('pays', 'genre', 'Associez le pays et la réponse.', [['Le Mexique', 'Je viens du Mexique.'], ['La Chine', 'Je viens de Chine.'], ['L’Algérie', 'Je viens d’Algérie.'], ['Les Philippines', 'Je viens des Philippines.']], 'Le : du. La : de. L’ : d’. Les : des.'),
-    K('pays', 'Choisissez la réponse.', 'D’où venez-vous?', 'Je viens du Brésil.', [['J’habite à Montréal.', 'prep'], ['Je parle portugais.', 'sens']], 'D’où : le pays d’origine.'),
+    K('pays', 'Choisissez la réponse.', 'D’où venez-vous?', 'Je viens du Brésil.', [['J’habite à Montréal.', 'sens'], ['Je parle portugais.', 'sens']], 'D’où : le pays d’origine.'),
     F('pays', 'De quel pays venez-vous?', 'Je viens de… / du… / des…', 'Je viens du Maroc.')
   ]);
   bloc('negp', 1, 'Comprendre et donner des renseignements concernant l’identité', [
@@ -50,7 +50,7 @@
     T('nepas2', 'Je ___ comprends pas.', 'ne', [['n’', 'elision'], ['non', 'negation']], 'Ne + verbe + pas.'),
     T('nepas2', 'Je n’ai ___ d’enfants.', 'pas', [['non', 'negation'], ['ne', 'negation']], 'N’ + ai + pas.'),
     L('nepas2', 'negation', 'Associez oui et non.', [['Je parle.', 'Je ne parle pas.'], ['J’ai.', 'Je n’ai pas.'], ['Je suis.', 'Je ne suis pas.'], ['Je comprends.', 'Je ne comprends pas.']], 'Ne et pas entourent le verbe.'),
-    F('nepas2', 'Quelle langue ne parlez-vous pas?', 'Je ne parle pas…', 'Je ne parle pas chinois.')
+    F('nepas2', 'Quelles langues parlez-vous?', 'Je parle… Je ne parle pas…', 'Je parle espagnol. Je ne parle pas chinois.')
   ]);
 
   /* ───────── Niveau 2 ───────── */
@@ -70,7 +70,7 @@
     T('indgenre', 'En classe, on fait ___ exercices.', 'des', [['un', 'nombre'], ['une', 'nombre']], 'Exercices, avec « s » : des.'),
     T('indneg', 'Je n’ai pas ___ crayon.', 'de', [['un', 'pasde'], ['des', 'pasde']], 'Après « pas » : de.'),
     T('indneg', 'Il n’a pas ___ ordinateur.', 'd’', [['un', 'pasde'], ['de', 'elision']], 'Après « pas », devant une voyelle : d’.'),
-    K('indneg', 'Choisissez la réponse.', 'Avez-vous un dictionnaire?', 'Non, je n’ai pas de dictionnaire.', [['Non, je n’ai pas un dictionnaire.', 'pasde'], ['Non, je n’ai pas le dictionnaire de.', 'place']], 'Un devient « de » après « pas ».'),
+    K('indneg', 'Choisissez la réponse.', 'Avez-vous un dictionnaire?', 'Non, je n’ai pas de dictionnaire.', [['Non, je n’ai pas un dictionnaire.', 'pasde'], ['Non, je n’ai pas du dictionnaire.', 'pasde']], 'Un devient « de » après « pas ».'),
     L('indgenre', 'genre', 'Complétez.', [['Un', 'livre'], ['Une', 'chaise'], ['Des', 'crayons']], 'Un : masculin. Une : féminin. Des : pluriel.'),
     F('indneg', 'Qu’est-ce que vous avez dans votre sac?', 'J’ai un… une… des… Je n’ai pas de…', 'J’ai un livre, une clé et des crayons. Je n’ai pas de dictionnaire.')
   ]);
@@ -82,7 +82,7 @@
     T('dela', 'C’est à gauche ___ bureau de poste.', 'du', [['de le', 'contraction'], ['de la', 'genre']], 'de + le = du.'),
     T('dela', 'La banque est en face ___ école.', 'de l’', [['du', 'elision'], ['de la', 'elision']], 'L’école : en face de l’école.'),
     T('dela', 'La cafétéria est à côté ___ bibliothèque.', 'de la', [['du', 'genre'], ['de le', 'contraction']], 'La bibliothèque : à côté de la bibliothèque.'),
-    K('dela', 'C’est le bureau de qui?', 'Le directeur travaille dans ce bureau.', 'C’est le bureau du directeur.', [['C’est le bureau de le directeur.', 'contraction'], ['C’est le bureau au directeur.', 'prep']], 'de + le = du.'),
+    K('dela', BIEN, 'Le directeur travaille dans ce bureau.', 'C’est le bureau du directeur.', [['C’est le bureau de le directeur.', 'contraction'], ['C’est le bureau au directeur.', 'prep']], 'de + le = du.'),
     F('dela', 'Où est le secrétariat de votre centre?', 'Le secrétariat est au… à côté de…', 'Le secrétariat est au premier étage, à côté de la cafétéria.')
   ]);
   bloc('mod', 2, 'Se renseigner sur le fonctionnement de la classe', [
@@ -97,11 +97,11 @@
   ]);
   bloc('ponct', 2, 'Rédiger des souhaits et des remerciements simples', [
     K('ponfin', 'Quelle phrase est une question?', '', 'C’est ici?', [['C’est ici.', 'signe'], ['C’est ici!', 'signe']], 'Le point d’interrogation (?) montre une question.'),
-    P('ponfin', 'Où est la banque ___', '?', [['.', 'signe'], [',', 'signe']], 'Où : c’est une question.'),
-    P('ponfin', '🎂 Bonne fête ___', '!', [['?', 'signe'], [',', 'signe']], 'Un souhait finit par un point d’exclamation (!).'),
-    P('ponfin', 'Le cours commence à 9 heures ___', '.', [['?', 'signe'], [',', 'signe']], 'La phrase donne une information : un point.'),
+    P('ponfin', 'Où est la banque___', '?', [['.', 'signe'], [',', 'signe']], 'Où : c’est une question.'),
+    P('ponfin', '🎂 Bonne fête___', '!', [['?', 'signe'], [',', 'signe']], 'Un souhait finit par un point d’exclamation (!).'),
+    P('ponfin', 'Réponse du secrétariat : le cours commence à 9 heures___', '.', [['?', 'signe'], [',', 'signe']], 'La phrase donne une information : un point.'),
     K('majus', BIEN, '', 'Le secrétariat est ouvert.', [['le secrétariat est ouvert.', 'majus'], ['Le secrétariat est ouvert', 'majus']], 'Une majuscule au début et un point à la fin.'),
-    K('majus', 'Où finit la première phrase?', '« il fait froid fermez la fenêtre »', 'Il fait froid. Fermez la fenêtre.', [['Il fait froid. fermez la fenêtre.', 'majus'], ['Il fait. Froid fermez la fenêtre.', 'majus']], 'Deux phrases : deux majuscules et deux points.'),
+    K('majus', 'Quelle réponse est bien écrite?', '« il fait froid fermez la fenêtre »', 'Il fait froid. Fermez la fenêtre.', [['Il fait froid. fermez la fenêtre.', 'majus'], ['Il fait. Froid fermez la fenêtre.', 'majus']], 'Deux phrases : deux majuscules et deux points.'),
     K('virg', 'Trouvez la virgule.', 'Le matin, je prends l’autobus.', 'après « matin »', [['après « prends »', 'signe'], ['après « autobus »', 'signe']], 'La virgule (,) est au milieu de la phrase. Le point (.) est à la fin.')
   ]);
 
@@ -119,68 +119,68 @@
   ]);
   bloc('cod', 3, 'S’informer sur un vêtement', [
     K('codchoix', 'Choisissez la réponse.', 'Vous prenez la robe?', 'Oui, je la prends.', [['Oui, je le prends.', 'genre'], ['Oui, je les prends.', 'nombre']], 'La robe : je la prends.'),
-    K('codchoix', 'Choisissez la réponse.', 'Tu invites tes voisins?', 'Oui, je les invite.', [['Oui, je l’invite.', 'nombre'], ['Oui, j’en invite.', 'pronom']], 'Tes voisins, pluriel : je les invite.'),
-    E('codchoix', 'Écrivez le pronom.', 'Les bottes sont belles. Je vais ___ essayer.', 'les', { la: 'nombre', le: 'nombre', 'l’': 'nombre', leur: 'pronom', en: 'pronom' }, 'Les bottes : les.'),
+    K('codchoix', 'Choisissez la réponse.', 'Tu invites tes voisins?', 'Oui, je les invite.', [['Oui, je l’invite.', 'nombre'], ['Oui, j’en invite.', 'choixpron']], 'Tes voisins, pluriel : je les invite.'),
+    E('codchoix', 'Écrivez le, la ou les.', 'J’aime ces bottes noires. Je vais ___ essayer.', 'les', { la: 'nombre', le: 'nombre', 'l’': 'nombre' }, 'Les bottes : les.'),
     L('codchoix', 'genre', 'Associez le nom et la phrase.', [['le médicament', 'Je le prends.'], ['la clé', 'Je la prends.'], ['les photos', 'Je les prends.'], ['trois pommes', 'J’en prends trois.']], 'Le, la, les remplacent le nom. En remplace une quantité.'),
     K('en', 'Choisissez la réponse.', 'Voulez-vous des tomates?', 'Oui, j’en voudrais deux.', [['Oui, je voudrais deux.', 'en'], ['Oui, je les voudrais deux.', 'en']], 'Une quantité : en… deux.'),
-    E('en', 'Écrivez le pronom.', 'Du pain? Oui, je vais ___ prendre.', 'en', { le: 'en', les: 'en', la: 'en', y: 'pronom' }, 'Du pain : en.'),
+    E('en', 'Écrivez le pronom.', 'Du pain? Oui, je vais ___ prendre.', 'en', { le: 'en', les: 'en', la: 'en', y: 'choixpron' }, 'Du pain : en.'),
     K('codplace', BIEN, 'Ce chandail est beau.', 'Je vais le prendre.', [['Je vais prendre le.', 'place'], ['Je le vais prendre.', 'place']], 'Avec deux verbes, le pronom va devant l’infinitif.'),
     K('codplace', BIEN, 'Vous demandez de l’aide.', 'Est-ce que tu peux m’aider?', [['Est-ce que tu peux aider moi?', 'place'], ['Est-ce que tu me peux aider?', 'place']], 'Avec deux verbes, le pronom va devant l’infinitif.'),
     F('codplace', 'Au magasin, vous aimez un manteau. Que dites-vous à la vendeuse?', 'Il est beau. Je vais…', 'Il est beau. Je vais le prendre.')
   ]);
   bloc('part', 3, 'S’informer sur un produit', [
-    T('partgenre', 'Je voudrais ___ farine.', 'de la', [['du', 'genre'], ['de', 'genre']], 'La farine : de la farine.'),
+    T('partgenre', 'Je voudrais ___ farine.', 'de la', [['du', 'genre'], ['des', 'nombre']], 'La farine : de la farine.'),
     T('partgenre', 'Ajoutez ___ lait.', 'du', [['de la', 'genre'], ['de le', 'contraction']], 'Le lait : du lait.'),
     T('partgenre', 'Il boit ___ eau.', 'de l’', [['de la', 'elision'], ['du', 'genre']], 'Eau commence par une voyelle : de l’eau.'),
-    L('partgenre', 'genre', 'Complétez la liste d’épicerie.', [['Du', 'riz'], ['De la', 'crème'], ['De l’', 'huile'], ['Des', 'œufs']], 'Du : masculin. De la : féminin. De l’ : voyelle ou « h » muet.'),
+    L('partgenre', 'genre', 'Complétez la liste d’épicerie.', [['Du', 'riz'], ['De la', 'crème'], ['De l’', 'huile'], ['Des', 'œufs']], 'Du : masculin. De la : féminin. De l’ : voyelle ou « h » muet. Des : pluriel.'),
     E('partqte', 'Écrivez le mot.', 'Il n’y a pas ___ soleil aujourd’hui.', 'de', { du: 'pasde', des: 'pasde', le: 'pasde' }, 'Après « pas » : de.'),
     T('partqte', 'J’ai un peu ___ expérience.', 'd’', [['de l’', 'pasde'], ['de', 'elision']], 'Un peu de, devant une voyelle : d’.'),
     K('partqte', BIEN, '', 'J’ai beaucoup de cousins.', [['J’ai beaucoup des cousins.', 'pasde'], ['J’ai beaucoup les cousins.', 'pasde']], 'Beaucoup + de.'),
     F('partqte', 'Nommez les ingrédients d’une recette que vous aimez.', 'Il y a du… de la… un peu de…', 'Il y a du riz, de la viande et un peu de sel.')
   ]);
   bloc('futur', 3, 'Échanger en contexte informel à propos d’activités quotidiennes et de la météo', [
-    K('futsens', 'Quelle phrase est au futur proche?', '', 'Il va pleuvoir.', [['Il pleut.', 'sens'], ['Il va à l’école.', 'sens']], 'Aller + infinitif : va pleuvoir.'),
-    L('futsens', 'sens', 'Associez aujourd’hui et demain.', [['Il pleut.', 'Il va pleuvoir.'], ['Il neige.', 'Il va neiger.'], ['Il fait froid.', 'Il va faire froid.'], ['Il vente.', 'Il va venter.']], 'Demain : va + infinitif.'),
-    T('futforme', 'Demain, je ___ travailler.', 'vais', [['va', 'personne'], ['suis', 'auxiliaire']], 'Je vais + infinitif.'),
+    K('futsens', 'Quelle phrase est au futur proche?', '', 'Il va pleuvoir.', [['Il pleut.', 'futurproche'], ['Il va à l’école.', 'futurproche']], 'Aller + infinitif : va pleuvoir.'),
+    L('futsens', 'futurproche', 'Associez aujourd’hui et demain.', [['Il pleut.', 'Il va pleuvoir.'], ['Il neige.', 'Il va neiger.'], ['Il fait froid.', 'Il va faire froid.'], ['Il vente.', 'Il va venter.']], 'Demain : va + infinitif.'),
+    T('futforme', 'Demain, je ___ travailler.', 'vais', [['va', 'personne'], ['vas', 'personne']], 'Je vais + infinitif.'),
     E('futforme', 'Écrivez le verbe aller.', 'Ce soir, vous ___ souper chez Ana.', 'allez', { aller: 'conj', allons: 'personne', va: 'personne' }, 'Avec « vous » : allez.'),
     E('futforme', 'Écrivez le verbe aller.', 'Est-ce que tu ___ inviter ta sœur?', 'vas', { va: 'personne', vais: 'personne', aller: 'conj' }, 'Tu vas, avec un « s ».'),
     K('futforme', BIEN, '', 'Elle va acheter un cadeau.', [['Elle va achète un cadeau.', 'apres'], ['Elle va acheté un cadeau.', 'apres']], 'Après « va » : l’infinitif, en -er.'),
-    K('futneg', BIEN, 'Vous serez absent demain.', 'Je ne vais pas venir.', [['Je ne vais venir pas.', 'negation'], ['Je ne pas vais venir.', 'negation']], 'Ne et pas entourent « vais ».'),
+    K('futneg', BIEN, 'Demain, vous restez à la maison.', 'Je ne vais pas venir.', [['Je ne vais venir pas.', 'negation'], ['Je ne pas vais venir.', 'negation']], 'Ne et pas entourent « vais ».'),
     F('futforme', 'Qu’est-ce que vous allez faire en fin de semaine?', 'En fin de semaine, je vais…', 'En fin de semaine, je vais faire l’épicerie et inviter des amis.')
   ]);
   bloc('impf', 3, 'Échanger en contexte informel à propos d’activités quotidiennes et de la météo', [
     K('impfsens', 'Quelle phrase parle du passé?', '', 'Il travaillait comme mécanicien.', [['Il travaille comme mécanicien.', 'temps'], ['Il va travailler comme mécanicien.', 'temps']], 'Travaillait : avant.'),
-    K('impfsens', 'C’est quand?', '« Elle habitait à Sorel. »', 'Avant', [['Maintenant', 'temps'], ['Demain', 'temps']], 'Habitait : elle n’y habite plus aujourd’hui.'),
+    K('impfsens', 'C’est quand?', '« Elle habitait à Sorel. »', 'Avant', [['Maintenant', 'temps'], ['Demain', 'temps']], 'Habitait : on parle du passé.'),
     K('impfsens', 'C’est quand?', '« Il joue au soccer. »', 'Maintenant', [['Avant', 'temps']], 'Joue : présent. Jouait : passé.'),
     L('impfsens', 'temps', 'Associez aujourd’hui et avant.', [['Il travaille.', 'Il travaillait.'], ['Elle habite ici.', 'Elle habitait ici.'], ['Il fait froid.', 'Il faisait froid.'], ['Elle aime danser.', 'Elle aimait danser.']], 'Avec il et elle, l’imparfait finit par -ait.'),
     K('impfsens', 'Quelle phrase va avec « avant »?', 'Avant, …', 'elle parlait seulement espagnol.', [['elle parle seulement espagnol.', 'temps'], ['elle va parler seulement espagnol.', 'temps']], 'Avant : imparfait. Elle parlait.')
   ]);
   bloc('ponct', 3, 'Prendre en note une directive ou une information simple', [
-    P('ponfin', 'Que c’est beau ___', '!', [['?', 'signe'], [',', 'signe']], 'Que… : on exprime une émotion. Point d’exclamation.'),
-    P('ponfin', 'Est-ce que vous voulez venir ___', '?', [['.', 'signe'], ['!', 'signe']], 'Est-ce que : c’est une question.'),
-    P('ponfin', 'Je vais être absent demain ___', '.', [['?', 'signe'], [',', 'signe']], 'La phrase donne une information : un point.'),
+    P('ponfin', 'Que c’est beau___', '!', [['?', 'signe'], [',', 'signe']], 'Que… : on exprime une émotion. Point d’exclamation.'),
+    P('ponfin', 'Est-ce que vous voulez venir___', '?', [['.', 'signe'], ['!', 'signe']], 'Est-ce que : c’est une question.'),
+    P('ponfin', 'Message au secrétariat : je vais être absent demain___', '.', [['?', 'signe'], [',', 'signe']], 'La phrase donne une information : un point.'),
     K('virg', BIEN, '🥛 🍞 🥚', 'J’achète du lait, du pain et des œufs.', [['J’achète du lait du pain et des œufs.', 'signe'], ['J’achète, du lait, du pain et des œufs.', 'signe']], 'La virgule sépare les mots de la liste, pas le verbe.'),
-    P('virg', 'Demain ___ je vais chez le dentiste.', ',', [['.', 'signe'], [':', 'signe']], 'Le moment est au début : virgule.'),
+    P('virg', 'Demain___ je vais chez le dentiste.', ',', [['.', 'signe'], [':', 'signe']], 'Le moment est au début : virgule.'),
     P('deuxpts', 'J’ai besoin de trois choses ___ un crayon, un cahier et une gomme à effacer.', ':', [[',', 'signe'], ['?', 'signe']], 'Les deux-points annoncent la liste.'),
-    P('deuxpts', 'Heures d’ouverture ___ 9 h à 17 h.', ':', [[',', 'signe'], ['!', 'signe']], 'Les deux-points annoncent l’information.')
+    P('deuxpts', 'Heures d’ouverture ___ de 9 h à 17 h.', ':', [[',', 'signe'], ['!', 'signe']], 'Les deux-points annoncent l’information.')
   ]);
 
   /* ───────── Niveau 4 ───────── */
   bloc('impf', 4, 'Échanger sur ses activités quotidiennes et sur une expérience personnelle', [
-    T('impfetre', 'Dans mon pays, j’___ ingénieur.', 'étais', [['était', 'personne'], ['ai', 'etreavoir']], 'Avec « je » : j’étais, avec un « s ».'),
+    T('impfetre', 'Dans mon pays, j’___ ingénieure.', 'étais', [['était', 'personne'], ['ai', 'etreavoir']], 'Avec « je » : j’étais, avec un « s ».'),
     T('impfetre', 'Avant, elle ___ infirmière.', 'était', [['étais', 'personne'], ['avait', 'etreavoir']], 'Avec « elle » : était, avec un « t ».'),
-    E('impfetre', 'Écrivez être à l’imparfait.', 'Dans mon pays, j’___ enseignant.', 'étais', { 'était': 'personne', suis: 'temps' }, 'J’étais : un accent sur le premier « é » et un « s ».'),
+    E('impfetre', 'Écrivez être à l’imparfait.', 'Dans mon pays, j’___ enseignante.', 'étais', { 'était': 'personne', suis: 'temps' }, 'J’étais : « é » au début, « s » à la fin.'),
     E('impfetre', 'Écrivez être à l’imparfait.', 'Hier, mon fils ___ malade.', 'était', { 'étais': 'personne', est: 'temps' }, 'Mon fils : il était.'),
     K('impfetre', BIEN, '', 'Avant, j’étais cuisinier.', [['Avant, je suis cuisinier.', 'temps'], ['Avant, j’était cuisinier.', 'personne']], 'Avant : imparfait. J’étais.'),
     F('impfetre', 'Quelle était votre profession dans votre pays?', 'Dans mon pays, j’étais…', 'Dans mon pays, j’étais mécanicien.')
   ]);
   bloc('ci', 4, 'Échanger sur ses activités quotidiennes et sur une expérience personnelle', [
-    K('luileur', 'Remplacez « à ma mère ».', '« Je téléphone à ma mère. »', 'Je lui téléphone.', [['Je la téléphone.', 'pronom'], ['Je leur téléphone.', 'nombre']], 'À une personne : lui, pour un homme ou une femme.'),
-    E('luileur', 'Écrivez le pronom.', 'Vous écrivez à vos voisins. Vous ___ écrivez un message.', 'leur', { lui: 'nombre', les: 'pronom', leurs: 'accord' }, 'À plusieurs personnes : leur, sans « s ».'),
+    K('luileur', 'Remplacez « à ma mère ».', '« Je téléphone à ma mère. »', 'Je lui téléphone.', [['Je la téléphone.', 'choixpron'], ['Je leur téléphone.', 'nombre']], 'À une personne : lui, pour un homme ou une femme.'),
+    E('luileur', 'Écrivez le pronom.', 'Vous écrivez à vos voisins. Vous ___ écrivez un message.', 'leur', { lui: 'nombre', les: 'choixpron', leurs: 'accord' }, 'À plusieurs personnes : leur, sans « s ».'),
     K('luileur', 'À qui donnez-vous la pilule?', '« Donnez-lui une pilule toutes les quatre heures. »', 'À votre fils', [['À vos deux enfants', 'nombre'], ['À la pharmacie', 'sens']], 'Lui : une seule personne.'),
-    E('y', 'Remplacez « au travail » par un pronom.', 'Je vais au travail en autobus. J’___ vais en autobus.', 'y', { en: 'pronom', le: 'pronom', lui: 'pronom' }, 'Un lieu : y.'),
-    K('y', 'Choisissez la réponse.', 'Allez-vous à la pharmacie?', 'Oui, j’y vais.', [['Oui, je lui vais.', 'pronom'], ['Oui, je vais y.', 'place']], 'Un lieu : y, devant le verbe.'),
-    L('y', 'pronom', 'Associez.', [['à Marie', 'Je lui parle.'], ['à mes amis', 'Je leur parle.'], ['au gymnase', 'J’y vais.']], 'Une personne : lui. Plusieurs : leur. Un lieu : y.'),
+    E('y', 'Remplacez « au travail » par un pronom.', 'Je vais au travail en autobus. J’___ vais en autobus.', 'y', { en: 'choixpron', le: 'choixpron', lui: 'choixpron' }, 'Un lieu : y.'),
+    K('y', 'Choisissez la réponse.', 'Allez-vous à la pharmacie?', 'Oui, j’y vais.', [['Oui, je lui vais.', 'choixpron'], ['Oui, je vais y.', 'place']], 'Un lieu : y, devant le verbe.'),
+    L('y', 'choixpron', 'Associez.', [['à Marie', 'Je lui parle.'], ['à mes amis', 'Je leur parle.'], ['au gymnase', 'J’y vais.']], 'Une personne : lui. Plusieurs : leur. Un lieu : y.'),
     K('ciplace', BIEN, 'Les clients attendent un courriel.', 'Tu dois leur envoyer un courriel.', [['Tu leur dois envoyer un courriel.', 'place'], ['Tu dois envoyer leur un courriel.', 'place']], 'Avec deux verbes, le pronom va devant l’infinitif.'),
     F('luileur', 'À qui téléphonez-vous souvent? De quoi parlez-vous?', 'Je téléphone à… Je lui… / Je leur…', 'Je téléphone à mes parents. Je leur parle de mon travail.')
   ]);
@@ -188,7 +188,7 @@
     T('pcaux', 'Hier, il ___ travaillé jusqu’à 18 heures.', 'a', [['est', 'auxiliaire'], ['as', 'personne']], 'Travailler : avoir. Il a travaillé.'),
     T('pcaux', 'Elle ___ tombée dans l’escalier.', 'est', [['a', 'auxiliaire'], ['es', 'personne']], 'Tomber : être. Elle est tombée.'),
     K('pcaux', BIEN, '', 'Je me suis coupé le doigt.', [['Je m’ai coupé le doigt.', 'auxiliaire'], ['Je suis me coupé le doigt.', 'place']], 'Se couper, verbe pronominal : être.'),
-    E('pcpp', 'Écrivez le participe passé de prendre.', 'On a ___ un taxi.', 'pris', { prendu: 'pp', prendre: 'conj', prit: 'pp', prend: 'conj' }, 'Prendre : pris.'),
+    E('pcpp', 'Écrivez le participe passé de prendre.', 'On a ___ un taxi.', 'pris', { prendu: 'pp', prendre: 'conj', prit: 'pp', prend: 'pp' }, 'Prendre : pris.'),
     E('pcpp', 'Écrivez le participe passé de recevoir.', 'J’ai ___ ton message hier.', 'reçu', { recu: 'pp', recevu: 'pp', recevoir: 'conj', 'reçus': 'accord' }, 'Recevoir : reçu, avec une cédille.'),
     L('pcpp', 'pp', 'Associez le verbe et son participe passé.', [['Prendre', 'pris'], ['Voir', 'vu'], ['Faire', 'fait'], ['Mettre', 'mis']], 'Ces formes s’apprennent par cœur.'),
     K('pcacc', BIEN, '', 'Ma femme est allée à l’hôpital.', [['Ma femme est allé à l’hôpital.', 'accord'], ['Ma femme a allé à l’hôpital.', 'auxiliaire']], 'Avec être : ma femme est allée.'),
@@ -197,12 +197,12 @@
     F('pcaux', 'Racontez ce que vous avez fait hier.', 'Hier, j’ai… Ensuite, je suis…', 'Hier, j’ai travaillé. Ensuite, je suis allé à l’épicerie et j’ai préparé le souper.')
   ]);
   bloc('comp', 4, 'S’informer sur un produit', [
-    K('compsens', 'Quelle chemise coûte moins cher?', '« La bleue est plus chère que la verte. »', 'La verte', [['La bleue', 'sens']], 'La bleue coûte plus, donc la verte coûte moins.'),
-    K('compsens', 'Que veut dire la phrase?', '« Cette laveuse est la plus économique. »', 'Aucune autre laveuse n’est plus économique.', [['Une autre laveuse est plus économique.', 'sens'], ['Toutes les laveuses sont pareilles.', 'sens']], 'La plus : la première de toutes.'),
-    K('compsens', 'Quelle phrase est vraie?', 'Logement A : 900 $. Logement B : 1 100 $.', 'Le logement A est moins cher que le logement B.', [['Le logement A est plus cher que le logement B.', 'sens'], ['Le logement B est moins cher que le logement A.', 'sens']], '900 $, c’est moins que 1 100 $.'),
+    K('compsens', 'Quelle chemise coûte moins cher?', '« La bleue est plus chère que la verte. »', 'La verte', [['La bleue', 'senscomp']], 'La bleue coûte plus, donc la verte coûte moins.'),
+    K('compsens', 'Que veut dire la phrase?', '« Cette laveuse est la plus économique. »', 'Les autres laveuses sont moins économiques.', [['Une autre laveuse est plus économique.', 'senscomp'], ['Toutes les laveuses sont pareilles.', 'senscomp']], 'La plus : la première de toutes.'),
+    K('compsens', 'Quelle phrase est vraie?', 'Logement A : 900 $. Logement B : 1 100 $.', 'Le logement A est moins cher que le logement B.', [['Le logement A est plus cher que le logement B.', 'senscomp'], ['Le logement B est moins cher que le logement A.', 'senscomp']], '900 $, c’est moins que 1 100 $.'),
     T('compforme', 'Ce téléphone est plus petit ___ l’autre.', 'que', [['de', 'comparaison'], ['comme', 'comparaison']], 'Plus + adjectif + que.'),
     K('compforme', BIEN, '🍌 🍓', 'Les bananes sont moins chères que les fraises.', [['Les bananes sont moins cher que les fraises.', 'accord'], ['Les bananes sont moins chères de les fraises.', 'comparaison']], 'L’adjectif s’accorde avec « bananes » : chères.'),
-    E('compforme', 'Écrivez plus ou moins.', 'Le camion pèse 3 000 kg. L’auto pèse 1 500 kg. Le camion est ___ lourd que l’auto.', 'plus', { moins: 'sens' }, '3 000 kg, c’est plus que 1 500 kg.'),
+    E('compforme', 'Écrivez plus ou moins.', 'Le camion pèse 3 000 kg. L’auto pèse 1 500 kg. Le camion est ___ lourd que l’auto.', 'plus', { moins: 'senscomp' }, '3 000 kg, c’est plus que 1 500 kg.'),
     K('compforme', BIEN, '', 'Ma nouvelle cuisine est plus grande que l’ancienne.', [['Ma nouvelle cuisine est plus grand que l’ancienne.', 'accord'], ['Ma nouvelle cuisine est plus grande comme l’ancienne.', 'comparaison']], 'Une cuisine : grande. Plus grande que.'),
     F('compforme', 'Comparez votre logement ici et votre logement dans votre pays.', 'Ici, mon logement est plus… que… Il est moins…', 'Ici, mon logement est plus petit que dans mon pays. Il est moins bruyant.')
   ]);
@@ -214,5 +214,23 @@
     K('demgenre', BIEN, '', 'J’ai commencé à travailler cet été.', [['J’ai commencé à travailler cette été.', 'genre'], ['J’ai commencé à travailler ce été.', 'elision']], 'Un été : masculin devant une voyelle. Cet été.'),
     F('demgenre', 'Qu’avez-vous fait de spécial cette année?', 'Cette année, j’ai… Cet hiver, j’ai…', 'Cette année, j’ai trouvé un emploi. Cet hiver, j’ai appris à patiner.')
   ]);
+
+  /* Intention propre à une question, quand celle du bloc ne convient pas. */
+  const INTENTIONS = {
+    'Demander et comprendre de l’information sur la localisation': ['ponct2-1', 'ponct2-2'],
+    'Comprendre de l’information sur le fonctionnement de l’établissement de formation': ['ponct2-4', 'ponct2-5'],
+    'Comprendre une demande d’aide': ['ponct2-6'],
+    'Décrire ses activités quotidiennes': ['ponct2-7', 'indef2-2', 'indef2-8'],
+    'Se renseigner sur le fonctionnement de la classe': ['indef2-3', 'indef2-4', 'indef2-5', 'indef2-6', 'indef2-7'],
+    'S’informer sur un produit': ['cod3-5', 'cod3-6'],
+    'Demander de l’aide ou un service': ['cod3-8'],
+    'Échanger en contexte informel à propos d’activités quotidiennes et de la météo': ['part3-5', 'part3-7', 'cod3-2'],
+    'Offrir ses services': ['part3-6'],
+    'Complimenter quelqu’un': ['ponct3-1'],
+    'Informer le personnel d’une absence': ['ponct3-3'],
+    'Comprendre les recommandations d’un professionnel de la santé': ['ci4-3'],
+    'S’informer sur les conditions de location': ['comp4-3', 'comp4-8']
+  };
+  for (const [i, ids] of Object.entries(INTENTIONS)) for (const id of ids) QUESTIONS.find(q => q.id === id).i = i;
 }
 if (typeof module !== 'undefined') module.exports = {};

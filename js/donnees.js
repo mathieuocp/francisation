@@ -56,19 +56,23 @@ const D = (() => {
   function jourLocal(t) { const d = new Date(t); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); }
   const copie = x => JSON.parse(JSON.stringify(x));
   const sansNip = ({ nip, essais, bloque, ...e }) => e;
+  /* Initiales comparées sans espace ni accent : « ml 1 » trouve ML1. */
+  const cle = s => s.normalize('NFD').replace(/[\u0300-\u036f\s]/g, '').toUpperCase();
   charger();
+  /* Deux onglets ouverts (élève et enseignante) : reprendre ce que l'autre vient d'enregistrer. */
+  addEventListener('storage', e => { if (e.key === CLE || e.key === null) charger(); });
 
   return {
     jourLocal,
     async reinitialiser() { db = demo(); db.masques = []; sauver(); },
     async connexionEleve(code, ini, nip) {
       const g = db.groupes.find(x => x.code.toUpperCase() === code.trim().toUpperCase());
-      const e = g && db.eleves.find(x => x.groupe === g.id && x.ini.toUpperCase() === ini.trim().toUpperCase());
-      if (!e) return { erreur: 'Vérifiez le groupe, les initiales et le code.' };
+      const e = g && db.eleves.find(x => x.groupe === g.id && cle(x.ini) === cle(ini));
+      if (!e) return { erreur: 'Vérifiez le groupe, les initiales avec le numéro (ML1) et le code.' };
       if (e.bloque > Date.now()) return { erreur: 'Trop d’essais. Attendez une minute ou demandez de l’aide en classe.' };
       if (e.nip !== nip) {
         if (++e.essais >= MAX_ESSAIS) { e.essais = 0; e.bloque = Date.now() + BLOCAGE; }
-        sauver(); return { erreur: 'Vérifiez le groupe, les initiales et le code.' };
+        sauver(); return { erreur: 'Vérifiez le groupe, les initiales avec le numéro (ML1) et le code.' };
       }
       e.essais = 0; sauver(); return { eleve: sansNip(e) };
     },
@@ -81,7 +85,7 @@ const D = (() => {
     /* Les initiales reçoivent un numéro : deux « ML » du même groupe deviennent ML1 et ML2. */
     async ajouterEleve(groupe, lettres, niveau, nip) {
       const base = lettres.trim().toUpperCase(); let k = 1;
-      while (db.eleves.some(e => e.groupe === groupe && e.ini === base + k)) k++;
+      while (db.eleves.some(e => e.groupe === groupe && cle(e.ini) === cle(base + k))) k++;
       const e = { id: nid('e'), groupe, ini: base + k, nip, niveau, essais: 0, bloque: 0 };
       db.eleves.push(e); sauver(); return sansNip(e);
     },

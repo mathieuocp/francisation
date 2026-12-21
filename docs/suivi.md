@@ -4,6 +4,7 @@ Mis à jour le 21 décembre 2026.
 
 ## Versions
 
+- **0.13** (21 décembre 2026) : programme de 2015 au dépôt ; questions comparées avec le programme (35 textes corrigés, pages, intentions et types d'erreurs) ; 25 savoirs oubliés ajoutés à la liste à créer ; défauts trouvés par le testeur corrigés (essai de l'enseignante non enregistré, envoi en double, associations, moyennes, confirmations, clavier).
 - **0.12** (21 décembre 2026) : textes revus selon l'OQLF et le Système de design gouvernemental ; règles dans `docs/langue.md`.
 - **0.11** (21 décembre 2026) : accueil de l'enseignant par étapes, version à côté du titre avec les 10 dernières modifications, date de mise à jour en bas, boutons d'aide « i », icônes et couleurs.
 - **0.01** (21 décembre 2026) : première version numérotée. 18 savoirs, 215 questions, onglet Programme.
@@ -36,6 +37,9 @@ Mis à jour le 21 décembre 2026.
 - Langue : s'appuyer sur les ressources officielles du Québec, dont l'OQLF (`docs/langue.md`).
 - Chaque modification est mise en ligne dès qu'elle est prête, sans attendre de demande.
 
+- Le programme de 2015 est au dépôt et se consulte à chaque demande qui touche le contenu.
+- Rôles exigés : coordonnateur, programmeur, illustrateur, testeur, réviseur linguistique et pédagogique (voir `CLAUDE.md`).
+
 ## Choix de Claude, à confirmer au besoin
 
 - Numéro ajouté aux initiales (ML1, ML2). Blocage d'une minute après 5 codes erronés.
@@ -46,9 +50,23 @@ Mis à jour le 21 décembre 2026.
 ## Prochaines étapes
 
 1. Les enseignants essaient quelques blocs et commentent le style des questions.
-2. Créer les exercices des 82 savoirs restants (`js/programme.js`), par lots : niveau 1 (10), 2 (16), 3 (28), 4 (28).
+2. Créer les exercices des 107 savoirs restants (`js/programme.js`), par lots : niveau 1 (13), 2 (20), 3 (37), 4 (37). Premier lot recommandé, niveau 1 : poser une question ; où, d'où, comment, combien ; c'est ; les nombres ; je, tu, il, elle, on, vous.
 3. Ajout de questions par l'enseignant et importation CSV, comme dans Plume.
 4. Serveur et PostgreSQL, quand ils seront disponibles.
+
+## À faire décider par l'enseignante (révision du 21 décembre 2026)
+
+- Imparfait, niveau 3 (`impf3-4`) et « Prenez-le pas », niveau 4 (`n4-08`) : le programme les prescrit à l'oral seulement (p. 91 et 116). Les garder à l'écrit, avec l'écoute?
+- Impératif, niveau 3 : l'emploi est limité à des énoncés à mémoriser (p. 91). `n3-06`, `n3-07`, `n3-08` et `n3-11` vont plus loin. Les garder?
+- Niveau 1, carte `n1-14` : l'élève dit « Viens ici! », mais l'impératif est seulement à reconnaître (p. 42). La garder comme formule?
+- « Je viens d'Haïti, de Cuba » : ajouter les pays sans article au niveau 1?
+
+## Reste du rapport du testeur
+
+- Mission arrêtée puis bloc terminé avec « Continuer » : la mission reste à faire.
+- Recharger la page pendant une série : les réponses sont gardées, mais il faut se reconnecter.
+- Au téléphone, les longues options des listes sont coupées.
+- Pas essayé : vrai téléphone ou tablette, Safari, Firefox, son réel, lecteur d'écran, collage dans Excel.
 
 ## Questions ouvertes
 

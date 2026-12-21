@@ -10,17 +10,17 @@ const NIVEAUX = {
 };
 
 /* Savoirs (un bloc chacun à l'accueil de l'élève). Pour chaque niveau où le programme le prescrit :
-   p = points travaillés et page imprimée du programme ; r = à retenir. Un savoir absent d'un niveau n'y est jamais proposé. */
+   p = points travaillés et page imprimée du programme (ou liste de pages) ; r = à retenir. Un savoir absent d'un niveau n'y est jamais proposé. */
 const SAVOIRS = {
   imp: { nom: 'Impératif présent', ex: 'Écoutez. Tourne à gauche.', n: {
     1: { p: { sens: 42, phrase: 40, tuvous: 42, neg: 40 }, r: ['Un ami : **écoute**.', 'Un groupe ou une personne inconnue : **écoutez**.'] },
     2: { p: { sens: 64, phrase: 61, tuvous: 64, forme: 64 }, r: ['La consigne commence par le verbe : **tournez** à gauche.', 'Avec « vous », le verbe finit souvent par **-ez**.'] },
-    3: { p: { sens: 91, tuvous: 88, forme: 91, pronom: 89 }, r: ['Verbe en -er avec « tu » : pas de « s ». **Passe**-moi ton crayon.', 'Après le verbe, on dit **moi** : donnez-**moi**.'] },
+    3: { p: { sens: 91, tuvous: 88, forme: 91, pronom: [89, 91] }, r: ['Verbe en -er avec « tu » : pas de « s ». **Passe**-moi ton crayon.', 'Après le verbe, on dit **moi** : donnez-**moi**.'] },
     4: { p: { sens: 116, phrase: 116, tuvous: 120, forme: 120, pronom: 118, neg: 116 }, r: ['Le pronom va après le verbe : repose-**toi**, reposez-**vous**.', 'Pour interdire : **ne** touchez **pas**.'] } } },
   etre: { nom: 'Être et avoir', ex: 'Je suis mexicain. J’ai deux enfants.', n: {
     1: { p: { etreavoir: 42, conjea: 42 }, r: ['**Être** : je suis, tu es, il est, elle est, vous êtes.', '**Avoir** : j’ai, tu as, il a, elle a, vous avez.'] } } },
   poss: { nom: 'Mon, ma, ton, ta', ex: 'Mon nom, c’est Luis.', n: {
-    1: { p: { possgenre: 40, posspers: 40 }, r: ['Masculin : **mon** fils, **ton** fils.', 'Féminin : **ma** fille, **ta** fille.', 'Devant une voyelle : **mon** adresse, **ton** adresse.'] } } },
+    1: { p: { possgenre: 40, posspers: 40 }, r: ['Masculin : **mon** fils, **ton** fils.', 'Féminin : **ma** fille, **ta** fille.', 'Devant une voyelle : **mon** adresse, **ton** adresse.', 'Carlos : **son** fils, **sa** fille. Une personne inconnue : **votre** adresse.'] } } },
   lieu: { nom: 'J’habite à…, je viens de…', ex: 'J’habite à Saguenay. Je viens du Japon.', n: {
     1: { p: { ville: 42, pays: 42 }, r: ['Ville : j’habite **à** Québec.', 'Pays : le Japon, **du** Japon. La Chine, **de** Chine. L’Algérie, **d’**Algérie. Les Philippines, **des** Philippines.'] } } },
   negp: { nom: 'Dire non : ne… pas', ex: 'Je ne parle pas français.', n: {
@@ -28,14 +28,14 @@ const SAVOIRS = {
   def: { nom: 'Le, la, l’, les', ex: 'La feuille, les feuilles.', n: {
     2: { p: { defgenre: 62, defl: 62, defnb: 62 }, r: ['Masculin : **le** livre. Féminin : **la** feuille.', 'Devant une voyelle ou un « h » muet : **l’**autobus, **l’**hiver.', 'Plusieurs : **les** livres.'] } } },
   indef: { nom: 'Un, une, des, pas de', ex: 'Je cherche une banque.', n: {
-    2: { p: { indgenre: 62, indneg: 63 }, r: ['Masculin : **un** crayon. Féminin : **une** banque. Plusieurs : **des** crayons.', 'Avec « pas » : je n’ai **pas de** crayon.'] } } },
+    2: { p: { indgenre: 62, indneg: 63 }, r: ['Masculin : **un** crayon. Féminin : **une** banque. Plusieurs : **des** crayons.', 'Avec « pas » : je n’ai **pas de** crayon, **pas d’**ordinateur.'] } } },
   contr: { nom: 'Au, à la, du, de la', ex: 'C’est à gauche du bureau de poste.', n: {
-    2: { p: { ala: 65, dela: 65 }, r: ['à + le = **au** : au bureau.', 'de + le = **du** : à côté du bureau.', 'Pas de changement : à **la** banque, à **l’**école, de **la** banque, de **l’**école.'] } } },
+    2: { p: { ala: 65, dela: 65 }, r: ['à + le = **au** : au bureau. à + les = **aux** : aux toilettes.', 'de + le = **du** : à côté du bureau.', 'Pas de changement : à **la** banque, à **l’**école, de **la** banque, de **l’**école.'] } } },
   mod: { nom: 'Pouvoir et devoir', ex: 'Est-ce que je peux sortir?', n: {
     2: { p: { modsens: 64, modforme: 64 }, r: ['**Devoir** : c’est obligatoire. **Pouvoir** : c’est possible ou permis.', 'Je peux, tu peux, on peut, vous pouvez.', 'Le verbe qui suit reste à l’infinitif : je peux **sortir**.'] } } },
   dem: { nom: 'Ce, cet, cette, ces', ex: 'Je vais prendre cet habit de neige.', n: {
-    3: { p: { demgenre: 87, demnb: 87, cila: 87 }, r: ['Masculin : **ce** manteau. Devant une voyelle ou un « h » muet : **cet** habit.', 'Féminin : **cette** robe.', 'Plusieurs : **ces** bottes.'] },
-    4: { p: { demgenre: 118 }, r: ['Féminin : **cette** semaine, **cette** année.', 'Masculin devant une voyelle ou un « h » muet : **cet** hiver, **cet** automne.'] } } },
+    3: { p: { demgenre: 87, demnb: 87, cila: 87 }, r: ['Masculin : **ce** manteau. Devant une voyelle ou un « h » muet : **cet** habit.', 'Féminin : **cette** robe.', 'Plusieurs : **ces** bottes.', 'Pour montrer : ce manteau**-là**.'] },
+    4: { ex: 'Cet hiver, j’ai fait du ski de fond.', p: { demgenre: 118 }, r: ['Féminin : **cette** semaine, **cette** année.', 'Masculin devant une voyelle ou un « h » muet : **cet** hiver, **cet** automne.'] } } },
   cod: { nom: 'Le, la, les, en (pronoms)', ex: 'Je voudrais les essayer. Je vais en prendre deux.', n: {
     3: { p: { codchoix: 89, en: 89, codplace: 89 }, r: ['La robe : je **la** prends. Le chandail : je **le** prends. Les bottes : je **les** prends.', 'Une quantité : j’**en** voudrais deux.', 'Avec deux verbes : je vais **le** prendre.'] } } },
   part: { nom: 'Du, de la, un peu de', ex: 'Je voudrais de la farine.', n: {
@@ -43,9 +43,9 @@ const SAVOIRS = {
   futur: { nom: 'Futur proche', ex: 'Il va pleuvoir demain.', n: {
     3: { p: { futsens: 92, futforme: 92, futneg: 85 }, r: ['**Aller** au présent + infinitif : je **vais** travailler.', 'Avec la négation : je **ne** vais **pas** venir.'] } } },
   ci: { nom: 'Lui, leur, y (pronoms)', ex: 'Vous lui envoyez un message. J’y vais tous les jours.', n: {
-    4: { p: { luileur: 118, y: 118, ciplace: 118 }, r: ['À une personne : je **lui** parle. À plusieurs : je **leur** parle.', 'Un lieu : j’**y** vais.', 'Avec deux verbes : tu dois **leur** envoyer un courriel.'] } } },
+    4: { p: { luileur: 118, y: 118, ciplace: 118 }, r: ['Je parle **à Marie** : je **lui** parle. Je parle **à mes amis** : je **leur** parle.', 'Sans « à » : j’invite **Marie**, je **l’**invite.', 'Un lieu : j’**y** vais.', 'Avec deux verbes : tu dois **leur** envoyer un courriel.'] } } },
   pc: { nom: 'Passé composé', ex: 'Ma femme est allée à l’hôpital.', n: {
-    4: { p: { pcaux: 120, pcpp: 120, pcacc: 120, pcneg: 116 }, r: ['**Avoir** ou **être** au présent + participe passé : on **a pris**, il **est tombé**.', 'Avec « être », le participe s’accorde : elle est allé**e**.', 'Négation : je **n’**ai **pas** aimé.'] } } },
+    4: { p: { pcaux: 120, pcpp: [119, 120], pcacc: 120, pcneg: 116 }, r: ['**Avoir** ou **être** au présent + participe passé : on **a pris**, il **est tombé**.', 'Avec « être », le participe s’accorde : elle est allé**e**.', 'Négation : je **n’**ai **pas** aimé.'] } } },
   impf: { nom: 'Imparfait', ex: 'Dans mon pays, j’étais ingénieur.', n: {
     3: { ex: 'Il travaillait comme mécanicien.', p: { impfsens: 91 }, r: ['Présent : il travaill**e**. Imparfait : il travaill**ait**.', 'L’imparfait parle du passé.'] },
     4: { p: { impfetre: 120 }, r: ['J’**étais**, il **était**, elle **était**.'] } } },
@@ -53,7 +53,7 @@ const SAVOIRS = {
     2: { p: { ponfin: 65, majus: 65, virg: 65 }, r: ['Une question finit par **?**', 'Une phrase commence par une **majuscule** et finit par un **point**.', 'Un souhait finit par **!** Bonne fête!'] },
     3: { ex: 'J’achète du lait, du pain et des œufs.', p: { ponfin: 93, virg: 93, deuxpts: 93 }, r: ['La virgule sépare les mots d’une liste : du lait**,** du pain et des œufs.', 'Après le moment, au début de la phrase : Demain**,** je travaille.', 'Les deux-points annoncent une liste ou une information : Heures d’ouverture **:** 9 h à 17 h.'] } } },
   comp: { nom: 'Comparer : plus, moins', ex: 'Les bananes sont moins chères que les fraises.', n: {
-    4: { p: { compforme: 117, compsens: 121 }, r: ['**plus** + adjectif + **que**, **moins** + adjectif + **que**.', 'L’adjectif s’accorde : les bananes sont moins ch**ères**.'] } } }
+    4: { p: { compforme: 117, compsens: 121 }, r: ['**plus** + adjectif + **que**, **moins** + adjectif + **que**.', 'L’adjectif s’accorde : les bananes sont moins ch**ères**.', '**La plus** économique : plus économique que toutes les autres.'] } } }
 };
 
 const POINTS = {
@@ -79,7 +79,10 @@ const POINTS = {
 };
 
 const ERREURS = {
-  sens: { nom: 'Sens de la consigne', regle: 'Revoir le sens du verbe avec un geste ou une image.' },
+  sens: { nom: 'Sens mal compris', regle: 'Revoir le sens avec un geste, une image ou un exemple.' },
+  futurproche: { nom: 'Futur proche non reconnu', regle: 'Aller + infinitif : il va pleuvoir.' },
+  senscomp: { nom: 'Sens de la comparaison', regle: 'Plus cher : le prix est plus haut. Moins cher : le prix est plus bas.' },
+  choixpron: { nom: 'Le, la, les, lui, leur, y confondus', regle: 'Je parle à Marie : je lui parle. J’invite Marie : je l’invite. Un lieu : j’y vais.' },
   tuvous: { nom: 'Mélange de « tu » et de « vous »', regle: 'Un ami : écoute. Un client ou un groupe : écoutez.' },
   stu: { nom: '« s » de trop avec « tu »', regle: 'Verbe en -er : tu parles, mais parle!' },
   infinitif: { nom: 'Infinitif à la place de l’impératif', regle: 'Parler, c’est le nom du verbe. À « vous », la consigne finit en -ez : parlez.' },
@@ -94,9 +97,9 @@ const ERREURS = {
   genre: { nom: 'Masculin et féminin confondus', regle: 'Apprendre le nom avec son déterminant : une banque, un bureau.' },
   nombre: { nom: 'Singulier et pluriel confondus', regle: 'Une personne ou une chose, ou plusieurs?' },
   elision: { nom: 'Forme devant une voyelle ou un « h » muet', regle: 'L’école, cet hiver, mon adresse, je n’ai pas.' },
-  contraction: { nom: 'Contraction oubliée ou fautive', regle: 'à + le = au ; de + le = du ; de + les = des.' },
+  contraction: { nom: 'Contraction oubliée ou fautive', regle: 'à + le = au ; à + les = aux ; de + le = du ; de + les = des.' },
   poss: { nom: 'Possessif : mauvaise personne', regle: 'Je : mon. Tu : ton. Il ou elle : son.' },
-  prep: { nom: 'Mauvaise préposition', regle: 'J’habite à une ville. Je viens d’un pays.' },
+  prep: { nom: 'Mauvaise préposition', regle: 'Habiter à + ville : j’habite à Québec. Venir de + pays : je viens du Japon.' },
   pasde: { nom: '« De » oublié après « pas » ou une quantité', regle: 'Pas de crayon, un peu de lait, beaucoup de cousins.' },
   apres: { nom: 'Infinitif oublié après aller ou pouvoir', regle: 'Je vais travailler. Vous pouvez prendre le cahier.' },
   conj: { nom: 'Verbe à l’infinitif au lieu de la bonne forme', regle: 'Tu vas inviter. On a pris.' },
@@ -122,7 +125,7 @@ const QUESTIONS = [
   { v: 'imp', id: 'n1-06', n: 1, s: 'tuvous', t: 'choix', i: 'Comprendre une consigne', c: 'Que dit l’enseignante?', q: '👩‍🏫 L’enseignante parle à toute la classe.', b: 'Écoutez.', m: [['Écoute.', 'tuvous']], x: 'Beaucoup de personnes : vous. Écoutez.' },
   { v: 'imp', id: 'n1-07', n: 1, s: 'tuvous', t: 'choix', i: 'Comprendre une consigne', c: 'Que dites-vous?', q: '🧑‍🤝‍🧑 Vous parlez à votre ami Carlos.', b: 'Regarde.', m: [['Regardez.', 'tuvous']], x: 'Un ami : tu. Regarde.' },
   { v: 'imp', id: 'n1-08', n: 1, s: 'tuvous', t: 'assoc', i: 'Comprendre une consigne', c: 'Associez « tu » et « vous ».', p: [['Écoute', 'Écoutez'], ['Prends', 'Prenez'], ['Viens', 'Venez'], ['Va', 'Allez']], x: 'Avec « vous », la consigne finit souvent par -ez.' },
-  { v: 'imp', id: 'n1-09', n: 1, s: 'phrase', t: 'choix', i: 'Comprendre une consigne', c: 'Quelle phrase est une consigne?', b: 'Répétez le mot.', m: [['Vous répétez le mot.', 'sujet'], ['Je répète le mot.', 'sujet']], x: 'La consigne commence par le verbe : répétez.' },
+  { v: 'imp', id: 'n1-09', n: 1, s: 'phrase', t: 'choix', i: 'Comprendre une consigne', c: 'Quelle phrase est une consigne?', b: 'Répétez le mot.', m: [['Il répète le mot.', 'sujet'], ['Je répète le mot.', 'sujet']], x: 'La consigne commence par le verbe : répétez.' },
   { v: 'imp', id: 'n1-10', n: 1, s: 'phrase', t: 'choix', i: 'Comprendre une consigne', c: 'Quelle phrase est une consigne?', b: 'Regarde le livre.', m: [['Tu regardes le livre.', 'sujet'], ['Elle regarde le livre.', 'sujet']], x: 'La consigne commence par le verbe : regarde.' },
   { v: 'imp', id: 'n1-11', n: 1, s: 'neg', t: 'choix', i: 'Comprendre de l’information sur le fonctionnement de la classe', c: 'Manger dans la classe, c’est…', q: '« Ne mangez pas dans la classe. »', b: '❌ interdit', m: [['✅ permis', 'negation']], x: 'Ne… pas : c’est non.' },
   { v: 'imp', id: 'n1-12', n: 1, s: 'neg', t: 'choix', i: 'Comprendre de l’information sur le fonctionnement de la classe', c: 'Quelle phrase dit « non »?', q: '❌ ✍️', b: 'N’écrivez pas ici.', m: [['Écrivez ici.', 'negation']], x: 'N’… pas : c’est non.' },
@@ -134,14 +137,14 @@ const QUESTIONS = [
   { v: 'imp', id: 'n2-02', n: 2, s: 'sens', t: 'assoc', i: 'Comprendre une directive', c: 'Complétez les directives.', p: [['Ouvrez', 'la porte.'], ['Enlevez', 'votre manteau.'], ['Lisez', 'la page 12.'], ['Soyez', 'à l’heure.']], x: 'Soyez vient du verbe être.' },
   { v: 'imp', id: 'n2-03', n: 2, s: 'sens', t: 'choix', i: 'Lire un avis simple de l’établissement de formation', c: 'Que faites-vous?', q: '« Enlevez vos bottes à l’entrée. »', b: 'Je retire mes bottes.', m: [['Je mets mes bottes.', 'sens'], ['Je lave mes bottes.', 'sens']], x: 'Enlever est le contraire de mettre.' },
   { v: 'imp', id: 'n2-04', n: 2, s: 'sens', t: 'trou', i: 'Comprendre une demande d’aide', c: 'Choisissez le mot.', q: 'Il fait froid. ___ la fenêtre, s’il vous plaît.', b: 'Fermez', m: [['Ouvrez', 'sens'], ['Lisez', 'sens']], x: 'La fenêtre fermée garde la chaleur.' },
-  { v: 'imp', id: 'n2-05', n: 2, s: 'forme', t: 'trou', i: 'Se renseigner sur le fonctionnement de la classe', c: 'Choisissez le mot.', q: 'Le cours commence à 8 h. ___ à l’heure.', b: 'Soyez', m: [['Êtes', 'irregulier'], ['Être', 'infinitif']], x: 'Être est irrégulier : soyez.' },
+  { v: 'imp', id: 'n2-05', n: 2, s: 'forme', t: 'trou', i: 'Se renseigner sur le fonctionnement de la classe', c: 'Choisissez le mot.', q: 'Madame, le cours commence à 8 h. ___ à l’heure, s’il vous plaît.', b: 'Soyez', m: [['Êtes', 'irregulier'], ['Être', 'infinitif']], x: 'Être est irrégulier : soyez.' },
   { v: 'imp', id: 'n2-06', n: 2, s: 'tuvous', t: 'choix', i: 'Demander et comprendre de l’information sur la localisation', c: 'Que dites-vous?', q: 'Dans la rue, vous parlez à une dame que vous ne connaissez pas.', b: 'Excusez-moi, madame.', m: [['Excuse-moi, madame.', 'tuvous']], x: 'Une personne inconnue : vous. C’est poli.' },
   { v: 'imp', id: 'n2-07', n: 2, s: 'tuvous', t: 'choix', i: 'Donner des renseignements sur la localisation', c: 'Que dites-vous?', q: 'Votre ami va à l’école en autobus.', b: 'Prends l’autobus 12.', m: [['Prenez l’autobus 12.', 'tuvous']], x: 'Un ami : tu. Prends.' },
-  { v: 'imp', id: 'n2-08', n: 2, s: 'phrase', t: 'choix', i: 'Comprendre une demande d’aide', c: 'Quelle phrase est une demande?', b: 'Donne-moi le crayon.', m: [['Tu me donnes le crayon.', 'sujet'], ['Il me donne le crayon.', 'sujet']], x: 'Pas de sujet devant le verbe : donne-moi.' },
-  { v: 'imp', id: 'n2-09', n: 2, s: 'phrase', t: 'choix', i: 'Donner des renseignements sur la localisation', c: 'Quelle phrase est une directive?', b: 'Tournez à gauche.', m: [['Vous tournez à gauche.', 'sujet'], ['Ils tournent à gauche.', 'sujet']], x: 'Pas de sujet devant le verbe : tournez.' },
+  { v: 'imp', id: 'n2-08', n: 2, s: 'phrase', t: 'choix', i: 'Comprendre une demande d’aide', c: 'Quelle phrase est une demande?', b: 'Donne-moi le crayon.', m: [['Je te donne le crayon.', 'sujet'], ['Il me donne le crayon.', 'sujet']], x: 'Pas de sujet devant le verbe : donne-moi.' },
+  { v: 'imp', id: 'n2-09', n: 2, s: 'phrase', t: 'choix', i: 'Donner des renseignements sur la localisation', c: 'Quelle phrase est une directive?', b: 'Tournez à gauche.', m: [['Je tourne à gauche.', 'sujet'], ['Ils tournent à gauche.', 'sujet']], x: 'Pas de sujet devant le verbe : tournez.' },
   { v: 'imp', id: 'n2-10', n: 2, s: 'forme', t: 'trou', i: 'Donner des renseignements sur la localisation', c: 'Choisissez le mot.', q: 'Madame, pour aller à la banque, ___ à droite.', b: 'tournez', m: [['tourner', 'infinitif'], ['tourné', 'participe']], x: 'Ces mots ont le même son. Avec « vous » : -ez.' },
-  { v: 'imp', id: 'n2-11', n: 2, s: 'forme', t: 'trou', i: 'Comprendre une demande d’aide', c: 'Choisissez le mot.', q: '___ plus lentement, s’il vous plaît.', b: 'Parlez', m: [['Parler', 'infinitif'], ['Parlé', 'participe']], x: 'Ces mots ont le même son. Avec « vous » : -ez.' },
-  { v: 'imp', id: 'n2-12', n: 2, s: 'forme', t: 'trou', i: 'Comprendre une directive', c: 'Choisissez le mot.', q: 'Après le cours, ___ les chaises sur les tables, s’il vous plaît.', b: 'mettez', m: [['mettre', 'infinitif'], ['mis', 'participe']], x: 'Mettre, avec « vous » : mettez.' },
+  { v: 'imp', id: 'n2-11', n: 2, s: 'forme', t: 'trou', i: 'Comprendre une demande d’aide', c: 'Choisissez le mot.', q: 'Madame, ___ plus lentement, s’il vous plaît.', b: 'parlez', m: [['parler', 'infinitif'], ['parlé', 'participe']], x: 'Ces mots ont le même son. Avec « vous » : -ez.' },
+  { v: 'imp', id: 'n2-12', n: 2, s: 'forme', t: 'trou', i: 'Comprendre une directive', c: 'Choisissez le mot.', q: 'Madame, ___ les chaises sur les tables, s’il vous plaît.', b: 'mettez', m: [['mettre', 'infinitif'], ['mis', 'participe']], x: 'Mettre, avec « vous » : mettez.' },
   { v: 'imp', id: 'n2-13', n: 2, s: 'forme', t: 'carte', i: 'Donner des renseignements sur la localisation', q: 'Un monsieur cherche la pharmacie. Expliquez-lui le chemin.', a: 'Continuez… Tournez à…', b: 'Continuez tout droit. Tournez à gauche. La pharmacie est à côté de la banque.' },
   { v: 'imp', id: 'n2-14', n: 2, s: 'tuvous', t: 'carte', i: 'Comprendre une demande d’aide', q: 'Une employée parle trop vite. Que lui dites-vous?', a: 'Excusez-moi. Parlez plus…', b: 'Excusez-moi. Parlez plus lentement, s’il vous plaît.' },
 
@@ -152,22 +155,22 @@ const QUESTIONS = [
   { v: 'imp', id: 'n3-04', n: 3, s: 'forme', t: 'trou', i: 'Demander de l’aide ou un service', c: 'Écrivez le verbe passer.', q: '___-moi ton crayon, s’il te plaît.', r: ['passe'], er: { passes: 'stu', passer: 'infinitif', passez: 'tuvous', 'passé': 'participe' }, x: 'S’il te plaît : tu. Verbe en -er, sans « s » : passe.' },
   { v: 'imp', id: 'n3-05', n: 3, s: 'forme', t: 'trou', i: 'S’informer sur un produit', c: 'Écrivez le verbe donner.', q: 'Bonjour, madame. ___-moi deux kilos de pommes, s’il vous plaît.', r: ['donnez'], er: { donner: 'infinitif', donne: 'tuvous', donnes: 'stu', 'donné': 'participe' }, x: 'S’il vous plaît : vous. Donnez.' },
   { v: 'imp', id: 'n3-06', n: 3, s: 'forme', t: 'trou', i: 'Lire une recette', c: 'Écrivez le verbe ajouter avec « vous ».', q: '___ une tasse de lait et mélangez.', r: ['ajoutez'], er: { ajouter: 'infinitif', ajoute: 'tuvous', ajoutes: 'stu', 'ajouté': 'participe' }, x: 'Comme mélangez : ajoutez.' },
-  { v: 'imp', id: 'n3-07', n: 3, s: 'forme', t: 'choix', i: 'Répondre à une demande de service', c: 'Quelle phrase est bien écrite?', q: 'Vous parlez à votre collègue Ana. Vous lui dites « tu ».', b: 'Apporte la boîte.', m: [['Apportes la boîte.', 'stu'], ['Apporter la boîte.', 'infinitif']], x: 'Verbe en -er avec « tu » : pas de « s ».' },
-  { v: 'imp', id: 'n3-08', n: 3, s: 'forme', t: 'choix', i: 'Lire et remplir un formulaire simple de demande d’emploi', c: 'Quelle phrase est bien écrite?', q: 'Vous dites « tu » à votre ami.', b: 'Remplis le formulaire.', m: [['Remplir le formulaire.', 'infinitif'], ['Rempli le formulaire.', 'participe']], x: 'Remplir n’est pas un verbe en -er : le « s » reste. Remplis.' },
+  { v: 'imp', id: 'n3-07', n: 3, s: 'forme', t: 'choix', i: 'Demander de l’aide ou un service', c: 'Quelle phrase écrivez-vous à Ana?', q: 'Vous parlez à votre collègue Ana. Vous lui dites « tu ».', b: 'Apporte la boîte.', m: [['Apportes la boîte.', 'stu'], ['Apporter la boîte.', 'infinitif']], x: 'Verbe en -er avec « tu » : pas de « s ».' },
+  { v: 'imp', id: 'n3-08', n: 3, s: 'forme', t: 'choix', i: 'Lire et remplir un formulaire simple de demande d’emploi', c: 'Quelle phrase écrivez-vous à votre ami?', q: 'Vous dites « tu » à votre ami.', b: 'Remplis le formulaire.', m: [['Remplir le formulaire.', 'infinitif'], ['Rempli le formulaire.', 'participe']], x: 'Remplir n’est pas un verbe en -er : le « s » reste. Remplis.' },
   { v: 'imp', id: 'n3-09', n: 3, s: 'pronom', t: 'choix', i: 'Demander et comprendre des renseignements à propos d’un médicament', c: 'Que remplace « le »?', q: '« Prenez-le avec de l’eau. »', b: 'le comprimé', m: [['la pilule', 'pronom'], ['les gélules', 'pronom']], x: 'Le remplace un nom masculin singulier : le comprimé.' },
   { v: 'imp', id: 'n3-10', n: 3, s: 'pronom', t: 'choix', i: 'Commander au comptoir', c: 'Que dites-vous?', q: '☕ Vous voulez un café.', b: 'Donnez-moi un café, s’il vous plaît.', m: [['Donnez-me un café, s’il vous plaît.', 'pronom'], ['Me donnez un café, s’il vous plaît.', 'pronom']], x: 'Après le verbe, « me » devient « moi » : donnez-moi.' },
   { v: 'imp', id: 'n3-11', n: 3, s: 'tuvous', t: 'trou', i: 'Demander de l’aide ou un service', c: 'Choisissez le mot.', q: 'Monsieur, ___-moi l’adresse, s’il vous plaît.', b: 'écrivez', m: [['écris', 'tuvous'], ['écrire', 'infinitif']], x: 'Monsieur, s’il vous plaît : vous. Écrivez.' },
   { v: 'imp', id: 'n3-12', n: 3, s: 'tuvous', t: 'assoc', i: 'Comprendre une consigne (emploi)', c: 'Associez « tu » et « vous ».', p: [['Passe', 'Passez'], ['Attends', 'Attendez'], ['Choisis', 'Choisissez'], ['Écris', 'Écrivez']], x: 'Choisir et finir prennent -issez avec « vous ».' },
   { v: 'imp', id: 'n3-13', n: 3, s: 'pronom', t: 'carte', i: 'Demander de l’aide ou un service', q: 'Au travail, une boîte est trop lourde. Demandez de l’aide à votre collègue.', a: 'Aide-moi à…', b: 'Aide-moi à porter la boîte, s’il te plaît.' },
-  { v: 'imp', id: 'n3-14', n: 3, s: 'forme', t: 'carte', i: 'Comprendre le contenu et les consignes d’une recette', q: 'Expliquez une recette facile en trois étapes.', a: 'D’abord, coupez… Ensuite, ajoutez… Puis, mélangez…', b: 'D’abord, coupez les tomates. Ensuite, ajoutez du sel. Puis, mélangez.' },
+  { v: 'imp', id: 'n3-14', n: 3, s: 'forme', t: 'carte', i: 'Comprendre le contenu et les consignes d’une recette', q: 'Pensez à une recette facile. Dites trois étapes.', a: 'D’abord, coupez… Ensuite, ajoutez… Puis, mélangez…', b: 'D’abord, coupez les tomates. Ensuite, ajoutez du sel. Puis, mélangez.' },
 
   /* ───────── Niveau 4 ───────── */
   { v: 'imp', id: 'n4-01', n: 4, s: 'forme', t: 'trou', i: 'Expliquer un itinéraire', c: 'Écrivez le verbe tourner avec « tu ».', q: 'Au feu de circulation, ___ à gauche.', r: ['tourne'], er: { tournes: 'stu', tourner: 'infinitif', tournez: 'tuvous', 'tourné': 'participe' }, x: 'Verbe en -er avec « tu » : pas de « s ». Tourne.' },
   { v: 'imp', id: 'n4-02', n: 4, s: 'forme', t: 'trou', i: 'Comprendre les recommandations d’un professionnel de la santé', c: 'Écrivez le verbe se reposer avec « vous ».', q: 'Vous avez une bronchite. ___ pendant deux jours.', r: ['reposez-vous'], er: { 'vous reposez': 'pronom', reposez: 'pronom', 'se reposer': 'infinitif', 'reposer-vous': 'infinitif', 'repose-toi': 'tuvous', 'reposez vous': 'trait' }, x: 'Le pronom va après le verbe, avec un trait d’union.' },
   { v: 'imp', id: 'n4-03', n: 4, s: 'forme', t: 'trou', i: 'Donner des directives simples pendant une activité', c: 'Écrivez le verbe se laver avec « tu ».', q: '___ les mains avant de cuisiner.', r: ['lave-toi'], er: { 'laves-toi': 'stu', 'lave-te': 'pronom', lave: 'pronom', 'te lave': 'pronom', 'se laver': 'infinitif', 'lavez-vous': 'tuvous', 'lave toi': 'trait' }, x: 'Te devient toi après le verbe : lave-toi.' },
-  { v: 'imp', id: 'n4-04', n: 4, s: 'forme', t: 'choix', i: 'Donner des directives (emploi)', c: 'Quelle phrase est bien écrite?', q: 'Le plancher est mouillé. Vous parlez à votre collègue Marc.', b: 'Sois prudent.', m: [['Es prudent.', 'irregulier'], ['Être prudent.', 'infinitif']], x: 'Être est irrégulier : sois, soyez.' },
+  { v: 'imp', id: 'n4-04', n: 4, s: 'forme', t: 'choix', i: 'Donner des directives (emploi)', c: 'Quelle phrase écrivez-vous à Marc?', q: 'Le plancher est mouillé. Vous parlez à votre collègue Marc.', b: 'Sois prudent.', m: [['Es prudent.', 'irregulier'], ['Être prudent.', 'infinitif']], x: 'Être est irrégulier : sois, soyez.' },
   { v: 'imp', id: 'n4-05', n: 4, s: 'neg', t: 'choix', i: 'Donner des directives (emploi)', c: 'Quelle phrase est bien écrite?', q: 'Il est interdit de dépasser la ligne.', b: 'Ne dépassez pas la ligne.', m: [['Ne dépasser pas la ligne.', 'infinitif'], ['Dépassez ne pas la ligne.', 'negation']], x: 'Ne + verbe + pas.' },
-  { v: 'imp', id: 'n4-06', n: 4, s: 'neg', t: 'trou', i: 'Donner des directives (emploi)', c: 'Dites le contraire. Écrivez toute la phrase.', q: '« Touchez la machine. » → ___', r: ['ne touchez pas la machine', 'ne touchez pas à la machine'], er: { 'touchez pas la machine': 'negation', 'touchez pas à la machine': 'negation', 'ne touchez la machine': 'negation', 'ne toucher pas la machine': 'infinitif', 'ne pas toucher la machine': 'infinitif', 'ne touche pas la machine': 'tuvous' }, x: 'À l’écrit, il faut les deux mots : ne touchez pas.' },
+  { v: 'imp', id: 'n4-06', n: 4, s: 'neg', t: 'trou', i: 'Donner des directives (emploi)', c: 'Dites le contraire avec « vous ». Écrivez toute la phrase.', q: '« Touchez la machine. » → ___', r: ['ne touchez pas la machine', 'ne touchez pas à la machine'], er: { 'touchez pas la machine': 'negation', 'touchez pas à la machine': 'negation', 'ne touchez la machine': 'negation', 'ne toucher pas la machine': 'infinitif', 'ne pas toucher la machine': 'infinitif', 'ne touche pas la machine': 'tuvous' }, x: 'À l’écrit, il faut les deux mots : ne touchez pas.' },
   { v: 'imp', id: 'n4-07', n: 4, s: 'neg', t: 'choix', i: 'Donner des directives (emploi)', c: 'Quelle phrase est bien écrite?', q: 'Vous dites « tu » à une nouvelle collègue.', b: 'Ne range pas la facture ici.', m: [['Ne ranges pas la facture ici.', 'stu'], ['Ne ranger pas la facture ici.', 'infinitif']], x: 'Avec la négation aussi : pas de « s ».' },
   { v: 'imp', id: 'n4-08', n: 4, s: 'neg', t: 'choix', i: 'Comprendre les recommandations d’un professionnel de la santé', c: 'Que veut dire la pharmacienne?', q: '🗣️ « Prenez-le pas avec de l’alcool. »', b: 'L’alcool est interdit avec ce médicament.', m: [['Il faut boire de l’alcool avec ce médicament.', 'negation'], ['Il ne faut plus prendre ce médicament.', 'sens']], x: 'À l’oral, on entend souvent : prenez-le pas. À l’écrit : ne le prenez pas.' },
   { v: 'imp', id: 'n4-09', n: 4, s: 'pronom', t: 'choix', i: 'Donner des directives (emploi)', c: 'Remplacez « à la cliente ».', q: '« Envoyez le courriel à la cliente. »', b: 'Envoyez-lui le courriel.', m: [['Envoyez-la le courriel.', 'pronom'], ['Envoyez-leur le courriel.', 'pronom']], x: 'À une personne : lui. À plusieurs : leur.' },
@@ -175,7 +178,7 @@ const QUESTIONS = [
   { v: 'imp', id: 'n4-11', n: 4, s: 'sens', t: 'choix', i: 'Comprendre des directives (emploi)', c: 'Que faites-vous en premier?', q: '« Avant de réparer la lampe, coupez le courant. »', b: 'Je coupe le courant.', m: [['Je répare la lampe.', 'sens'], ['J’allume la lampe.', 'sens']], x: 'Avant de réparer : le courant d’abord.' },
   { v: 'imp', id: 'n4-12', n: 4, s: 'sens', t: 'choix', i: 'Lire le mode d’emploi d’un appareil', c: 'À quoi sert le bouton rouge?', q: '« Appuyez sur le bouton rouge pour arrêter l’appareil. »', b: 'À arrêter l’appareil', m: [['À démarrer l’appareil', 'sens'], ['À nettoyer l’appareil', 'sens']], x: 'Pour arrêter : le bouton arrête l’appareil.' },
   { v: 'imp', id: 'n4-13', n: 4, s: 'tuvous', t: 'assoc', i: 'Donner des directives simples pendant une activité', c: 'Associez « tu » et « vous ».', p: [['Lève-toi', 'Levez-vous'], ['Repose-toi', 'Reposez-vous'], ['Habille-toi', 'Habillez-vous'], ['Lave-toi', 'Lavez-vous']], x: 'Toi avec « tu », vous avec « vous ».' },
-  { v: 'imp', id: 'n4-14', n: 4, s: 'phrase', t: 'choix', i: 'Donner des directives (emploi)', c: 'Donnez une directive.', q: '« Vous devez ranger les outils. »', b: 'Rangez les outils.', m: [['Vous rangez les outils.', 'sujet'], ['Rangé les outils.', 'participe']], x: 'Pas de sujet, et le verbe finit en -ez.' },
+  { v: 'imp', id: 'n4-14', n: 4, s: 'phrase', t: 'choix', i: 'Donner des directives (emploi)', c: 'Quelle phrase est à l’impératif?', q: '« Vous devez ranger les outils. »', b: 'Rangez les outils.', m: [['Vous rangez les outils.', 'sujet'], ['Rangé les outils.', 'participe']], x: 'Pas de sujet, et le verbe finit en -ez.' },
   { v: 'imp', id: 'n4-15', n: 4, s: 'neg', t: 'carte', i: 'Donner des directives (emploi)', q: 'Un nouvel employé commence aujourd’hui. Donnez-lui trois directives.', a: 'Mets… Ne touche pas… Appelle-moi si…', b: 'Mets tes gants. Ne touche pas le bouton rouge. Appelle-moi si tu as une question.' },
   { v: 'imp', id: 'n4-16', n: 4, s: 'forme', t: 'carte', i: 'Expliquer un itinéraire', q: 'Une amie va de l’école à votre maison. Expliquez-lui le chemin.', a: 'Sors de l’école. Tourne… Continue jusqu’à…', b: 'Sors de l’école. Tourne à droite. Continue jusqu’à la pharmacie. Ma maison est en face.' }
 ];

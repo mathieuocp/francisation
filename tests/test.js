@@ -13,6 +13,11 @@ for (const q of QUESTIONS) {
 /* Langue (docs/langue.md) : pas d'espace devant ? ! ; et apostrophe courbe. */
 for (const f of ['questions.js', 'questions-savoirs.js', 'programme.js', 'aide.js']) for (const [, t] of lireJs(f).replace(/\/\*[^]*?\*\//g, '').matchAll(/'((?:[^'\\\n]|\\.)*)'/g)) { assert(!/\p{L} [?!]/u.test(t), 'espace en trop : ' + t); assert(!/[cdjlmnst]\\'\p{L}{3}/iu.test(t), 'apostrophe droite : ' + t); }
 for (const v in SAVOIRS) for (const n in SAVOIRS[v].n) for (const s in SAVOIRS[v].n[n].p) assert(QUESTIONS.some(q => q.v === v && q.n === +n && q.s === s && q.t !== 'carte'), `${v} niveau ${n} ${s} : aucune question`);
+/* Programme : chaque page citée se trouve dans la partie « savoirs » du bon niveau. */
+const PAGES = { 1: [38, 45], 2: [59, 69], 3: [83, 97], 4: [114, 125] }, { A_CREER } = new Function(lireJs('programme.js') + ';return { A_CREER };')();
+const verifPage = (n, p, nom) => String(p).split(',').forEach(x => assert(+x >= PAGES[n][0] && +x <= PAGES[n][1], `${nom}, niveau ${n} : page ${x} hors du niveau`));
+for (const v in SAVOIRS) for (const n in SAVOIRS[v].n) Object.values(SAVOIRS[v].n[n].p).flat().forEach(p => verifPage(n, p, v));
+for (const n in A_CREER) A_CREER[n].forEach(([nom, , p]) => verifPage(n, p, nom));
 assert(!SAVOIRS.cod.n[1] && !SAVOIRS.cod.n[2] && !SAVOIRS.dem.n[2], 'pronoms compléments et démonstratifs : à partir du niveau 3');
 assert(C.corriger({ r: ['lave-toi'], er: {} }, ' Lave‑toi! ').ok);
 assert.equal(C.maitrise([{ ok1: true, d: 1 }]).etat, 'peu');
@@ -78,7 +83,8 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
     await p.click('[data-v="3:cod"]'); await p.waitForSelector('#detail'); await large(p, 'detail-' + nom); await p.click('[data-a=details]'); await p.waitForSelector('[data-v="3:codchoix"]'); assert.equal(await p.locator('.chaleur').count(), 1);
     await p.selectOption('#f-savoir', 'imp'); await p.click('[data-v="4:forme"]'); await p.waitForSelector('#detail'); await large(p, 'points-' + nom);
     await p.click('#detail [data-a=cibler]'); await p.waitForSelector('#m-titre'); assert(await p.$$eval('[name=me]:checked', x => x.length) > 0); await large(p, 'missions-' + nom);
-    await p.click('text=Envoyer la mission'); await p.waitForFunction(() => document.querySelectorAll('[data-a=supMission]').length === 2);
+    await p.dblclick('text=Envoyer la mission'); await p.waitForSelector('.retour[role=status]'); await p.waitForTimeout(700); assert.equal(await p.locator('ul [data-a=sup]').count(), 2, 'double clic : une seule mission');
+    await p.click('ul [data-a=sup] >> nth=0'); await p.waitForSelector('[data-a=supMissionOui]'); await p.click('[data-a=supNon]'); await p.waitForSelector('[data-a=supMissionOui]', { state: 'detached' });
     /* Point hors niveau refusé. */
     await p.selectOption('#m-savoir', 'cod'); await p.waitForFunction(() => [...document.querySelectorAll('[name=me]')].every(x => x.parentNode.textContent.includes('niveau 3')));
     await p.selectOption('#m-savoir', 'imp'); await p.check('[name=mp][value=pronom]'); await p.click('text=Envoyer la mission'); await p.waitForSelector('#e-mission:not([hidden])');
@@ -94,6 +100,28 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
     for (let i = 0; i < 5; i++) { await entrer('0001'); await p.waitForSelector('#e-eleve:not([hidden])'); await p.waitForTimeout(30); }
     await entrer('5678'); await p.waitForFunction(() => /Trop d/.test(document.querySelector('#e-eleve').textContent));
   });
-  await Promise.all([...eleves, ...profs]);
+  /* Défauts trouvés par le testeur : ne doivent pas revenir. */
+  const corriges = (async () => {
+    const p = await nouvelle({ viewport: { width: 1280, height: 800 } }), nb = () => p.evaluate(async () => { const b = await D.lire(); return b.tentatives.length + b.series.length; }), avant = await nb();
+    /* L'essai de l'enseignante n'est pas enregistré, mais la progression bouge pendant l'essai. */
+    await p.click('[data-a=essaiProf]'); await p.click('[data-a=apercu][data-v="1"]'); await p.waitForSelector('.demo'); await p.click('[data-a=bloc][data-v=negp]'); await p.click('.grand button');
+    for (let g = 0; g < 30; g++) {
+      await p.waitForSelector('.avance, h1'); if (await p.$('h1')) break; const k = await p.textContent('.avance span');
+      if (await p.$('[data-a=verso]')) { await p.click('[data-a=verso]'); await p.click('[data-v=facile]'); }
+      else if (await p.$('.paires')) { /* droite d'abord */ for (const i of await p.$$eval('[data-a=droite]', b => b.map(x => x.dataset.v))) { await p.click('#d' + i); await p.waitForSelector(`#d${i}.sel`); await p.click('#g' + i); await p.waitForSelector(`#g${i}.bon`); } await p.click('#suite'); }
+      else { await p.click('.choix button >> nth=0'); await p.click('#suite'); }
+      await p.waitForFunction(k => document.querySelector('.avance span')?.textContent !== k, k);
+    }
+    await p.click('[data-a=retour]'); assert(!/^0 %/.test(await p.textContent('.score')) || await p.isVisible('text=Continuer')); assert.equal(await nb(), avant, 'essai non enregistré');
+    /* Questions toutes retirées : le bloc disparaît. Initiales tapées avec une espace : acceptées. */
+    await p.evaluate(async () => { for (const q of QUESTIONS) if (q.v === 'def') await D.etatQuestion(q.id, 'retiree'); }); await p.click('[data-a=accueil]'); await p.click('text=Espace enseignant'); await p.waitForSelector('.etapes'); await p.click('text=Quitter');
+    await p.fill('#c-ini', 'ml 1'); await p.fill('#c-nip', '1234'); await p.click('[data-f=eleve] button'); await p.waitForSelector('[data-a=bloc]'); assert.equal(await p.locator('[data-v=def]').count(), 0);
+    /* Mission impossible au nouveau niveau : l'élève n'est plus compté. */
+    await p.click('text=Quitter'); await p.click('[data-a=essaiProf]'); await p.evaluate(() => D.ajouterMission({ titre: 'Être', groupe: 'g1', savoir: 'etre', points: [], nb: 5, echeance: '', eleves: ['e0', 'e1'], msg: '' })); await p.evaluate(() => D.changerNiveau('e0', 4));
+    await p.click('nav [data-v=missions]'); await p.waitForSelector('text=0 sur 1');
+    /* Remise à zéro : confirmation d'abord. */
+    await p.click('nav [data-v=groupes]'); await p.click('[data-a=sup][data-v=raz]'); await p.click('[data-a=raz]'); await p.waitForSelector('.retour'); assert.equal(await nb(), avant);
+  })();
+  await Promise.all([...eleves, ...profs, corriges]);
   await nav.close(); assert.deepEqual(errs, []); console.log(`Tout passe : ${QUESTIONS.length} questions, ${Object.keys(SAVOIRS).length} savoirs, 4 niveaux, élève et enseignant.`);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -1,4 +1,4 @@
-/* Savoirs du programme de 2015 (niveaux 1 à 4) qui n'ont pas encore d'exercices : [nom, exemple, page].
+/* Savoirs du programme de 2015 (niveaux 1 à 4) qui n'ont pas encore d'exercices : [nom, exemple, page, limite du programme au besoin].
    Sont exclus : les éléments de phonétique (oral), la présentation matérielle et les textes entiers.
    Quand un savoir reçoit ses exercices, l'ajouter à SAVOIRS (questions.js) et le retirer d'ici. */
 const A_CREER = {
@@ -6,31 +6,38 @@ const A_CREER = {
     ['Poser une question', 'Est-ce que tu as des enfants? Comment tu t’appelles?', 39],
     ['C’est', 'C’est mon frère.', 40],
     ['Les nombres', 'J’ai deux enfants.', 40],
-    ['Féminin des professions', 'Je suis enseignante.', 40],
-    ['Je, tu, il, elle, on, vous', 'Je suis mexicain.', 41],
+    ['Féminin des professions', 'Je suis enseignante.', 40, 'à l’oral seulement'],
+    ['Je, tu, il, elle, on, vous', 'Je suis mexicain.', 41, 'employer je et tu, reconnaître les autres'],
     ['Moi, toi', 'Moi, c’est Jacques. Et toi?', 41],
-    ['Quoi, qu’est-ce que', 'C’est quoi, ton nom?', 41],
-    ['Féminin des nationalités', 'Je suis mexicaine.', 41],
+    ['Quoi, qu’est-ce que', 'C’est quoi, ton nom?', 41, 'employer « quoi » à l’oral seulement'],
+    ['Féminin des nationalités', 'Je suis mexicaine.', 41, 'à l’oral seulement'],
     ['Et', 'J’ai une fille et un garçon.', 42],
-    ['L’heure, la date, les abréviations', 'Différentes façons d’écrire l’heure et la date', 45]
+    ['L’heure, la date, les abréviations', '13 h 30, 2026-12-21, app.', 45],
+    ['Où, d’où, comment, combien', 'D’où venez-vous?', 42],
+    ['Ordre des mots', 'Je suis mexicain. J’ai des enfants.', '39, 41'],
+    ['Alphabet, majuscules, chiffres', 'A, a. B, b. 0 à 9.', 45]
   ],
   2: [
     ['Le lundi, lundi, ce matin', 'Le lundi, vous mettez vos chaises sur vos bureaux.', 60],
     ['Ordre des mots', 'À 10 heures, on fait une pause.', 60],
     ['Poser une question', 'Est-ce que c’est loin? Avez-vous l’heure?', 60],
     ['Phrase négative', 'Je ne fume pas.', 61],
-    ['Il y a, c’est', 'Il y a un dictionnaire dans l’armoire.', 61],
+    ['Il y a, c’est', 'Il y a un dictionnaire dans l’armoire.', 61, 'comprendre « il y a », employer « c’est »'],
     ['Pluriel des noms', 'Encerclez les bonnes réponses.', 62],
     ['Mes, tes, votre', 'Mes parents sont là.', 62],
     ['Nombres en lettres', 'quarante-deux dollars', 63],
     ['On, il, elle, ils, elles', 'Elle parle portugais. Ils sont mariés.', 63],
-    ['Qui, qui est-ce qui', 'Qui doit aller au secrétariat?', 63],
+    ['Qui, qui est-ce qui', 'Qui doit aller au secrétariat?', 63, 'reconnaître'],
     ['Premier, deuxième, troisième', 'C’est au troisième étage.', 64],
     ['Indicatif présent', 'Le cours finit à…', 64],
     ['Prépositions de lieu', 'Le dictionnaire est dans le tiroir.', 65],
     ['Prépositions de temps', 'La pause est dans 10 minutes.', 65],
     ['Adverbes de temps et de lieu', 'Aujourd’hui, j’ai un cours.', 65],
-    ['Prix, mesures, heure', 'Codes et symboles', 69]
+    ['Prix, mesures, heure', '3,99 $, 500 g, 2 L', 69],
+    ['Le bureau du directeur', 'L’armoire des dictionnaires', 62],
+    ['Comment ça va?', 'Comment ça va?', 63, 'reconnaître'],
+    ['Elle est bonne, la musique', 'Les cahiers, mets-les dans l’armoire.', 61, 'reconnaître'],
+    ['C’est interdit de…', 'C’est interdit de manger dans la classe.', 61, 'reconnaître, à l’oral seulement']
   ],
   3: [
     ['Et, ou, mais', 'On va voir un film ou on va au restaurant?', 84],
@@ -54,17 +61,26 @@ const A_CREER = {
     ['Indicatif présent', 'Je fais un stage. J’offre mes services.', 91],
     ['Futur simple : reconnaître', 'La fête aura lieu le 27 janvier.', 91],
     ['En mangeant', 'Prenez ça en mangeant.', 91],
-    ['Vouloir, pouvoir, aimer : être poli', 'Je voudrais envoyer un paquet.', 91],
+    ['Vouloir, pouvoir, aimer : être poli', 'Je voudrais envoyer un paquet.', '91, 92'],
     ['Il faut, il faudrait', 'Il faudrait consulter un médecin.', 91],
     ['Depuis, ça fait… que', 'J’ai mal à la tête depuis mardi.', 92],
     ['Avec, chez, à, en', 'Mon fils est chez le dentiste.', 92],
     ['De, en : possession et matière', 'une chemise en coton', 92],
     ['Très et les adverbes', 'Il est très malade.', 93],
-    ['L’apostrophe', 'Règles de l’élision', 97]
+    ['L’apostrophe', 'Règles de l’élision', 97],
+    ['Comparer sans « que »', 'Ce médicament-là est aussi bon.', 93, 'comprendre'],
+    ['Me, te, nous, vous', 'Je vous invite…', 89],
+    ['Mon, ma, ton, ta, son, sa, ses', 'C’est mon frère.', 88],
+    ['Moi, je…', 'Moi, je travaille avec Lise.', 86],
+    ['Ne pas + infinitif', 'Ne pas administrer aux enfants.', 85, 'reconnaître'],
+    ['Infinitif après pouvoir', 'Je peux peinturer, tondre le gazon.', 91],
+    ['Place de l’adjectif', 'Je cherche un chandail chaud. Tu as une belle robe.', 87],
+    ['À qui, chez qui', 'Chez qui on va?', 90],
+    ['Parenthèses, guillemets, points de suspension', '( ) « » …', 93, 'comprendre']
   ],
   4: [
     ['Avant de, après avoir, pendant que', 'Après avoir volé une voiture, ils ont pris l’autoroute 40.', 115],
-    ['À cause de, grâce à', 'Marqueurs de cause', 115],
+    ['À cause de, grâce à', 'Les routes sont glissantes à cause de la neige.', 115, 'comprendre'],
     ['Poser une question avec inversion', 'Quand allons-nous…?', 116],
     ['Ne… plus, négation avec pronom', 'Je ne l’aime pas.', 116],
     ['C’est… qui, c’est… que', 'C’est le premier ministre qui a inauguré le nouvel hôpital.', 116],
@@ -86,10 +102,19 @@ const A_CREER = {
     ['Devoir et falloir', 'Est-ce qu’il faut porter un casque?', 120],
     ['Faire + infinitif', 'Je voudrais faire peindre la cuisine.', 121],
     ['Pendant, en, il y a', 'Je suis arrivé il y a six mois.', 121],
-    ['Par, vers, à travers, jusque', 'Prépositions de déplacement', 121],
+    ['Par, vers, à travers, jusque', 'Je passe par le parc. Je marche jusqu’à l’école.', 121],
     ['À + les = aux', 'Allergie aux arachides.', 121],
     ['Souvent, là, tout droit', 'Je joue souvent au tennis.', 121],
     ['Ponctuation : … et :', 'Points de suspension, deux-points', 121],
-    ['Trait d’union', 'Entre le verbe et le pronom', 125]
+    ['Trait d’union', 'Entre le verbe et le pronom', 125],
+    ['Depuis que, ça fait… que', 'Depuis que vous suivez ce traitement…', 115, 'comprendre'],
+    ['Lequel, laquelle', 'Laquelle est-ce que vous prenez?', 115],
+    ['En descendant', 'Il est tombé en descendant l’escalier.', 115, 'comprendre'],
+    ['Quels sont…? Le propriétaire peut-il…?', 'Quels sont les effets secondaires de ce médicament?', 116, 'comprendre'],
+    ['Il est nécessaire de…', 'Il est nécessaire de débrancher l’appareil.', 116, 'reconnaître'],
+    ['Ce qu’il faut, c’est…', 'Ce qu’il faut, c’est un plombier.', 116, 'reconnaître'],
+    ['J’aime le pain, j’achète le pain', 'La tuque est trop petite.', 118],
+    ['Appeler : l ou ll', 'Je l’appelle tous les jours.', 119],
+    ['Tasse à café, tasse de café', 'tasse à café, tasse de café', 121, 'comprendre']
   ]
 };

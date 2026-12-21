@@ -1,7 +1,7 @@
 # Révision en francisation
 
 Plateforme de révision des savoirs grammaticaux pour les élèves adultes en francisation, niveaux 1 à 4.
-Prototype : 18 savoirs répartis selon le niveau, 215 questions, espace élève (un bloc par savoir) et espace enseignant (onglet Programme : 82 savoirs restent à créer).
+Prototype : 18 savoirs répartis selon le niveau, 215 questions, espace élève (un bloc par savoir) et espace enseignant (onglet Programme : 107 savoirs restent à créer).
 
 **Essayer** : ouvrir `index.html` dans un navigateur. Rien à installer.
 Élève : groupe `FRAN-1`, initiales `AB1` (niv. 1), `ML1` (2), `ML2` (3) ou `YT1` (4), code `1234`. Enseignant : code `0000`.
@@ -21,6 +21,7 @@ Prototype : 18 savoirs répartis selon le niveau, 215 questions, espace élève 
 - `js/donnees.js` : seul accès aux données (objet `D`). C'est le fichier à remplacer pour PostgreSQL.
 - `js/aide.js` : aide « i », étapes, version et dernières modifications. `js/icones.js` : icônes (Lucide, licence ISC).
 - `js/app.js` : interface. `css/style.css` : style.
+- `docs/programme/` : programme de 2015 (© Gouvernement du Québec), PDF et texte.
 - `tests/test.js` : `node tests/test.js` (Playwright requis).
 
 Source du contenu : Programme d'études Francisation, FGA, ministère de l'Éducation, du Loisir et du Sport, 2015.
