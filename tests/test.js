@@ -36,12 +36,14 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
   const nouvelle = async (o) => { const p = await (await nav.newContext(o)).newPage(); p.setDefaultTimeout(10000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text())); await p.goto(url); await p.waitForSelector('form'); return p; };
   const large = async (p, nom) => { const d = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert(d <= 0, `${nom} déborde de ${d} px`); if (cap) await p.screenshot({ path: `${cap}/${nom}.png`, fullPage: true }); };
 
-  /* Une série complète à chaque niveau ; une erreur volontaire revient à la fin. */
-  const eleves = ['AB1', 'ML1', 'ML2', 'YT1'].map(async (ini, k) => {
+  /* Une série complète de chaque thème, à chaque niveau ; une erreur volontaire revient à la fin.
+     Les thèmes sont indépendants : chaque niveau est réparti sur PAGES_ELEVE pages, en même temps. */
+  const PAGES_ELEVE = 2, vusNiv = [1, 2, 3, 4].map(() => new Set()), faits = [];
+  const eleves = ['AB1', 'ML1', 'ML2', 'YT1'].flatMap((ini, k) => Array.from({ length: PAGES_ELEVE }, (_, part) => [ini, k, part])).map(async ([ini, k, part]) => {
     const p = await nouvelle({ viewport: { width: 390, height: 844 } }); await p.click(`text=Élève, niveau ${k + 1}`); await p.waitForSelector('.points'); await large(p, `eleve-n${k + 1}`); assert.equal(await p.locator('.barre').count(), 0, 'progression dans le thème seulement');
-    let vus = new Set();
+    const vus = vusNiv[k];
     const blocs = await p.$$eval('[data-a=bloc]', b => b.map(x => x.dataset.v)); assert.deepEqual(blocs, Object.keys(SAVOIRS).filter(v => SAVOIRS[v].n[k + 1]), 'blocs du niveau seulement');
-    for (const v of blocs) {
+    for (const v of blocs.filter((_, i) => i % PAGES_ELEVE === part)) {
     await p.click(`[data-a=bloc][data-v=${v}]`); await p.waitForSelector('.retenir'); await large(p, `bloc-${v}${k + 1}`); assert.equal(await p.locator('.progres .barre').count(), 1); assert.equal(await p.locator('.partie').count(), Object.keys(SAVOIRS[v].n[k + 1].p).length > 1 ? 1 : 0, 'tout ou une partie');
     await p.click('.grand button'); let faute = false, vues = 0;
     for (let g = 0; g < 40; g++) {
@@ -60,6 +62,7 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
         if (type === 'ecrit') { await p.fill('#rep', rate ? Object.keys(x.er)[0] : x.r[0]); await p.click('text=Vérifier'); }
         else await p.click(`.choix button >> nth=${o.indexOf(rate ? x.m[0][0] : x.b)}`);
         await p.waitForSelector(rate ? '.retour.non' : '.retour:not(.non)'); if (rate) await large(p, `n${k + 1}-erreur`);
+        if (type !== 'ecrit' && x.b.endsWith('’') && x.q.includes('___')) { assert(!/’\s/.test(await p.textContent('.enonce')), 'aucune espace après l’apostrophe'); if (cap) await p.screenshot({ path: `${cap}/apostrophe.png` }); }
       }
       if (type !== 'carte') await p.click('#suite');
       await p.waitForFunction(q => !document.querySelector('.avance') || document.querySelector('.avance span').textContent.split(' ')[0] !== q, q);
@@ -67,7 +70,7 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
     const [bon, nb] = (await p.textContent('.score')).split(' / ').map(Number); assert.equal(bon, nb - 1, v); assert(nb >= 4 && vues > nb); if (v === 'imp') await large(p, `bilan-n${k + 1}`);
     const t = await p.evaluate(async ([i, v]) => { const b = await D.lire(), e = b.eleves.find(x => x.ini === i); return b.tentatives.filter(t => t.e === e.id && t.v === v && Date.now() - t.d < 6e4); }, [ini, v]);
     assert.equal(t.filter(x => x.ok1 === false && x.ok && x.err).length, 1, 'erreur reprise et classée');
-    await p.click('[data-a=retour]'); await p.waitForSelector('.retenir'); await p.click('[data-a=accueil]'); await p.waitForSelector('[data-a=bloc]');
+    await p.click('[data-a=retour]'); await p.waitForSelector('.retenir'); await p.click('[data-a=accueil]'); await p.waitForSelector('[data-a=bloc]'); faits.push(v + (k + 1));
     }
   });
 
@@ -79,7 +82,7 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
     await p.click('[data-a=aide]'); assert(await p.isVisible('#bulle')); await large(p, 'aide-' + nom); await p.keyboard.press('Escape'); assert(!await p.isVisible('#bulle'));
     await p.click('[data-a=aide]'); await p.click('h1'); assert(!await p.isVisible('#bulle')); await p.click('[data-a=aide]'); await p.click('[data-a=aide]'); assert(!await p.isVisible('#bulle'));
     await p.click('[data-a=apercu][data-v="2"]'); await p.waitForSelector('[data-v=ponct]'); await p.click('text=Espace enseignant'); await p.waitForSelector('.etapes');
-    await p.click('.etapes [data-v=points]'); await p.waitForSelector('.chaleur'); assert.equal(await p.locator('.chaleur').count(), 4); assert(!/ [:%»]|« /.test(await p.locator('#app').textContent()), 'espace insécable manquante'); await large(p, 'chaleur-' + nom);
+    await p.click('.etapes [data-v=points]'); await p.waitForSelector('.chaleur'); assert.equal(await p.locator('.chaleur').count(), 4); assert(!/ [:%»]|« /.test(await p.locator('#app').textContent()), 'espace insécable manquante'); await large(p, 'chaleur-' + nom); if (nom === 'ordi') assert(await p.$$eval('.defile', d => d.every(x => x.scrollWidth <= x.clientWidth)), 'tableau coupé à l’ordinateur');
     await p.click('[data-v="3:cod"]'); await p.waitForSelector('#detail'); await large(p, 'detail-' + nom); await p.click('[data-a=details]'); await p.waitForSelector('[data-v="3:codchoix"]'); assert.equal(await p.locator('.chaleur').count(), 1);
     await p.selectOption('#f-savoir', 'imp'); await p.click('[data-v="4:forme"]'); await p.waitForSelector('#detail'); await large(p, 'points-' + nom);
     await p.click('#detail [data-a=cibler]'); await p.waitForSelector('#m-titre'); assert(await p.$$eval('[name=me]:checked', x => x.length) > 0); await large(p, 'missions-' + nom);
@@ -119,9 +122,13 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
     /* Mission impossible au nouveau niveau : l'élève n'est plus compté. */
     await p.click('text=Quitter'); await p.click('[data-a=essaiProf]'); await p.evaluate(() => D.ajouterMission({ titre: 'Être', groupe: 'g1', savoir: 'etre', points: [], nb: 5, echeance: '', eleves: ['e0', 'e1'], msg: '' })); await p.evaluate(() => D.changerNiveau('e0', 4));
     await p.click('nav [data-v=missions]'); await p.waitForSelector('text=0 sur 1');
+    /* Question réécrite : l'approbation de l'ancien texte est retirée, les autres restent. */
+    const p2 = await nouvelle({}); await p2.evaluate(() => { const c = 'francisation-demo-1', b = JSON.parse(localStorage.getItem(c)); b.v = 2; b.validees = ['n1-14', 'n1-01']; localStorage.setItem(c, JSON.stringify(b)); }); await p2.reload(); await p2.waitForSelector('form');
+    assert.deepEqual(await p2.evaluate(async () => (await D.lire()).validees), ['n1-01']);
     /* Remise à zéro : confirmation d'abord. */
     await p.click('nav [data-v=groupes]'); await p.click('[data-a=sup][data-v=raz]'); await p.click('[data-a=raz]'); await p.waitForSelector('.retour'); assert.equal(await nb(), avant);
   })();
   await Promise.all([...eleves, ...profs, corriges]);
+  assert.deepEqual(faits.sort(), Object.keys(SAVOIRS).flatMap(v => Object.keys(SAVOIRS[v].n).map(n => v + n)).sort(), 'tous les thèmes essayés');
   await nav.close(); assert.deepEqual(errs, []); console.log(`Tout passe : ${QUESTIONS.length} questions, ${Object.keys(SAVOIRS).length} savoirs, 4 niveaux, élève et enseignant.`);
 })().catch(e => { console.error(e); process.exit(1); });

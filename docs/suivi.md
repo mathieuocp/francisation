@@ -4,6 +4,7 @@ Mis à jour le 21 décembre 2026.
 
 ## Versions
 
+- **0.24** (21 décembre 2026) : niveau 1, cinq savoirs et 42 questions (poser une question ; où, d'où, comment, combien ; c'est ; les nombres ; je, tu, il, elle, vous) ; pays d'origine des élèves ; impératif du niveau 3 simplifié ; écoute des réponses à l'imparfait, niveau 3.
 - **0.14** (21 décembre 2026) : accueil de l'élève sans progression ; dans un thème, « Pratiquer tout le thème » et « Pratiquer une seule partie » séparés.
 - **0.13** (21 décembre 2026) : programme de 2015 au dépôt ; questions comparées avec le programme (35 textes corrigés, pages, intentions et types d'erreurs) ; 25 savoirs oubliés ajoutés à la liste à créer ; défauts trouvés par le testeur corrigés (essai de l'enseignante non enregistré, envoi en double, associations, moyennes, confirmations, clavier).
 - **0.12** (21 décembre 2026) : textes revus selon l'OQLF et le Système de design gouvernemental ; règles dans `docs/langue.md`.
@@ -12,7 +13,7 @@ Mis à jour le 21 décembre 2026.
 
 ## État
 
-- Prototype fonctionnel, données fictives dans le navigateur : 18 savoirs différents, 215 questions, non validées par les enseignants.
+- Prototype fonctionnel, données fictives dans le navigateur : 23 savoirs différents, 257 questions, non validées par les enseignants.
 - Élève : un thème par savoir de son niveau ; dans le thème : progression, « À retenir », séries, missions.
 - Enseignant : élèves, points difficiles (réussite par savoir, erreurs), missions, programme, banque, groupes.
 - Page d'essai privée du propriétaire : https://claude.ai/artifact/WBTqseKwMfvpa5qF98CbCF
@@ -53,26 +54,36 @@ Mis à jour le 21 décembre 2026.
 ## Prochaines étapes
 
 1. Les enseignants essaient quelques blocs et commentent le style des questions.
-2. Créer les exercices des 107 savoirs restants (`js/programme.js`), par lots : niveau 1 (13), 2 (20), 3 (37), 4 (37). Premier lot recommandé, niveau 1 : poser une question ; où, d'où, comment, combien ; c'est ; les nombres ; je, tu, il, elle, on, vous.
+2. Créer les exercices des 102 savoirs restants (`js/programme.js`), par lots : niveau 1 (8), 2 (20), 3 (37), 4 (37). Après les commentaires de l'enseignante sur le lot du niveau 1 : premier lot du niveau 2 (il y a, indicatif présent, prépositions de lieu, poser une question).
 3. Ajout de questions par l'enseignant et importation CSV, comme dans Plume.
 4. Serveur et PostgreSQL, quand ils seront disponibles.
 
-## À faire décider par l'enseignante (révision du 21 décembre 2026)
+## Décidé le 21 décembre 2026
 
-- Imparfait, niveau 3 (`impf3-4`) et « Prenez-le pas », niveau 4 (`n4-08`) : le programme les prescrit à l'oral seulement (p. 91 et 116). Les garder à l'écrit, avec l'écoute?
-- Impératif, niveau 3 : l'emploi est limité à des énoncés à mémoriser (p. 91). `n3-06`, `n3-07`, `n3-08` et `n3-11` vont plus loin. Les garder?
-- Niveau 1, carte `n1-14` : l'élève dit « Viens ici! », mais l'impératif est seulement à reconnaître (p. 42). La garder comme formule?
-- « Je viens d'Haïti, de Cuba » : ajouter les pays sans article au niveau 1?
+- Notions prescrites à l'oral seulement (imparfait, niveau 3 ; « Prenez-le pas », niveau 4) : garder les questions, avec écoute.
+- Impératif, niveau 3 : s'en tenir à des phrases simples et connues (« Passe-moi… », « Donnez-moi… »).
+- Niveau 1 : l'élève reconnaît l'impératif, il ne l'emploie pas.
+- Pays les plus représentés chez les élèves : Colombie, Mexique, Guatemala, Philippines, île Maurice, Maroc. Les employer d'abord dans les exemples. 31 pays en tout : varier.
+- Dépôt public pour l'instant ; à revoir avant de vrais élèves. Groupes et codes propres à la plateforme, sans lien avec Plume.
 
 ## Reste du rapport du testeur
 
 - Mission arrêtée puis bloc terminé avec « Continuer » : la mission reste à faire.
 - Recharger la page pendant une série : les réponses sont gardées, mais il faut se reconnecter.
+- Points difficiles : 10 savoirs entrent dans la largeur à l'ordinateur. Au-delà (niveau 1 complet : 18), il faudra une autre présentation.
 - Au téléphone, les longues options des listes sont coupées.
 - Pas essayé : vrai téléphone ou tablette, Safari, Firefox, son réel, lecteur d'écran, collage dans Excel.
 
+## Demandé pour plus tard : animer un petit groupe
+
+Demande du 21 décembre 2026, **pas essentielle maintenant**, mais à garder en tête dans les choix de développement.
+
+- En visioconférence, l'enseignante montre un exercice à l'écran comme le voit l'élève. Possible dès maintenant avec le compte d'un élève fictif (ses réponses entrent dans les résultats du groupe) ou l'essai d'une question.
+- Jeu questionnaire de groupe : une question à la fois à l'écran partagé ; chaque élève répond sur son appareil ; puis le nombre de réponses à chaque choix et un résumé par question et par savoir.
+- **Anonyme** : aucun nom, aucun classement, aucun chronomètre. Le but est d'informer l'enseignante, pas de cibler une personne. Petits groupes : une réponse isolée peut se deviner ; prévoir de cacher la répartition à l'écran partagé.
+- Exige le serveur (réponses de plusieurs appareils en direct). À prévoir dans PostgreSQL : une séance, un code d'accès temporaire, des réponses sans lien avec l'élève.
+- Réutilise la banque : choix et mots manquants à choisir conviennent sans changement.
+
 ## Questions ouvertes
 
-- Rattacher les groupes et les NIP au « hub » de Plume, ou rester autonome?
-- « FMT », entendu dans la première demande : autre clientèle à inclure?
-- Garder le dépôt public?
+- La fin des règles de gestion du propriétaire (message coupé à « Ce que je… »).

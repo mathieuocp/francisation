@@ -13,6 +13,10 @@ const D = (() => {
     if (!db.v) { /* première version : l'impératif était le seul savoir */
       db.v = 2; db.tentatives.forEach(t => { t.v ||= 'imp'; }); db.series.forEach(x => { x.v ??= 'imp'; }); db.missions.forEach(m => { m.savoir ??= 'imp'; }); sauver();
     }
+    if (db.v < 3) { /* 0.24 : questions réécrites sous le même numéro ; l'approbation de l'ancien texte ne vaut plus */
+      const reecrites = ['n1-14', 'n3-06', 'n3-07', 'n3-08', 'n3-11', 'lieu1-4', 'lieu1-6', 'lieu1-7', 'lieu1-8', 'lieu1-9'];
+      db.v = 3; db.validees = (db.validees || []).filter(id => !reecrites.includes(id)); sauver();
+    }
     db.masques ||= []; /* savoirs retirés de l'accueil : « groupe|savoir|niveau » */
   }
   const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -46,7 +50,7 @@ const D = (() => {
       delete e.f;
     }
     return {
-      v: 2, enseignant: { nip: '0000' },
+      v: 3, enseignant: { nip: '0000' },
       groupes: [{ id: 'g1', code: 'FRAN-1', nom: 'Francisation, jour' }, { id: 'g2', code: 'FRAN-2', nom: 'Francisation, soir' }],
       eleves, tentatives, series,
       missions: [{ id: 'm1', titre: 'Donner et comprendre une consigne', groupe: 'g1', savoir: 'imp', points: [], nb: 8, echeance: jourLocal(now + 5 * JOUR), eleves: [], msg: '', d: now - 5 * JOUR }],

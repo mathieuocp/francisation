@@ -24,6 +24,10 @@ const ETAPES = [
 ];
 /* Modifications du projet, la plus récente en premier : [version, date, texte]. La première donne la version et la date affichées ; l'écran montre les 10 premières. */
 const MODIFS = [
+  ['0.24', '2026-12-21', 'Niveau 1 : cinq nouveaux thèmes et 42 questions pour se présenter.'],
+  ['0.24', '2026-12-21', 'Pays d’origine : Colombie, Mexique, Guatemala, Philippines, île Maurice et Maroc.'],
+  ['0.24', '2026-12-21', 'Imparfait, niveau 3 : le bouton Écouter lit aussi les réponses.'],
+  ['0.24', '2026-12-21', 'Impératif, niveau 3 : questions simplifiées selon le programme.'],
   ['0.14', '2026-12-21', 'Accueil de l’élève : choix d’un thème seulement. La progression est à l’intérieur du thème.'],
   ['0.14', '2026-12-21', 'Dans un thème, deux sections séparées : pratiquer tout le thème, ou une seule partie.'],
   ['0.13', '2026-12-21', 'Questions comparées une à une avec le programme de 2015 : 35 corrigées.'],

@@ -24,7 +24,7 @@
     await lire(); fermerAide(); const y = scrollY, a = document.activeElement, f = a?.id ? '#' + a.id : a?.dataset?.a ? `[data-a="${a.dataset.a}"]${a.dataset.v === undefined ? '' : `[data-v="${CSS.escape(a.dataset.v)}"]`}` : '';
     app.innerHTML = VUES[S.vue](); insecables(app); scrollTo(0, garderDefil ? y : 0);
     /* Clavier : garder la place ; si le bouton a disparu, aller à la première réponse possible. */
-    if (f) { const c = app.querySelector(f), libre = c && !c.disabled ? c : S.vue === 'serie' ? app.querySelector('.choix button:not(:disabled), .paires button:not(:disabled), [data-a=verso], [data-a=auto]') : null; libre?.focus({ preventScroll: true }); }
+    if (f) { const c = app.querySelector(f), libre = c && !c.disabled ? c : S.vue === 'serie' ? app.querySelector('.choix button:not(:disabled), .paires button:not(:disabled), [data-a=verso], [data-a=auto]') : null, h = app.querySelector('h1'); if (libre) libre.focus({ preventScroll: true }); else if (h && S.vue !== 'serie') { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
     if (S.vue === 'serie') $('#rep')?.focus();
   }
   const aller = o => { Object.assign(S, o); return dessiner(); };
@@ -33,7 +33,7 @@
   const propose = (g, v, n) => !B.masques.includes([g, v, n].join('|'));
   /* Une mission reste possible s'il reste au moins une question active à ce niveau. */
   const possible = (m, n) => !m.savoir || qDe(m.savoir, n).some(q => !m.points.length || m.points.includes(q.s));
-  const FAMILLE = { imp: 1, etre: 1, mod: 1, futur: 1, pc: 1, impf: 1, def: 2, indef: 2, poss: 2, dem: 2, part: 2, contr: 2, cod: 3, ci: 3, lieu: 4, negp: 4, ponct: 4, comp: 4 }; /* couleur : verbes, déterminants, pronoms, phrase */
+  const FAMILLE = { imp: 1, etre: 1, mod: 1, futur: 1, pc: 1, impf: 1, def: 2, indef: 2, poss: 2, dem: 2, part: 2, contr: 2, cod: 3, ci: 3, lieu: 4, negp: 4, ponct: 4, comp: 4, quest: 4, inter: 4, cest: 4, nb: 2, pers: 3 }; /* couleur : verbes, déterminants, pronoms, phrase */
   const tuile = (k, c) => `<span class="tuile k${c}">${ic(k)}</span>`, tuileSavoir = v => tuile(v, FAMILLE[v]);
   const aide = k => `<button type="button" class="aide" data-a="aide" data-v="${k}" aria-expanded="false" aria-label="Aide : ${AIDE[k][0]}">i</button>`;
   const fermerAide = () => { $('#bulle').hidden = true; $('.aide[aria-expanded=true]')?.setAttribute('aria-expanded', 'false'); };
@@ -90,8 +90,8 @@
     serie: () => {
       const s = S.serie, q = s.file[s.k], total = s.file.length;
       const tete = `<div class="avance"><button data-a="arreter">${ic('arreter')}Arrêter</button><div class="barre"><i style="width:${100 * s.k / total}%"></i></div><span>${s.k + 1} / ${total}</span></div>`;
-      const ecouter = 'speechSynthesis' in window && (q.t === 'carte' || /\p{L}/u.test(q.q || '')) ? `<button data-a="ecouter">${ic('ecouter')}Écouter</button>` : '';
-      const enonce = q.q ? `<p class="enonce">${esc(q.q).replace('___', `<span class="trou">${s.rep && !q.r ? esc(q.b) : '&nbsp;'}</span>`)}</p>` : '';
+      const ecouter = 'speechSynthesis' in window && (q.o || q.t === 'carte' || /\p{L}/u.test(q.q || '')) ? `<button data-a="ecouter">${ic('ecouter')}Écouter</button>` : '';
+      const enonce = q.q ? `<p class="enonce">${esc(q.q).replace(s.rep && !q.r && q.b.endsWith('’') ? '___ ' : '___', `<span class="trou${s.rep && !q.r && q.b.endsWith('’') ? ' colle' : ''}">${s.rep && !q.r ? esc(q.b) : '&nbsp;'}</span>`)}</p>` : '';
       let corps;
       if (q.t === 'carte') corps = `<div class="fiche"><p class="enonce">${esc(q.q)}</p>${s.verso ? `<p class="amorce">${esc(q.a)}</p>${s.exemple ? `<p>${esc(q.b)}</p>` : ''}` : ''}</div>
         ${s.verso ? `<div class="rang">${s.exemple ? '' : `<button data-a="exemple">${ic('exemple')}Voir un exemple</button>`}${ecouter}</div><p class="consigne" style="margin-top:18px">Répondre à voix haute, c’était…</p><div class="rang"><button class="p" data-a="auto" data-v="facile">${ic('facile')}Facile</button><button data-a="auto" data-v="revoir">${ic('revoir')}À revoir</button></div>`
@@ -160,7 +160,7 @@
         <div class="rang" style="margin-top:14px">${g.travail.length && F.groupe ? `<button class="p" data-a="cibler" data-v="${g.travail.map(e => e.id).join(',')}" data-k="${k}">${ic('mission')}Créer une mission pour ${g.travail.length > 1 ? `ces ${g.travail.length} élèves` : 'cet élève'}</button>` : ''}${F.savoir ? '' : `<button data-a="details" data-v="${k}">${ic('points')}Voir les points de ce savoir</button>`}</div></div>`;
       };
       return `${filtres()}<section class="carte"><h2>Réussite par savoir${F.savoir ? ' : ' + SAVOIRS[F.savoir].nom : ''}${aide('chaleur')}</h2>
-      ${niveaux.map(n => { const l = el.filter(e => e.niveau === n), c = cols(n); return `<h3>Niveau ${n}</h3><div class="defile"><table class="chaleur" style="min-width:${90 + c.length * 104}px"><thead><tr><th>Élève${c.map(k => `<th><button data-a="point" data-v="${n}:${k}" ${S.point === n + ':' + k ? 'aria-pressed="true"' : ''}>${nom(k)}</button>`).join('')}</tr></thead><tbody>${l.map(e => `<tr><th>${btEleve(e)}${c.map(k => { const x = m(e, k); return `<td class="${classe(x)}" title="${esc(e.ini)}, ${nom(k)} : ${x.n} réponse${x.n > 1 ? 's' : ''}">${x.etat === 'peu' ? '—' : x.p + ' %'}`; }).join('')}</tr>`).join('')}
+      ${niveaux.map(n => { const l = el.filter(e => e.niveau === n), c = cols(n); return `<h3>Niveau ${n}</h3><div class="defile"><table class="chaleur" style="min-width:${90 + c.length * 91}px"><thead><tr><th>Élève${c.map(k => `<th><button data-a="point" data-v="${n}:${k}" ${S.point === n + ':' + k ? 'aria-pressed="true"' : ''}>${nom(k)}</button>`).join('')}</tr></thead><tbody>${l.map(e => `<tr><th>${btEleve(e)}${c.map(k => { const x = m(e, k); return `<td class="${classe(x)}" title="${esc(e.ini)}, ${nom(k)} : ${x.n} réponse${x.n > 1 ? 's' : ''}">${x.etat === 'peu' ? '—' : x.p + ' %'}`; }).join('')}</tr>`).join('')}
       <tr class="tot"><th>Ensemble${c.map(k => { const x = l.map(e => m(e, k)).filter(y => y.etat !== 'peu'); return `<td>${P(x.length ? Math.round(x.reduce((s, y) => s + y.p, 0) / x.length) : null)}`; }).join('')}</tr></tbody></table></div>${detail(n)}`; }).join('') || '<p>Aucun élève pour ces filtres.</p>'}
       <div class="legende"><span><i class="c1"></i>Moins de 50 %</span><span><i class="c2"></i>50 à 79 %</span><span><i class="c3"></i>80 à 89 %</span><span><i class="c4"></i>90 % et plus</span><span>— Moins de ${C.MIN} réponses</span></div></section>
       <section class="carte"><h2>Erreurs fréquentes${aide('erreurs')}</h2>${er.length ? `<ul class="liste">${er.map(x => `<li><b>${ERREURS[x.code].nom}</b> : ${x.nb} fois, ${x.el.length} élève${x.el.length > 1 ? 's' : ''}<br><span class="doux">${ERREURS[x.code].regle}</span></li>`).join('')}</ul>` : '<p>Aucune erreur reconnue pour ces filtres.</p>'}</section>`;
@@ -274,7 +274,7 @@
     },
     verso: () => { S.serie.verso = true; dessiner(true); }, exemple: () => { S.serie.exemple = true; dessiner(true); },
     auto: async v => { const s = S.serie, q = s.file[s.k]; if (s.fini) return; await ecrire.tentative({ e: S.eleve, q: q.id, n: q.n, v: q.v, s: q.s, dur: duree(), auto: v }); suite(); },
-    ecouter: () => { const s = S.serie, q = s.file[s.k]; dire(q.t === 'carte' && s.verso ? s.exemple ? q.b : q.a : s.rep && q.q.includes('___') && !q.r ? q.q.replace('___', q.b) : q.q); },
+    ecouter: () => { const s = S.serie, q = s.file[s.k]; dire(q.o ? [q.q, ...(q.t === 'assoc' ? [...s.g.map(i => q.p[i][0]), ...s.dr.map(i => q.p[i][1])] : s.opts)].filter(Boolean).join(' ') : q.t === 'carte' && s.verso ? s.exemple ? q.b : q.a : s.rep && q.q.includes('___') && !q.r ? q.q.replace(q.b.endsWith('’') ? '___ ' : '___', q.b) : q.q); },
     onglet: v => aller({ onglet: v, fiche: null, point: null, avis: null, nip: null, sup: null, mission: null }), fiche: v => aller({ onglet: 'eleves', fiche: v }), fermer: () => aller({ fiche: null }),
     point: async v => { S.point = S.point === v ? null : v; await dessiner(true); $('#detail')?.scrollIntoView({ block: 'nearest' }); },
     questions: v => aller({ onglet: 'banque', bn: S.pn || 1, bv: v }),

@@ -9,3 +9,7 @@
 
 Travailler par lots de 4 à 6 savoirs d'un même niveau. Attendre les commentaires des enseignants sur un lot avant de généraliser un nouveau type d'exercice.
 Ne pas changer l'identifiant d'une question existante : les résultats y sont rattachés. Ajouter les nouvelles à la fin du bloc.
+
+## Modifier une question existante
+
+Si le sens ou le texte change, l’approbation de l’enseignante ne vaut plus : ajouter le numéro de la question à une nouvelle conversion dans `charger()` (`js/donnees.js`).

@@ -1,4 +1,5 @@
 /* Suite de la banque : les savoirs autres que l'impératif. Mêmes règles que questions.js.
+   o = savoir prescrit à l'oral : « Écouter » lit aussi les réponses proposées.
    T = mots manquants (choix), E = réponse écrite, K = choix de réponse, L = association, F = carte recto verso. */
 {
   const T = (s, q, b, m, x) => ({ s, t: 'trou', c: 'Choisissez le mot.', q, b, m, x });
@@ -35,12 +36,12 @@
     T('ville', 'J’habite ___ Saguenay.', 'à', [['de', 'prep'], ['du', 'prep']], 'Habiter + à + ville.'),
     K('ville', 'Choisissez la réponse.', 'Où habitez-vous?', 'J’habite à Rivière-du-Loup.', [['Je viens du Pérou.', 'sens'], ['Je suis péruvien.', 'sens']], 'Où habitez-vous? Une ville : à.'),
     T('ville', 'Ana habite ___ Québec et travaille à Lévis.', 'à', [['de', 'prep'], ['des', 'prep']], 'Habiter + à + ville.'),
-    T('pays', 'Je viens ___ Japon.', 'du', [['de', 'contraction'], ['des', 'nombre']], 'Le Japon : du Japon.'),
+    T('pays', 'Je viens ___ Guatemala.', 'du', [['de', 'contraction'], ['des', 'nombre']], 'Le Guatemala : du Guatemala.'),
     T('pays', 'Je viens ___ Colombie.', 'de', [['du', 'genre'], ['des', 'nombre']], 'La Colombie : de Colombie.'),
-    T('pays', 'Je viens ___ États-Unis.', 'des', [['du', 'nombre'], ['de', 'contraction']], 'Les États-Unis : des États-Unis.'),
-    L('pays', 'genre', 'Associez le pays et la réponse.', [['Le Mexique', 'Je viens du Mexique.'], ['La Chine', 'Je viens de Chine.'], ['L’Algérie', 'Je viens d’Algérie.'], ['Les Philippines', 'Je viens des Philippines.']], 'Le : du. La : de. L’ : d’. Les : des.'),
-    K('pays', 'Choisissez la réponse.', 'D’où venez-vous?', 'Je viens du Brésil.', [['J’habite à Montréal.', 'sens'], ['Je parle portugais.', 'sens']], 'D’où : le pays d’origine.'),
-    F('pays', 'De quel pays venez-vous?', 'Je viens de… / du… / des…', 'Je viens du Maroc.')
+    T('pays', 'Je viens ___ Philippines.', 'des', [['du', 'nombre'], ['de', 'contraction']], 'Les Philippines : des Philippines.'),
+    L('pays', 'genre', 'Associez le pays et la réponse.', [['Le Mexique', 'Je viens du Mexique.'], ['La Colombie', 'Je viens de Colombie.'], ['Les Philippines', 'Je viens des Philippines.'], ['L’île Maurice', 'Je viens de l’île Maurice.']], 'Le : du. La : de. Les : des. L’île Maurice : de l’île Maurice.'),
+    K('pays', 'Choisissez la réponse.', 'D’où venez-vous?', 'Je viens du Maroc.', [['J’habite à Montréal.', 'sens'], ['Je parle arabe.', 'sens']], 'D’où : le pays d’origine.'),
+    F('pays', 'De quel pays venez-vous?', 'Je viens de… / du… / des…', 'Je viens du Mexique.')
   ]);
   bloc('negp', 1, 'Comprendre et donner des renseignements concernant l’identité', [
     K('nepas1', 'Quelle phrase dit « non »?', '', 'Je ne parle pas français.', [['Je parle français.', 'negation'], ['Je parle un peu français.', 'negation']], 'Ne… pas : c’est non.'),
@@ -51,6 +52,58 @@
     T('nepas2', 'Je n’ai ___ d’enfants.', 'pas', [['non', 'negation'], ['ne', 'negation']], 'N’ + ai + pas.'),
     L('nepas2', 'negation', 'Associez oui et non.', [['Je parle.', 'Je ne parle pas.'], ['J’ai.', 'Je n’ai pas.'], ['Je suis.', 'Je ne suis pas.'], ['Je comprends.', 'Je ne comprends pas.']], 'Ne et pas entourent le verbe.'),
     F('nepas2', 'Quelles langues parlez-vous?', 'Je parle… Je ne parle pas…', 'Je parle espagnol. Je ne parle pas chinois.')
+  ]);
+  bloc('quest', 1, 'Comprendre et donner des renseignements concernant l’identité', [
+    { ...K('questsens', 'Quelle phrase est une question?', '', 'Est-ce que tu as des enfants?', [['Tu as des enfants.', 'question'], ['J’ai des enfants.', 'question']], 'Est-ce que… : c’est une question.'), o: true },
+    { ...K('questsens', 'Quelle phrase est une question?', '', 'Avez-vous des enfants?', [['Vous avez des enfants.', 'question'], ['Il a des enfants.', 'question']], 'Le verbe est devant « vous » : avez-vous? C’est une question.'), o: true },
+    L('questsens', 'question', 'Associez la question et la réponse.', [['As-tu des enfants?', 'Oui, j’ai deux filles.'], ['Parlez-vous français?', 'Oui, un peu.'], ['Est-ce que tu es mexicain?', 'Non, je suis colombien.'], ['Comment vous appelez-vous?', 'Ana Silva.']], 'Oui ou non répond à « est-ce que », « as-tu », « parlez-vous ».'),
+    T('questemp', '___ tu parles espagnol?', 'Est-ce que', [['Qu’est-ce que', 'question'], ['C’est', 'question']], 'Est-ce que + tu parles.'),
+    T('questemp', 'Est-ce ___ tu habites à Québec?', 'que', [['quoi', 'question'], ['qui', 'question']], 'Est-ce que + tu habites.'),
+    K('questemp', BIEN, '', 'Est-ce que vous êtes marié?', [['Est-ce que êtes-vous marié?', 'question'], ['Est-ce vous êtes marié?', 'question']], 'Est-ce que + vous êtes.'),
+    K('questemp', 'Que dites-vous?', 'Vous parlez à votre amie Ana. Posez-lui une question.', 'Est-ce que tu as des enfants?', [['Est-ce que j’ai des enfants?', 'personne'], ['Tu as des enfants.', 'question']], 'Vous parlez à Ana : tu. Est-ce que tu as…?'),
+    F('questemp', 'Posez deux questions à une nouvelle personne de la classe.', 'Est-ce que tu…?', 'Est-ce que tu parles anglais? Est-ce que tu as des enfants?')
+  ]);
+  bloc('inter', 1, 'Comprendre et donner des renseignements concernant l’identité', [
+    T('intlieu', '___ habitez-vous? À Rivière-du-Loup.', 'Où', [['D’où', 'motint'], ['Combien', 'motint']], 'À Rivière-du-Loup : un lieu. Où.'),
+    T('intlieu', '___ venez-vous? Du Guatemala.', 'D’où', [['Où', 'motint'], ['Combien', 'motint']], 'Du Guatemala : le pays d’origine. D’où.'),
+    T('intautre', '___ vous appelez-vous? Ana Silva.', 'Comment', [['Où', 'motint'], ['Combien', 'motint']], 'Le nom : comment.'),
+    T('intautre', '___ d’enfants avez-vous? Deux.', 'Combien', [['Comment', 'motint'], ['Où', 'motint']], 'Deux : un nombre. Combien.'),
+    L('intlieu', 'motint', 'Associez la question et la réponse.', [['Où habites-tu?', 'À Québec.'], ['D’où viens-tu?', 'Des Philippines.'], ['Comment t’appelles-tu?', 'Luis.'], ['Combien d’enfants as-tu?', 'Trois.']], 'Où : un lieu. D’où : l’origine. Comment : le nom. Combien : un nombre.'),
+    K('intautre', 'Choisissez la réponse.', 'Combien d’enfants avez-vous?', 'J’ai trois enfants.', [['Je m’appelle Ana.', 'motint'], ['J’habite à Lévis.', 'motint']], 'Combien : un nombre. Trois.'),
+    K('intlieu', 'Choisissez la réponse.', 'D’où viens-tu?', 'Je viens de Colombie.', [['J’habite à Québec.', 'motint'], ['Je parle espagnol.', 'motint']], 'D’où : le pays d’origine.'),
+    K('intlieu', 'Quelle question posez-vous?', 'Vous voulez savoir la ville de Carlos.', 'Où habites-tu, Carlos?', [['D’où viens-tu, Carlos?', 'motint'], ['Comment t’appelles-tu?', 'motint']], 'Une ville où on habite : où.'),
+    F('intlieu', 'Posez trois questions à une nouvelle personne de la classe.', 'Comment…? D’où…? Où…?', 'Comment t’appelles-tu? D’où viens-tu? Où habites-tu?')
+  ]);
+  bloc('cest', 1, 'Comprendre et donner des renseignements concernant l’identité', [
+    L('cestsens', 'sens', 'Associez la phrase et l’image.', [['C’est un livre.', '📖'], ['C’est un crayon.', '✏️'], ['C’est une porte.', '🚪'], ['C’est une chaise.', '🪑']], 'C’est + un ou une + l’objet.'),
+    K('cestsens', 'Que veut dire la phrase?', '« C’est mon frère Luis. »', 'Luis est mon frère.', [['Luis est mon fils.', 'sens'], ['Je suis Luis.', 'sens']], 'C’est présente une personne.'),
+    T('cestemp', '___ mon mari.', 'C’est', [['Est', 'cest'], ['Ses', 'homophone']], 'Pour présenter une personne : c’est.'),
+    T('cestemp', 'Mon nom, ___ Jacques.', 'c’est', [['suis', 'cest'], ['ses', 'homophone']], 'Mon nom, c’est…'),
+    K('cestemp', BIEN, '', 'C’est ma fille.', [['Est ma fille.', 'cest'], ['C’est mon fille.', 'genre']], 'C’est + ma fille.'),
+    K('cestemp', 'Choisissez la réponse.', 'C’est quoi, ton adresse?', 'C’est le 12, rue Principale.', [['C’est mon frère.', 'sens'], ['Est le 12, rue Principale.', 'cest']], 'Mon adresse, c’est…'),
+    F('cestemp', 'Montrez trois objets de la classe. Dites les noms.', 'C’est un… C’est une…', 'C’est un livre. C’est une table. C’est un crayon.')
+  ]);
+  bloc('nb', 1, 'Comprendre une demande de renseignements personnels et y répondre', [
+    L('nbsens', 'nb', 'Associez le mot et le chiffre.', [['deux', '2'], ['cinq', '5'], ['sept', '7'], ['neuf', '9']], 'Deux, cinq, sept, neuf : 2, 5, 7, 9.'),
+    L('nbsens', 'nb', 'Associez le mot et le chiffre.', [['un', '1'], ['trois', '3'], ['six', '6'], ['huit', '8']], 'Un, trois, six, huit : 1, 3, 6, 8.'),
+    K('nbsens', 'Choisissez le chiffre.', '« quatre »', '4', [['7', 'nb'], ['5', 'nb']], 'Quatre : 4.'),
+    E('nbsens', 'Écrivez le chiffre.', '« cinq » : ___', '5', { 4: 'nb', 7: 'nb', 15: 'nb' }, 'Cinq : 5.'),
+    T('nbemp', '👧👧 J’ai ___ filles.', 'deux', [['trois', 'nb'], ['dix', 'nb']], 'Une fille, deux filles.'),
+    K('nbemp', 'Combien de crayons?', '✏️✏️✏️', 'trois crayons', [['deux crayons', 'nb'], ['six crayons', 'nb']], 'Un, deux, trois : trois crayons.'),
+    T('nbemp', 'Numéro 4-1-8 : quatre, un, ___.', 'huit', [['six', 'nb'], ['neuf', 'nb']], '8 : huit.'),
+    F('nbemp', 'Dites ce numéro, un chiffre à la fois : 418 555-0199.', 'Quatre, un, huit…', 'Quatre, un, huit, cinq, cinq, cinq, zéro, un, neuf, neuf.')
+  ]);
+  bloc('pers', 1, 'Comprendre et donner des renseignements concernant l’identité', [
+    L('perssens', 'personne', 'Associez la personne et le mot.', [['Moi', 'je'], ['Toi', 'tu'], ['Luis', 'il'], ['Ana', 'elle']], 'Moi : je. Toi : tu. Un homme : il. Une femme : elle.'),
+    K('perssens', 'Qui parle espagnol?', '« Elle parle espagnol. »', 'Ana', [['Carlos', 'genre'], ['Moi', 'personne']], 'Elle : une femme. Ana.'),
+    K('perssens', 'À qui parlez-vous?', '« Vous êtes marocain? »', 'À un monsieur, le premier jour', [['À mon ami Carlos', 'tuvous'], ['À mon fils', 'tuvous']], 'Une personne inconnue : vous. C’est poli.'),
+    K('perssens', 'Qui parle français?', '« En classe, on parle français. »', 'Toute la classe', [['Luis seulement', 'personne'], ['Ana seulement', 'personne']], 'On : plusieurs personnes. Ici, toute la classe.'),
+    K('perssens', 'À qui parlez-vous?', '« Vous êtes mes amis. »', 'À Ana et Luis', [['À Ana seulement', 'nombre'], ['À Luis seulement', 'nombre']], 'Deux personnes ou plus : vous.'),
+    T('persemp', '___ m’appelle Luis.', 'Je', [['Tu', 'personne'], ['Vous', 'personne']], 'Je m’appelle : c’est moi.'),
+    T('persemp', '___ ai deux enfants.', 'J’', [['Je', 'elision'], ['Tu', 'personne']], 'Devant une voyelle, je devient j’ : j’ai.'),
+    T('persemp', '___ as deux enfants.', 'Tu', [['Je', 'personne'], ['Il', 'personne']], 'Tu as, avec un « s ».'),
+    K('persemp', 'Que dites-vous?', 'Vous parlez de vous.', 'Je viens des Philippines.', [['Tu viens des Philippines.', 'personne'], ['Il vient des Philippines.', 'personne']], 'Moi : je.'),
+    F('persemp', 'Présentez-vous à la classe.', 'Je m’appelle… Je viens de… Je parle…', 'Je m’appelle Ana. Je viens de Colombie. Je parle espagnol.')
   ]);
 
   /* ───────── Niveau 2 ───────── */
@@ -154,7 +207,7 @@
     K('impfsens', 'C’est quand?', '« Il joue au soccer. »', 'Maintenant', [['Avant', 'temps']], 'Joue : présent. Jouait : passé.'),
     L('impfsens', 'temps', 'Associez aujourd’hui et avant.', [['Il travaille.', 'Il travaillait.'], ['Elle habite ici.', 'Elle habitait ici.'], ['Il fait froid.', 'Il faisait froid.'], ['Elle aime danser.', 'Elle aimait danser.']], 'Avec il et elle, l’imparfait finit par -ait.'),
     K('impfsens', 'Quelle phrase va avec « avant »?', 'Avant, …', 'elle parlait seulement espagnol.', [['elle parle seulement espagnol.', 'temps'], ['elle va parler seulement espagnol.', 'temps']], 'Avant : imparfait. Elle parlait.')
-  ]);
+  ].map(q => ({ ...q, o: true })));
   bloc('ponct', 3, 'Prendre en note une directive ou une information simple', [
     P('ponfin', 'Que c’est beau___', '!', [['?', 'signe'], [',', 'signe']], 'Que… : on exprime une émotion. Point d’exclamation.'),
     P('ponfin', 'Est-ce que vous voulez venir___', '?', [['.', 'signe'], ['!', 'signe']], 'Est-ce que : c’est une question.'),

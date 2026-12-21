@@ -38,6 +38,7 @@ input[type=checkbox]{min-height:0;width:20px;height:20px;margin:0;accent-color:v
 .serie{max-width:680px;margin:0 auto}.avance{display:flex;gap:12px;align-items:center;margin-bottom:22px}.avance .barre{flex:1}
 .consigne{font-size:18px;font-weight:600;margin-bottom:10px}.enonce{font-size:26px;line-height:1.4;margin:0 0 20px}
 .trou{display:inline-block;min-width:3.5em;border-bottom:3px solid var(--acc);text-align:center;color:var(--acc);font-weight:700;line-height:1.2}
+.trou.colle{text-align:right}
 .choix{display:grid;gap:10px}.choix button,.paires button{font-size:20px;padding:13px 16px;text-align:left;border-width:2px}
 .choix.mots{display:flex;flex-wrap:wrap}.choix .img{font-size:40px;text-align:center;line-height:1.2}.choix.imgs{grid-template-columns:repeat(3,1fr)}
 .bon{border-color:var(--acc)!important;background:var(--acc-pale)}.faux{border-color:var(--mal)!important;background:var(--mal-pale)}
@@ -54,7 +55,7 @@ nav button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}.kpi div{border:1px solid var(--trait);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--doux);box-shadow:var(--ombre)}.kpi b{display:block;font-size:27px;line-height:1.2;color:var(--acc)}
 .defile{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{font-size:14px;text-align:left;color:var(--doux);font-weight:600}td,th{padding:7px 10px;border-bottom:1px solid var(--trait)}td{font-variant-numeric:tabular-nums}
 td select{width:auto;min-height:40px;padding:4px 8px}
-.chaleur{border-collapse:separate;border-spacing:2px;min-width:620px}.chaleur td,.chaleur th{border:0;padding:0 8px;height:42px}.chaleur td{text-align:center;border-radius:6px}.chaleur tr>:first-child{white-space:nowrap}
+.chaleur{border-collapse:separate;border-spacing:2px;min-width:620px}.chaleur td,.chaleur th{border:0;padding:0 4px;height:42px}.chaleur td{text-align:center;border-radius:6px}.chaleur tr>:first-child{white-space:nowrap}
 .chaleur th button,.chaleur td button{padding:4px;min-height:40px;border:0;background:none;width:100%;font-size:14px;color:inherit}.chaleur th button{text-decoration:underline;text-underline-offset:3px}.chaleur tr>:first-child button{text-align:left}
 .c1{background:var(--h1);color:var(--h-encre)}.c2{background:var(--h2);color:var(--h-encre)}.c3{background:var(--h3);color:var(--h-encre)}.c4{background:var(--h4);color:var(--h-encre)}.c0{color:var(--doux)}
 .tot>*{border-top:2px solid var(--trait)!important;font-weight:700}
@@ -109,3 +110,5 @@ nav{display:grid;grid-template-columns:repeat(4,1fr)}nav button{display:grid;jus
 .partie{padding:24px;border:2px solid var(--acc);box-shadow:none}.partie h2 .ic{color:var(--acc)}.ou{margin:12px auto;text-align:center;font-weight:600;color:var(--doux)}
 .parties{display:grid;gap:10px}.parties button{display:flex;align-items:center;text-align:left;font-size:18px;padding:12px 14px}.parties b{flex:1}.parties button>.ic{color:var(--acc)}.parties .doux{margin-left:10px;text-align:right;font-weight:400}
 .niveau{white-space:nowrap}@media(max-width:520px){.grand,.partie{padding:18px}.grand h2,.partie h2{font-size:20px}.parties .doux{font-size:14px;white-space:nowrap}}
+h1:focus{outline:0}.niveau{flex:none}
+@media(max-width:520px){.parties button{display:grid;grid-template-columns:auto 1fr}.parties .doux{grid-column:2;margin:2px 0 0;text-align:left}}

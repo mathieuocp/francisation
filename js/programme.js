@@ -3,17 +3,12 @@
    Quand un savoir reçoit ses exercices, l'ajouter à SAVOIRS (questions.js) et le retirer d'ici. */
 const A_CREER = {
   1: [
-    ['Poser une question', 'Est-ce que tu as des enfants? Comment tu t’appelles?', 39],
-    ['C’est', 'C’est mon frère.', 40],
-    ['Les nombres', 'J’ai deux enfants.', 40],
     ['Féminin des professions', 'Je suis enseignante.', 40, 'à l’oral seulement'],
-    ['Je, tu, il, elle, on, vous', 'Je suis mexicain.', 41, 'employer je et tu, reconnaître les autres'],
     ['Moi, toi', 'Moi, c’est Jacques. Et toi?', 41],
     ['Quoi, qu’est-ce que', 'C’est quoi, ton nom?', 41, 'employer « quoi » à l’oral seulement'],
     ['Féminin des nationalités', 'Je suis mexicaine.', 41, 'à l’oral seulement'],
     ['Et', 'J’ai une fille et un garçon.', 42],
     ['L’heure, la date, les abréviations', '13 h 30, 2026-12-21, app.', 45],
-    ['Où, d’où, comment, combien', 'D’où venez-vous?', 42],
     ['Ordre des mots', 'Je suis mexicain. J’ai des enfants.', '39, 41'],
     ['Alphabet, majuscules, chiffres', 'A, a. B, b. 0 à 9.', 45]
   ],
