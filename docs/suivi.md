@@ -2,13 +2,17 @@
 
 Mis à jour le 21 décembre 2026.
 
+## Versions
+
+- **0.01** (21 décembre 2026) : première version numérotée. 18 savoirs, 215 questions, onglet Programme, numéro de version au bas de chaque écran.
+
 ## État
 
 - Prototype fonctionnel, données fictives dans le navigateur : 18 savoirs différents, 215 questions, non validées par les enseignants.
 - Élève : un bloc par savoir de son niveau, progression, « À retenir », séries, missions.
 - Enseignant : élèves, points difficiles (carte de chaleur, erreurs), missions, programme, banque, groupes.
 - Page d'essai privée du propriétaire : https://claude.ai/artifact/WBTqseKwMfvpa5qF98CbCF
-- `main` contient seulement la première version (impératif). La suite est sur la branche `claude/funny-volta-dpa4rx`.
+- `main` contient seulement la première version (impératif). La suite est sur la branche `claude/festive-planck-wsn08i`.
 - GitHub Pages : à activer par le propriétaire (Settings > Pages > main, / (root)). Adresse prévue : https://mathieuocp.github.io/francisation/
 
 ## Décisions du propriétaire
@@ -21,6 +25,9 @@ Mis à jour le 21 décembre 2026.
 - Interface inspirée de Wooflash et de Plume (espace enseignant).
 - À la connexion, l'élève voit les blocs de ses savoirs, entre dans un bloc, voit sa progression, puis s'exerce.
 - Une interface permet de voir toute la matière et de choisir ce qui est proposé (onglet Programme).
+
+- Numéro de version : départ à 0.01, +0.01 pour une modification mineure, +0.1 pour une majeure.
+- La discussion « Projet de francisation » est la discussion principale du projet.
 
 ## Choix de Claude, à confirmer au besoin
 

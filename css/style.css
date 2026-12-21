@@ -5,7 +5,8 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--fond);color:var(--encre);font:17px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
-#app{max-width:1080px;margin:0 auto;padding:20px 16px 56px}
+#app{max-width:1080px;margin:0 auto;padding:20px 16px 32px}
+#version{padding:0 16px 20px;text-align:center;font-size:14px;color:var(--doux)}
 #annonce{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 h1{font-size:30px;line-height:1.15;margin:0;text-wrap:balance}h2{font-size:20px;line-height:1.25;margin:0 0 12px}h3{font-size:17px;margin:20px 0 8px}
 p{margin:0 0 12px;max-width:68ch}.doux{color:var(--doux);font-size:15px}.err{color:var(--mal);font-weight:600}

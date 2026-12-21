@@ -2,6 +2,9 @@
 const assert = require('assert'), path = require('path'), fs = require('fs'), C = require('../js/calcul.js'), lireJs = f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8');
 const { QUESTIONS, POINTS, SAVOIRS, ERREURS } = new Function(lireJs('questions.js') + lireJs('questions-savoirs.js').replace(/if \(typeof module.*/, '') + ';return { QUESTIONS, POINTS, SAVOIRS, ERREURS };')();
 assert.equal(new Set(QUESTIONS.map(q => q.id)).size, QUESTIONS.length);
+/* Le numéro affiché est celui de la première ligne du journal des versions. */
+const version = /id="version">Version (\d+\.\d\d)</.exec(lireJs('../index.html'))?.[1];
+assert(version, 'numéro de version absent'); assert.equal(/## Versions\s+- \*\*(\d+\.\d\d)\*\*/.exec(lireJs('../docs/suivi.md'))?.[1], version, 'journal des versions à jour');
 for (const q of QUESTIONS) {
   assert(POINTS[q.s] && SAVOIRS[q.v]?.n[q.n]?.p[q.s], q.id + ' : point hors programme'); assert(q.i, q.id);
   if (q.t === 'assoc') assert(ERREURS[C.errAssoc(q)] && new Set(q.p.map(p => p[0])).size === q.p.length && new Set(q.p.map(p => p[1])).size === q.p.length, q.id);
@@ -59,7 +62,7 @@ for (const n of [1, 2, 3, 4]) { const s = C.serie(QUESTIONS, [], { niveau: n });
 
   /* Enseignant : cinq onglets, téléphone et ordinateur. */
   const profs = [['tel', 390], ['ordi', 1280]].map(async ([nom, w]) => {
-    const p = await nouvelle({ viewport: { width: w, height: 800 } }); await large(p, 'entree-' + nom); await p.click('.rang >> text=Enseignant'); await p.waitForSelector('.chaleur'); assert.equal(await p.locator('.chaleur').count(), 4); await large(p, 'chaleur-' + nom);
+    const p = await nouvelle({ viewport: { width: w, height: 800 } }); assert(await p.isVisible('#version')); await large(p, 'entree-' + nom); await p.click('.rang >> text=Enseignant'); await p.waitForSelector('.chaleur'); assert.equal(await p.locator('.chaleur').count(), 4); await large(p, 'chaleur-' + nom);
     await p.click('[data-v="3:cod"]'); await p.waitForSelector('#detail'); await large(p, 'detail-' + nom); await p.click('[data-a=details]'); await p.waitForSelector('[data-v="3:codchoix"]'); assert.equal(await p.locator('.chaleur').count(), 1);
     await p.selectOption('#f-savoir', 'imp'); await p.click('[data-v="4:forme"]'); await p.waitForSelector('#detail'); await large(p, 'points-' + nom);
     await p.click('#detail [data-a=cibler]'); await p.waitForSelector('#m-titre'); assert(await p.$$eval('[name=me]:checked', x => x.length) > 0); await large(p, 'missions-' + nom);
