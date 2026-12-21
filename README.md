@@ -19,6 +19,7 @@ Prototype : 18 savoirs répartis selon le niveau, 215 questions, espace élève 
 - `js/programme.js` : savoirs du programme sans exercices, avec la page.
 - `js/calcul.js` : correction, choix des questions, réussite (fonctions pures).
 - `js/donnees.js` : seul accès aux données (objet `D`). C'est le fichier à remplacer pour PostgreSQL.
+- `js/aide.js` : aide « i », étapes, version et dernières modifications. `js/icones.js` : icônes (Lucide, licence ISC).
 - `js/app.js` : interface. `css/style.css` : style.
 - `tests/test.js` : `node tests/test.js` (Playwright requis).
 

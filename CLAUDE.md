@@ -17,7 +17,7 @@ Centre d'éducation des adultes. **Au début de chaque discussion, lire `docs/su
 2. Faire le changement le plus simple qui répond à la demande. Pas de fonction non demandée.
 3. `node tests/test.js [dossier de captures]`, puis **regarder** les captures touchées, téléphone et ordinateur. Ajouter un test pour chaque nouveau comportement.
 4. Mettre `docs/suivi.md` à jour (demande, décision, reste à faire) dans le même commit.
-5. Augmenter le numéro de version à chaque livraison : **+0.01** si elle est mineure (correction, texte, ajustement, quelques questions), **+0.1** si elle est majeure (nouvelle fonction, nouveau lot de savoirs). Toujours deux décimales (0.09, puis 0.10). Le changer dans `index.html` et ajouter une ligne en haut de « Versions » dans `docs/suivi.md`.
+5. Augmenter le numéro de version à chaque livraison : **+0.01** si elle est mineure (correction, texte, ajustement, quelques questions), **+0.1** si elle est majeure (nouvelle fonction, nouveau lot de savoirs). Toujours deux décimales (0.09, puis 0.10). Ajouter chaque modification en haut de `MODIFS` dans `js/aide.js` (version, date, mots simples pour l'enseignante) : l'écran en tire la version, la date et les 10 dernières modifications. Ajouter aussi une ligne en haut de « Versions » dans `docs/suivi.md`.
 6. Commit et push sur la branche de travail. **Mettre en ligne (`main`) seulement quand le propriétaire le demande.**
 
 ## Contenu pédagogique
@@ -31,6 +31,12 @@ Centre d'éducation des adultes. **Au début de chaque discussion, lire `docs/su
 - Textes courts, « vous », français du Québec, compréhensibles au niveau visé.
 - Les enseignants valident les questions (onglet Banque) : ne jamais dire qu'une question est validée à leur place.
 - Pour créer les exercices d'un savoir : suivre `docs/creer-un-savoir.md`.
+
+## Interface
+
+- Élèves faibles en lecture : peu de mots, une icône sur chaque bouton, jamais une couleur seule pour donner un sens. Ordinateur d'abord, téléphone toujours utilisable.
+- Un nouveau savoir reçoit une icône qui illustre son exemple (`js/icones.js`) et une couleur de famille (`FAMILLE` dans `js/app.js`).
+- Explications pour l'enseignant : dans un « i » (`AIDE` dans `js/aide.js`), pas en texte affiché. Toute nouvelle fonction a le sien.
 
 ## Données et vie privée
 

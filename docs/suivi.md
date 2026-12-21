@@ -4,7 +4,8 @@ Mis à jour le 21 décembre 2026.
 
 ## Versions
 
-- **0.01** (21 décembre 2026) : première version numérotée. 18 savoirs, 215 questions, onglet Programme, numéro de version au bas de chaque écran.
+- **0.11** (21 décembre 2026) : accueil de l'enseignant par étapes, version à côté du titre avec les 10 dernières modifications, date de mise à jour en bas, boutons d'aide « i », icônes et couleurs.
+- **0.01** (21 décembre 2026) : première version numérotée. 18 savoirs, 215 questions, onglet Programme.
 
 ## État
 
@@ -28,6 +29,9 @@ Mis à jour le 21 décembre 2026.
 
 - Numéro de version : départ à 0.01, +0.01 pour une modification mineure, +0.1 pour une majeure.
 - La discussion « Projet de francisation » est la discussion principale du projet.
+
+- Élèves faibles en lecture : interface simple, fonctions claires, icônes et couleurs partout. Ordinateur d'abord, mais tout doit marcher au téléphone.
+- L'enseignante découvre la plateforme pendant qu'elle se construit : la guider (étapes, « i », dernières modifications) sans alourdir.
 
 ## Choix de Claude, à confirmer au besoin
 

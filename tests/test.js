@@ -2,9 +2,6 @@
 const assert = require('assert'), path = require('path'), fs = require('fs'), C = require('../js/calcul.js'), lireJs = f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8');
 const { QUESTIONS, POINTS, SAVOIRS, ERREURS } = new Function(lireJs('questions.js') + lireJs('questions-savoirs.js').replace(/if \(typeof module.*/, '') + ';return { QUESTIONS, POINTS, SAVOIRS, ERREURS };')();
 assert.equal(new Set(QUESTIONS.map(q => q.id)).size, QUESTIONS.length);
-/* Le numéro affiché est celui de la première ligne du journal des versions. */
-const version = /id="version">Version (\d+\.\d\d)</.exec(lireJs('../index.html'))?.[1];
-assert(version, 'numéro de version absent'); assert.equal(/## Versions\s+- \*\*(\d+\.\d\d)\*\*/.exec(lireJs('../docs/suivi.md'))?.[1], version, 'journal des versions à jour');
 for (const q of QUESTIONS) {
   assert(POINTS[q.s] && SAVOIRS[q.v]?.n[q.n]?.p[q.s], q.id + ' : point hors programme'); assert(q.i, q.id);
   if (q.t === 'assoc') assert(ERREURS[C.errAssoc(q)] && new Set(q.p.map(p => p[0])).size === q.p.length && new Set(q.p.map(p => p[1])).size === q.p.length, q.id);
@@ -18,6 +15,13 @@ assert(!SAVOIRS.cod.n[1] && !SAVOIRS.cod.n[2] && !SAVOIRS.dem.n[2], 'pronoms com
 assert(C.corriger({ r: ['lave-toi'], er: {} }, ' Lave‑toi! ').ok);
 assert.equal(C.maitrise([{ ok1: true, d: 1 }]).etat, 'peu');
 for (const n of [1, 2, 3, 4]) { const s = C.serie(QUESTIONS, [], { niveau: n }); assert(s.length === 10 && s.every(q => q.n === n)); }
+
+/* Icônes et aide : chaque savoir a son image ; le journal suit la version affichée. */
+const { ICONES, AIDE, MODIFS } = new Function(lireJs('icones.js') + lireJs('aide.js') + ';return { ICONES, AIDE, MODIFS };')(), app = lireJs('app.js');
+for (const v in SAVOIRS) assert(ICONES[v] && new RegExp(`FAMILLE = .*\\b${v}: [1-4]`).test(app), v + ' : icône ou couleur absente');
+for (const [, k] of app.matchAll(/\baide\('(\w+)'\)/g)) assert(AIDE[k], k + ' : aide absente');
+const version = MODIFS[0][0]; assert.match(version, /^\d+\.\d\d$/);
+assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))?.[1], version, 'journal des versions à jour');
 
 (async () => {
   const { chromium } = require('playwright'), nav = await chromium.launch(), cap = process.argv[2];
@@ -60,9 +64,15 @@ for (const n of [1, 2, 3, 4]) { const s = C.serie(QUESTIONS, [], { niveau: n });
     }
   });
 
-  /* Enseignant : cinq onglets, téléphone et ordinateur. */
+  /* Enseignant : tous les onglets, téléphone et ordinateur. */
   const profs = [['tel', 390], ['ordi', 1280]].map(async ([nom, w]) => {
-    const p = await nouvelle({ viewport: { width: w, height: 800 } }); assert(await p.isVisible('#version')); await large(p, 'entree-' + nom); await p.click('.rang >> text=Enseignant'); await p.waitForSelector('.chaleur'); assert.equal(await p.locator('.chaleur').count(), 4); await large(p, 'chaleur-' + nom);
+    const p = await nouvelle({ viewport: { width: w, height: 800 } }); assert.match(await p.textContent('.version'), new RegExp('Version ' + version)); assert.match(await p.textContent('#maj'), /mise à jour : \d/);
+    await p.click('[data-a=modifs]'); assert.equal(await p.locator('#modifs li').count(), Math.min(10, MODIFS.length)); await large(p, 'modifs-' + nom); await p.click('#fermer-modifs'); assert(!await p.isVisible('#modifs')); await large(p, 'entree-' + nom); await p.click('.rang >> text=Enseignant'); await p.waitForSelector('.etapes'); await large(p, 'accueil-' + nom);
+    /* Bulle d'aide : s'ouvre dans l'écran, se ferme avec Échap ou un clic ailleurs. */
+    await p.click('[data-a=aide]'); assert(await p.isVisible('#bulle')); await large(p, 'aide-' + nom); await p.keyboard.press('Escape'); assert(!await p.isVisible('#bulle'));
+    await p.click('[data-a=aide]'); await p.click('h1'); assert(!await p.isVisible('#bulle')); await p.click('[data-a=aide]'); await p.click('[data-a=aide]'); assert(!await p.isVisible('#bulle'));
+    await p.click('[data-a=apercu][data-v="2"]'); await p.waitForSelector('[data-v=ponct]'); await p.click('text=Espace enseignant'); await p.waitForSelector('.etapes');
+    await p.click('.etapes [data-v=points]'); await p.waitForSelector('.chaleur'); assert.equal(await p.locator('.chaleur').count(), 4); await large(p, 'chaleur-' + nom);
     await p.click('[data-v="3:cod"]'); await p.waitForSelector('#detail'); await large(p, 'detail-' + nom); await p.click('[data-a=details]'); await p.waitForSelector('[data-v="3:codchoix"]'); assert.equal(await p.locator('.chaleur').count(), 1);
     await p.selectOption('#f-savoir', 'imp'); await p.click('[data-v="4:forme"]'); await p.waitForSelector('#detail'); await large(p, 'points-' + nom);
     await p.click('#detail [data-a=cibler]'); await p.waitForSelector('#m-titre'); assert(await p.$$eval('[name=me]:checked', x => x.length) > 0); await large(p, 'missions-' + nom);
@@ -74,7 +84,7 @@ for (const n of [1, 2, 3, 4]) { const s = C.serie(QUESTIONS, [], { niveau: n });
     await p.click('text=Quitter'); await p.click('text=Élève, niveau 3'); await p.waitForSelector('[data-a=bloc]'); assert.equal(await p.locator('[data-v=cod]').count(), 0); assert.equal(await p.locator('[data-v=dem]').count(), 1);
     await p.click('text=Quitter'); await p.click('.rang >> text=Enseignant'); await p.click('nav [data-v=programme]'); await p.click('[data-a=questions]'); await p.waitForSelector('#b-sav');
     for (const o of ['eleves', 'banque', 'groupes']) { await p.click(`nav [data-v=${o}]`); await p.waitForSelector(`nav [data-v=${o}][aria-current]`); await large(p, `${o}-${nom}`); }
-    await p.fill('#a-ini', 'ml'); await p.fill('#a-nip', '5678'); await p.click('[data-f=ajout] button'); await p.waitForSelector('.retour'); assert.match(await p.textContent('.retour'), /ML3.*5678/);
+    await p.fill('#a-ini', 'ml'); await p.fill('#a-nip', '5678'); await p.click('[data-f=ajout] button.p'); await p.waitForSelector('.retour'); assert.match(await p.textContent('.retour'), /ML3.*5678/);
     await p.click('nav [data-v=eleves]'); await p.selectOption('#n-e0', '2'); await p.waitForFunction(async () => (await D.lire()).eleves[0].niveau === 2);
     await p.click('[data-a=fiche][data-v=e0]'); await p.waitForSelector('text=Historique, niveau 1'); await large(p, 'fiche-' + nom);
     /* Connexion du nouvel élève, puis blocage après 5 mauvais codes. */
