@@ -49,6 +49,9 @@ const SAVOIRS = {
   impf: { nom: 'Imparfait', ex: 'Dans mon pays, j’étais ingénieur.', n: {
     3: { ex: 'Il travaillait comme mécanicien.', p: { impfsens: 91 }, r: ['Présent : il travaill**e**. Imparfait : il travaill**ait**.', 'L’imparfait parle du passé.'] },
     4: { p: { impfetre: 120 }, r: ['J’**étais**, il **était**, elle **était**.'] } } },
+  ponct: { nom: 'Ponctuation', ex: 'Où est la banque?', n: {
+    2: { p: { ponfin: 65, majus: 65, virg: 65 }, r: ['Une question finit par **?**', 'Une phrase commence par une **majuscule** et finit par un **point**.', 'Un souhait finit par **!** Bonne fête!'] },
+    3: { ex: 'J’achète du lait, du pain et des œufs.', p: { ponfin: 93, virg: 93, deuxpts: 93 }, r: ['La virgule sépare les mots d’une liste : du lait**,** du pain et des œufs.', 'Après le moment, au début de la phrase : Demain**,** je travaille.', 'Les deux-points annoncent une liste ou une information : Heures d’ouverture **:** 9 h à 17 h.'] } } },
   comp: { nom: 'Comparer : plus, moins', ex: 'Les bananes sont moins chères que les fraises.', n: {
     4: { p: { compforme: 117, compsens: 121 }, r: ['**plus** + adjectif + **que**, **moins** + adjectif + **que**.', 'L’adjectif s’accorde : les bananes sont moins ch**ères**.'] } } }
 };
@@ -71,6 +74,7 @@ const POINTS = {
   luileur: { nom: 'Choisir lui ou leur' }, y: { nom: 'Employer y' }, ciplace: { nom: 'Placer lui et leur' },
   pcaux: { nom: 'Choisir avoir ou être' }, pcpp: { nom: 'Écrire le participe passé' }, pcacc: { nom: 'Accorder avec être' }, pcneg: { nom: 'Passé composé avec ne… pas' },
   impfsens: { nom: 'Reconnaître l’imparfait' }, impfetre: { nom: 'Employer être à l’imparfait' },
+  ponfin: { nom: 'Finir la phrase : . ? !' }, majus: { nom: 'Majuscule et point' }, virg: { nom: 'La virgule' }, deuxpts: { nom: 'Les deux-points' },
   compforme: { nom: 'Écrire une comparaison' }, compsens: { nom: 'Comprendre une comparaison' }
 };
 
@@ -101,6 +105,8 @@ const ERREURS = {
   en: { nom: '« En » oublié', regle: 'Avec une quantité : j’en voudrais deux.' },
   auxiliaire: { nom: 'Avoir et être confondus au passé composé', regle: 'Aller, arriver, tomber et les verbes pronominaux : être.' },
   pp: { nom: 'Forme du participe passé', regle: 'Prendre : pris. Recevoir : reçu. Voir : vu.' },
+  signe: { nom: 'Signe de ponctuation mal choisi', regle: 'Question : ? Souhait : ! Liste : virgule. Annonce : deux-points.' },
+  majus: { nom: 'Majuscule ou point oublié', regle: 'Majuscule au début de la phrase, point à la fin.' },
   temps: { nom: 'Présent et imparfait confondus', regle: 'Aujourd’hui : il travaille. Avant : il travaillait.' },
   accord: { nom: 'Accord oublié', regle: 'Elle est allée. Elles sont moins chères.' },
   comparaison: { nom: '« Que » oublié dans la comparaison', regle: 'Plus petit que, moins cher que.' }

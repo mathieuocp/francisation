@@ -2,6 +2,7 @@
    T = mots manquants (choix), E = réponse écrite, K = choix de réponse, L = association, F = carte recto verso. */
 {
   const T = (s, q, b, m, x) => ({ s, t: 'trou', c: 'Choisissez le mot.', q, b, m, x });
+  const P = (s, q, b, m, x) => ({ ...T(s, q, b, m, x), c: 'Choisissez le signe.' });
   const E = (s, c, q, r, er, x) => ({ s, t: 'trou', c, q, r: [].concat(r), er, x });
   const K = (s, c, q, b, m, x) => ({ s, t: 'choix', c, q, b, m, x });
   const L = (s, e, c, p, x) => ({ s, e, t: 'assoc', c, p, x });
@@ -94,6 +95,15 @@
     K('modforme', BIEN, '', 'Vous pouvez prendre le cahier.', [['Vous pouvez prenez le cahier.', 'apres'], ['Vous pouvez pris le cahier.', 'apres']], 'Pouvoir + infinitif : prendre.'),
     F('modforme', 'Vous voulez sortir de la classe. Demandez la permission.', 'Est-ce que je peux…', 'Est-ce que je peux sortir, s’il vous plaît?')
   ]);
+  bloc('ponct', 2, 'Rédiger des souhaits et des remerciements simples', [
+    K('ponfin', 'Quelle phrase est une question?', '', 'C’est ici?', [['C’est ici.', 'signe'], ['C’est ici!', 'signe']], 'Le point d’interrogation (?) montre une question.'),
+    P('ponfin', 'Où est la banque ___', '?', [['.', 'signe'], [',', 'signe']], 'Où : c’est une question.'),
+    P('ponfin', '🎂 Bonne fête ___', '!', [['?', 'signe'], [',', 'signe']], 'Un souhait finit par un point d’exclamation (!).'),
+    P('ponfin', 'Le cours commence à 9 heures ___', '.', [['?', 'signe'], [',', 'signe']], 'La phrase donne une information : un point.'),
+    K('majus', BIEN, '', 'Le secrétariat est ouvert.', [['le secrétariat est ouvert.', 'majus'], ['Le secrétariat est ouvert', 'majus']], 'Une majuscule au début et un point à la fin.'),
+    K('majus', 'Où finit la première phrase?', '« il fait froid fermez la fenêtre »', 'Il fait froid. Fermez la fenêtre.', [['Il fait froid. fermez la fenêtre.', 'majus'], ['Il fait. Froid fermez la fenêtre.', 'majus']], 'Deux phrases : deux majuscules et deux points.'),
+    K('virg', 'Trouvez la virgule.', 'Le matin, je prends l’autobus.', 'après « matin »', [['après « prends »', 'signe'], ['après « autobus »', 'signe']], 'La virgule (,) est au milieu de la phrase. Le point (.) est à la fin.')
+  ]);
 
   /* ───────── Niveau 3 ───────── */
   bloc('dem', 3, 'S’informer sur un vêtement', [
@@ -144,6 +154,15 @@
     K('impfsens', 'C’est quand?', '« Il joue au soccer. »', 'Maintenant', [['Avant', 'temps']], 'Joue : présent. Jouait : passé.'),
     L('impfsens', 'temps', 'Associez aujourd’hui et avant.', [['Il travaille.', 'Il travaillait.'], ['Elle habite ici.', 'Elle habitait ici.'], ['Il fait froid.', 'Il faisait froid.'], ['Elle aime danser.', 'Elle aimait danser.']], 'Avec il et elle, l’imparfait finit par -ait.'),
     K('impfsens', 'Quelle phrase va avec « avant »?', 'Avant, …', 'elle parlait seulement espagnol.', [['elle parle seulement espagnol.', 'temps'], ['elle va parler seulement espagnol.', 'temps']], 'Avant : imparfait. Elle parlait.')
+  ]);
+  bloc('ponct', 3, 'Prendre en note une directive ou une information simple', [
+    P('ponfin', 'Que c’est beau ___', '!', [['?', 'signe'], [',', 'signe']], 'Que… : on exprime une émotion. Point d’exclamation.'),
+    P('ponfin', 'Est-ce que vous voulez venir ___', '?', [['.', 'signe'], ['!', 'signe']], 'Est-ce que : c’est une question.'),
+    P('ponfin', 'Je vais être absent demain ___', '.', [['?', 'signe'], [',', 'signe']], 'La phrase donne une information : un point.'),
+    K('virg', BIEN, '🥛 🍞 🥚', 'J’achète du lait, du pain et des œufs.', [['J’achète du lait du pain et des œufs.', 'signe'], ['J’achète, du lait, du pain et des œufs.', 'signe']], 'La virgule sépare les mots de la liste, pas le verbe.'),
+    P('virg', 'Demain ___ je vais chez le dentiste.', ',', [['.', 'signe'], [':', 'signe']], 'Le moment est au début : virgule.'),
+    P('deuxpts', 'J’ai besoin de trois choses ___ un crayon, un cahier et une gomme.', ':', [[',', 'signe'], ['?', 'signe']], 'Les deux-points annoncent la liste.'),
+    P('deuxpts', 'Heures d’ouverture ___ 9 h à 17 h.', ':', [[',', 'signe'], ['!', 'signe']], 'Les deux-points annoncent l’information.')
   ]);
 
   /* ───────── Niveau 4 ───────── */
