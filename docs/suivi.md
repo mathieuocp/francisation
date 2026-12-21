@@ -13,7 +13,7 @@ Mis à jour le 21 décembre 2026.
 - Élève : un bloc par savoir de son niveau, progression, « À retenir », séries, missions.
 - Enseignant : élèves, points difficiles (carte de chaleur, erreurs), missions, programme, banque, groupes.
 - Page d'essai privée du propriétaire : https://claude.ai/artifact/WBTqseKwMfvpa5qF98CbCF
-- `main` contient seulement la première version (impératif). La suite est sur la branche `claude/festive-planck-wsn08i`.
+- `main` est la version en ligne : elle est mise à jour à chaque livraison. Branche de travail : `claude/festive-planck-wsn08i`.
 - GitHub Pages : à activer par le propriétaire (Settings > Pages > main, / (root)). Adresse prévue : https://mathieuocp.github.io/francisation/
 
 ## Décisions du propriétaire
@@ -32,6 +32,7 @@ Mis à jour le 21 décembre 2026.
 
 - Élèves faibles en lecture : interface simple, fonctions claires, icônes et couleurs partout. Ordinateur d'abord, mais tout doit marcher au téléphone.
 - L'enseignante découvre la plateforme pendant qu'elle se construit : la guider (étapes, « i », dernières modifications) sans alourdir.
+- Chaque modification est mise en ligne dès qu'elle est prête, sans attendre de demande.
 
 ## Choix de Claude, à confirmer au besoin
 

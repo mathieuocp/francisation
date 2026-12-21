@@ -18,7 +18,7 @@ Centre d'éducation des adultes. **Au début de chaque discussion, lire `docs/su
 3. `node tests/test.js [dossier de captures]`, puis **regarder** les captures touchées, téléphone et ordinateur. Ajouter un test pour chaque nouveau comportement.
 4. Mettre `docs/suivi.md` à jour (demande, décision, reste à faire) dans le même commit.
 5. Augmenter le numéro de version à chaque livraison : **+0.01** si elle est mineure (correction, texte, ajustement, quelques questions), **+0.1** si elle est majeure (nouvelle fonction, nouveau lot de savoirs). Toujours deux décimales (0.09, puis 0.10). Ajouter chaque modification en haut de `MODIFS` dans `js/aide.js` (version, date, mots simples pour l'enseignante) : l'écran en tire la version, la date et les 10 dernières modifications. Ajouter aussi une ligne en haut de « Versions » dans `docs/suivi.md`.
-6. Commit et push sur la branche de travail. **Mettre en ligne (`main`) seulement quand le propriétaire le demande.**
+6. Commit et push sur la branche de travail, puis **mettre en ligne tout de suite** (`git push origin HEAD:main`, sans forcer) si les tests passent : le propriétaire regarde la version en ligne. Mettre aussi à jour la page d'essai (adresse dans `docs/suivi.md`). Lui donner le numéro de version qu'il doit voir.
 
 ## Contenu pédagogique
 
