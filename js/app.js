@@ -6,7 +6,7 @@
   const Q = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
   const savoirsDe = n => Object.keys(SAVOIRS).filter(v => SAVOIRS[v].n[n]), pointsDe = (v, n) => Object.keys(SAVOIRS[v].n[n]?.p || {});
   const gras = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-  const date = t => new Date(t).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' });
+  const date = t => new Date(t).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' }).replace(/^1 /, '1er ');
   const image = s => /^\p{Extended_Pictographic}\uFE0F?$/u.test(s);
   let S = { vue: 'entree' }, B = null, actions = {};
 
@@ -21,7 +21,10 @@
   };
   const actives = () => QUESTIONS.filter(q => !B.retirees.includes(q.id));
   async function dessiner(garderDefil) {
-    await lire(); fermerAide(); const y = scrollY, a = document.activeElement, f = a?.id ? '#' + a.id : a?.dataset?.a ? `[data-a="${a.dataset.a}"]${a.dataset.v === undefined ? '' : `[data-v="${CSS.escape(a.dataset.v)}"]`}` : '';
+    await lire(); fermerAide();
+    /* Élève supprimé ou exercice retiré dans un autre onglet : revenir à un écran utile, avec une explication. */
+    if (['eleve', 'niveau', 'bloc', 'agenda', 'serie', 'bilan'].includes(S.vue) && !moi()) S = { vue: 'entree' };
+    if (S.vue === 'bloc' && (S.mi && !B.missions.some(m => m.id === S.mi) || !possible({ savoir: S.bloc, points: B.missions.find(m => m.id === S.mi)?.points || [] }, moi().niveau))) Object.assign(S, { vue: 'eleve', mi: null, avis: 'Cet exercice n’est plus disponible.' }); const y = scrollY, a = document.activeElement, f = a?.id ? '#' + a.id : a?.dataset?.a ? `[data-a="${a.dataset.a}"]${a.dataset.v === undefined ? '' : `[data-v="${CSS.escape(a.dataset.v)}"]`}` : '';
     app.innerHTML = VUES[S.vue](); insecables(app); scrollTo(0, garderDefil ? y : 0);
     /* Clavier : garder la place ; si le bouton a disparu, aller à la première réponse possible. */
     if (f) { const c = app.querySelector(f), libre = c && !c.disabled ? c : S.vue === 'serie' ? app.querySelector('.choix button:not(:disabled), .paires button:not(:disabled), [data-a=verso], [data-a=auto]') : null, h = app.querySelector('h1'); if (libre) libre.focus({ preventScroll: true }); else if (h && S.vue !== 'serie') { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
@@ -29,7 +32,15 @@
   }
   const aller = o => { Object.assign(S, o); return dessiner(); };
   const moi = () => B.eleves.find(x => x.id === S.eleve), qDe = (v, n) => actives().filter(q => q.v === v && q.n === n);
-  const avancement = p => !p.vu ? `${ic('jouer')} À commencer` : p.total && p.n === p.total ? `${ic('ok')} Tout est réussi` : `${ic('verifier')} <span aria-label="${p.n} réussies sur ${p.total}">${p.n} / ${p.total}</span>`;
+  const avancement = p => !p.total ? '' : !p.vu ? `${ic('jouer')} À commencer` : p.total && p.n === p.total ? `${ic('ok')} Tout est réussi` : `${ic('verifier')} <span aria-label="${p.n} réussies sur ${p.total}">${p.n} / ${p.total}</span>`;
+  /* Répétition espacée : dates en toutes lettres (« demain, mardi 22 décembre »). */
+  const enLettres = t => new Date(t).toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ');
+  const jourRdv = t => { const j = C.jour(t), a = C.jour(Date.now()); return j <= a ? 'Aujourd’hui' : j === C.plus(a, 1) ? 'Demain, ' + enLettres(t) : enLettres(t).replace(/^./, c => c.toUpperCase()); };
+  const matiere = e => ({ qs: actives().filter(q => q.n === e.niveau && propose(e.groupe, q.v, e.niveau)), ts: B.tentatives.filter(t => t.e === e.id && t.n === e.niveau) });
+  const rdvThemes = e => { const { qs, ts } = matiere(e); return savoirsDe(e.niveau).map(v => [v, C.rendezVous(qs.filter(q => q.v === v), ts)]).filter(x => x[1]).sort((a, b) => a[1].du - b[1].du); };
+  const etatRdv = r => !r ? '—' : C.jour(r.du) < C.jour(Date.now()) ? `À réviser depuis le ${date(r.du)}` : r.nb ? 'Aujourd’hui' : date(r.du);
+  const echeance = m => !m.echeance ? '' : m.echeance < D.jourLocal(Date.now()) ? `À faire maintenant. Date prévue : ${enLettres(m.echeance + 'T12:00')}` : `À faire avant le ${enLettres(m.echeance + 'T12:00')}`;
+  const themesDe = e => savoirsDe(e.niveau).filter(v => propose(e.groupe, v, e.niveau) && qDe(v, e.niveau).length), nbThemes = e => themesDe(e).length, estNeuf = (e, v) => !B.tentatives.some(t => t.e === e.id && t.n === e.niveau && t.v === v);
   const propose = (g, v, n) => !B.masques.includes([g, v, n].join('|'));
   /* Une mission reste possible s'il reste au moins une question active à ce niveau. */
   const possible = (m, n) => !m.savoir || qDe(m.savoir, n).some(q => !m.points.length || m.points.includes(q.s));
@@ -39,10 +50,21 @@
   const fermerAide = () => { $('#bulle').hidden = true; $('.aide[aria-expanded=true]')?.setAttribute('aria-expanded', 'false'); };
   const VERSION = `<span class="version">Version ${MODIFS[0][0]}<button type="button" class="aide" data-a="modifs" aria-label="Dernières modifications">i</button></span>`;
   const jourLong = d => new Date(d + 'T12:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
-  $('#maj').textContent = 'Dernière mise à jour : ' + jourLong(MODIFS[0][1]);
+  $('#maj').innerHTML = `<button type="button" class="lien" id="voir-apropos">À propos de la plateforme</button><br>Dernière mise à jour : ${jourLong(MODIFS[0][1])}`;
+  /* Fenêtre par-dessus la page : rien de ce qui est commencé ne se perd ; le chronomètre de la question s'arrête. */
+  let ouvert = 0;
+  $('#voir-apropos').addEventListener('click', () => {
+    const n = { faits: [1, 2, 3, 4].reduce((s, k) => s + savoirsDe(k).length, 0), reste: Object.values(A_CREER).flat().length, ok: QUESTIONS.filter(q => B.validees.includes(q.id)).length, total: QUESTIONS.length };
+    $('#apropos').innerHTML = `<div class="tete"><h1>À propos de la plateforme</h1><button type="button" id="fermer-apropos">${ic('arreter')}Fermer</button></div>${APROPOS(n).map(([i, c, t, h]) => `<section class="carte"><h2>${tuile(i, c)}${t}</h2>${h}</section>`).join('')}`;
+    insecables($('#apropos')); window.speechSynthesis?.cancel(); ouvert = Date.now(); $('#apropos').showModal(); $('#apropos').scrollTop = 0;
+  });
+  $('#apropos').addEventListener('click', e => { if (e.target.closest('#fermer-apropos') || horsCadre(e, $('#apropos'))) $('#apropos').close(); });
+  $('#apropos').addEventListener('close', () => { if (S.serie) S.serie.t0 += Date.now() - ouvert; });
   $('#modifs').innerHTML = `<div class="tete"><h2>Dernières modifications</h2><button type="button" id="fermer-modifs">${ic('arreter')}Fermer</button></div><ul class="liste">${MODIFS.slice(0, 10).map(([v, d, t]) => `<li>${t}<br><span class="doux">Version ${v}, ${jourLong(d)}</span></li>`).join('')}</ul>`;
   insecables($('#modifs')); insecables($('#maj'));
-  $('#modifs').addEventListener('click', e => { if (e.target.closest('#fermer-modifs') || e.target.id === 'modifs') $('#modifs').close(); });
+  /* Clic à côté de la fenêtre, et non dans sa marge intérieure. */
+  const horsCadre = (e, d) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
+  $('#modifs').addEventListener('click', e => { if (e.target.closest('#fermer-modifs') || horsCadre(e, $('#modifs'))) $('#modifs').close(); });
   const DEMO = '<p class="demo">Démonstration : élèves et résultats fictifs, gardés dans ce navigateur seulement.</p>';
 
   /* Voix de l'appareil, en français, pour écouter l'énoncé. */
@@ -54,7 +76,7 @@
   const VUES = {
     entree: () => `<div class="tete"><h1>Révision en francisation</h1>${VERSION}</div>${DEMO}
       <div class="entree">
-      <form class="carte" data-f="eleve"><h2>${tuile('eleve', 1)}Élève</h2>
+      <form class="carte" data-f="eleve"><h2>${tuile('eleve', 1)}Élève</h2><p>Écrivez votre groupe, vos initiales et votre code.</p>
         <label>Groupe<input id="c-groupe" autocomplete="off" required value="FRAN-1"></label>
         <label>Initiales<input id="c-ini" autocomplete="off" required placeholder="ML1"></label>
         <label>Code à 4 chiffres<input id="c-nip" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
@@ -66,24 +88,39 @@
         ${[['AB1', 1], ['ML1', 2], ['ML2', 3], ['YT1', 4]].map(([i, n]) => `<button data-a="essai" data-v="${i}">${ic('eleve')}Élève, niveau ${n}</button>`).join('')}
         <button data-a="essaiProf">${ic('enseignant')}Espace enseignant</button></div></div></div></div>`,
 
+    /* Accueil : un seul chemin, des cartes numérotées à faire dans l'ordre. Les thèmes sont à l'intérieur (vue « niveau »). */
     eleve: () => {
-      const e = moi(), ts = B.tentatives.filter(t => t.e === e.id);
-      const ms = B.missions.filter(m => m.groupe === e.groupe && (!m.eleves.length || m.eleves.includes(e.id)) && possible(m, e.niveau) && !B.series.some(s => s.e === e.id && s.m === m.id));
-      return `<div class="tete"><div><h1>Bonjour ${esc(e.ini)}</h1><p style="margin:6px 0 0"><span class="niveau">Niveau ${e.niveau}</span></p></div><button data-a="sortir">${S.prof ? ic('retour') + 'Espace enseignant' : ic('quitter') + 'Quitter'}</button></div>${S.prof ? '<p class="demo">Essai : vos réponses ne sont pas enregistrées.</p>' : ''}
-      ${ms.map(m => `<section class="carte mission">${tuile('mission', 2)}<div><h2>Mission : ${esc(m.titre)}</h2>${m.msg ? `<p>${esc(m.msg)}</p>` : ''}
-        <p class="doux">${m.echeance ? `À faire avant le ${date(m.echeance + 'T12:00')}` : 'À faire'}</p></div><button class="p" data-a="mission" data-v="${m.id}">${ic('jouer')}Commencer</button></section>`).join('')}
-      <h2>Choisissez un thème</h2><div class="points themes">${savoirsDe(e.niveau).filter(v => propose(e.groupe, v, e.niveau) && qDe(v, e.niveau).length).map(v =>
-        `<button data-a="bloc" data-v="${v}"><span class="titre">${tuileSavoir(v)}<b>${SAVOIRS[v].nom}</b></span><span class="ex">${SAVOIRS[v].n[e.niveau].ex || SAVOIRS[v].ex}</span></button>`).join('') || '<p>Aucun thème pour le moment. Demandez de l’aide en classe.</p>'}</div>`;
+      const e = moi(), { qs, ts } = matiere(e), rdv = C.rendezVous(qs, ts), nbRev = C.revision(qs, ts).length, n = nbThemes(e), neufs = themesDe(e).filter(v => estNeuf(e, v));
+      const ms = B.missions.filter(m => m.groupe === e.groupe && (!m.eleves.length || m.eleves.includes(e.id)) && possible(m, e.niveau) && !B.series.some(s => s.e === e.id && s.m === m.id)).sort((a, b) => (a.echeance || '9').localeCompare(b.echeance || '9'));
+      /* Trois catégories, dans l'ordre : réviser, découvrir, pratiquer librement. Les numéros se suivent. */
+      const groupes = [['agenda', 'À réviser', rdv?.nb ? [['agenda', 1, 'Questions à revoir', `${nbRev} question${nbRev > 1 ? 's' : ''} pour ne pas oublier.`, `data-a="reviser"`, 'Réviser']] : []], ['nouveau', 'Nouveau', [...ms.map(m => ['mission', 2, `Mission : ${esc(m.titre)}`, `${m.msg ? esc(m.msg) + '<br>' : ''}${m.echeance ? echeance(m) : 'Votre enseignante ou enseignant vous donne cet exercice.'}`, `data-a="ouvrirMission" data-v="${m.id}"`, 'Ouvrir la mission']),
+        ...neufs.slice(0, 1).map(v => [v, FAMILLE[v], `Nouveau thème : ${SAVOIRS[v].nom}`, SAVOIRS[v].n[e.niveau].ex || SAVOIRS[v].ex, `data-a="bloc" data-v="${v}"`, 'Ouvrir le thème'])]], ['partie', 'Au choix', n ? [['tout', 0, `Pratiquer le niveau ${e.niveau}`, `Il y a ${n} thème${n > 1 ? 's' : ''}. Choisissez un thème.`, `data-a="niveau"`, 'Voir les thèmes']] : []]].filter(g => g[2].length); let k = 0;
+      return `<div class="tete"><div><h1>Bonjour ${esc(e.ini)}</h1><p style="margin:6px 0 0"><span class="niveau">Niveau ${e.niveau}</span></p></div><button data-a="sortir">${S.prof ? ic('retour') + 'Espace enseignant' : ic('quitter') + 'Quitter'}</button></div>${S.prof ? '<p class="demo">Essai : vos réponses ne sont pas enregistrées.</p>' : ''}${S.avis ? `<p class="retour" role="status">${esc(S.avis)}</p>` : ''}
+      ${groupes.length ? `${groupes.flatMap(g => g[2]).length > 1 ? '<p class="guide">Commencez par le numéro 1.</p>' : ''}${groupes.map(([gi, titre, cartes]) => `<section class="cat"><h2>${ic(gi)}${titre}</h2><ol class="afaire">${cartes.map(([i, c, t, d, a, b]) => `<li class="carte ${k ? '' : 'un'}"><span class="no">${k + 1}</span>${tuile(i, c)}<div class="quoi"><h3>${t}</h3><p>${d}</p></div><button class="${k++ ? '' : 'p'}" ${a}>${ic('jouer')}${b}</button></li>`).join('')}</ol></section>`).join('')}` : '<p>Aucun exercice pour le moment. Demandez de l’aide en classe.</p>'}
+      ${rdv ? `<section class="dates-bas"><p>${ic('agenda')}${rdv.nb ? 'Quand réviser? Regardez vos dates.' : `<b>Prochaine révision : ${jourRdv(rdv.du).replace(/^./, c => c.toLowerCase())}</b>`}</p><button data-a="agenda">${ic('agenda')}Mes dates</button></section>` : ''}`;
     },
 
-    /* Un thème : où j'en suis, quoi retenir, puis deux façons bien séparées de pratiquer (tout, ou une seule partie). */
+    /* Tous les thèmes du niveau : tout mélanger, ou choisir un seul thème. */
+    niveau: () => {
+      const e = moi(), nb = C.serie(matiere(e).qs, [], { niveau: e.niveau }).length;
+      return `<p><button data-a="accueil">${ic('maison')}Accueil</button></p><div class="tete"><h1>Pratiquer le niveau ${e.niveau}</h1></div>
+      <section class="carte grand"><h2>${ic('tout')}Pratiquer tous les thèmes</h2><p>Répondez à ${nb} question${nb > 1 ? 's mélangées' : ''}.</p><button data-a="toutNiveau">${ic('jouer')}Commencer</button></section><p class="ou">ou</p>
+      <section class="carte partie"><h2>${ic('partie')}Pratiquer un seul thème</h2><p>Choisissez un thème ci-dessous.</p><div class="points themes">${themesDe(e).map(v =>
+        `<button data-a="bloc" data-v="${v}"><span class="titre">${tuileSavoir(v)}<b>${SAVOIRS[v].nom}</b></span>${estNeuf(e, v) ? `<span class="neuf">${ic('nouveau')} Nouveau</span>` : ''}<span class="ex">${SAVOIRS[v].n[e.niveau].ex || SAVOIRS[v].ex}</span></button>`).join('')}</div></section>`;
+    },
+
+    /* Calendrier de révision : chaque thème commencé, sa dernière pratique et sa prochaine date. */
+    agenda: () => `<div class="serie"><p><button data-a="accueil">${ic('maison')}Accueil</button></p><h1>${tuile('agenda', 1)}Mes dates</h1><p>Notez vos dates. Revenez ces jours-là.</p>
+      <ul class="liste dates">${rdvThemes(moi()).map(([v, r]) => `<li>${tuileSavoir(v)}<div><b>${SAVOIRS[v].nom}</b><br><span class="doux">Dernière fois : ${enLettres(r.der)}</span><br>${r.nb ? '<b class="du">À réviser aujourd’hui</b>' : `Prochaine fois : ${enLettres(r.du)}`}</div><button data-a="bloc" data-v="${v}" aria-label="Ouvrir ${SAVOIRS[v].nom}">${ic('jouer')}Ouvrir</button></li>`).join('')}</ul></div>`,
+
+    /* Un thème ou une mission : où j'en suis, quoi retenir, tout faire, puis (en bas) une seule partie au choix. */
     bloc: () => {
-      const e = moi(), v = S.bloc, sv = SAVOIRS[v], ts = B.tentatives.filter(t => t.e === e.id && t.v === v && t.n === e.niveau), qs = qDe(v, e.niveau), p = C.progres(qs, ts), pts = pointsDe(v, e.niveau).filter(s => qs.some(q => q.s === s));
-      return `<div class="serie"><p><button data-a="accueil">${ic('retour')}Tous les thèmes</button></p><div class="tete"><h1>${tuileSavoir(v)}${sv.nom}</h1><span class="niveau">Niveau ${e.niveau}</span></div>
-      <section class="progres"><h2>Ma progression</h2><span>${avancement(p)}</span><div class="barre"><i style="width:${p.p}%"></i></div></section>
-      <section class="carte"><h2>${tuile('exemple', 4)}À retenir</h2><ul class="retenir">${sv.n[e.niveau].r.map(r => `<li>${gras(r)}</li>`).join('')}</ul></section>
-      <section class="carte grand"><h2>${ic('tout')}Pratiquer tout le thème</h2><p>Toutes les questions sont mélangées.</p><button data-a="jouer" data-v="">${ic('jouer')}${p.vu ? 'Continuer' : 'Commencer'}</button></section>
-      ${pts.length > 1 ? `<p class="ou">ou</p><section class="carte partie"><h2>${ic('partie')}Pratiquer une seule partie</h2><p>Choisissez une partie du thème.</p><div class="parties">${pts.map(s =>
+      const e = moi(), v = S.bloc, sv = SAVOIRS[v], m = B.missions.find(x => x.id === S.mi), dans = s => !m?.points.length || m.points.includes(s), ts = B.tentatives.filter(t => t.e === e.id && t.v === v && t.n === e.niveau && dans(t.s)), qs = qDe(v, e.niveau).filter(q => dans(q.s)), fait = m && B.series.some(s => s.e === e.id && s.m === m.id), nb = C.serie(qs, ts, { niveau: e.niveau, nb: m ? m.nb : 10 }).length, p = C.progres(qs, ts), rdv = propose(e.groupe, v, e.niveau) && C.rendezVous(qs, ts), pts = pointsDe(v, e.niveau).filter(s => qs.some(q => q.s === s));
+      return `<div class="serie"><p>${m ? `<button data-a="accueil">${ic('maison')}Accueil</button>` : `<button data-a="niveau">${ic('retour')}Tous les thèmes</button>`}</p><div class="tete"><h1>${m ? tuile('mission', 2) + 'Mission : ' + esc(m.titre) : tuileSavoir(v) + sv.nom}</h1><span class="niveau">Niveau ${e.niveau}</span></div>${m && (m.msg || m.echeance || fait) ? `<p>${fait ? `<b>${ic('ok')} Mission terminée</b>` : `${esc(m.msg)} ${m.echeance ? echeance(m) + '.' : ''}`}</p>` : ''}
+      <section class="progres"><h2>Ma progression</h2><span>${avancement(p)}</span><div class="barre"><i style="width:${p.p}%"></i></div>${rdv ? `<p class="prochain">${ic('agenda')}<span>Dernière fois : ${enLettres(rdv.der)}<br><b>${rdv.nb ? 'À réviser aujourd’hui' : `Prochaine fois : ${enLettres(rdv.du)}`}</b></span></p>` : ''}</section>
+      <section class="carte"><h2>${tuile('exemple', 4)}À retenir</h2><p>Lisez d’abord.</p><ul class="retenir">${sv.n[e.niveau].r.map(r => `<li>${gras(r)}</li>`).join('')}</ul></section>
+      <section class="carte grand"><h2>${ic('tout')}${m ? 'Faire toute la mission' : 'Pratiquer tout le thème'}</h2><p>Répondez à ${nb} question${nb > 1 ? 's mélangées' : ''}.</p><button data-a="jouer" data-v="">${ic('jouer')}${fait ? 'Refaire la mission' : p.vu && !m ? 'Continuer' : 'Commencer'}</button></section>
+      ${pts.length > 1 ? `<p class="ou">ou</p><section class="carte partie"><h2>${ic('partie')}Pratiquer une seule partie</h2><p>${m ? 'Voici les parties de la mission.' : 'Voici les parties du thème.'} Choisissez une partie.</p><div class="parties">${pts.map(s =>
         `<button data-a="jouer" data-v="${s}">${ic('jouer')}<b>${POINTS[s].nom}</b><span class="doux">${avancement(C.progres(qs.filter(x => x.s === s), ts.filter(t => t.s === s)))}</span></button>`).join('')}</div></section>` : ''}</div>`;
     },
 
@@ -100,15 +137,16 @@
         <div>${s.dr.map(i => `<button data-a="droite" data-v="${i}" id="d${i}" ${s.faits.includes(i) ? 'disabled' : s.selD === i ? 'aria-pressed="true"' : ''} class="${image(q.p[i][1]) ? 'img' : ''} ${s.faits.includes(i) ? 'bon' : s.rate === i ? 'faux' : s.selD === i ? 'sel' : ''}">${esc(q.p[i][1])}</button>`).join('')}</div></div>`;
       else if (q.r) corps = `<form class="ecrire" data-f="ecrire"><input id="rep" aria-label="Votre réponse" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required value="${esc(s.rep?.texte)}" ${s.rep ? `disabled class="${s.rep.ok ? 'bon' : 'faux'}"` : ''}><button class="p" ${s.rep ? 'hidden' : ''}>${ic('verifier')}Vérifier</button></form>`;
       else corps = `<div class="choix ${q.t === 'trou' ? 'mots' : ''} ${s.opts.every(image) ? 'imgs' : ''}">${s.opts.map((o, i) => `<button data-a="repondre" data-v="${i}" ${s.rep ? 'disabled' : ''} class="${image(o) ? 'img' : ''} ${s.rep ? o === q.b ? 'bon' : o === s.rep.texte ? 'faux' : '' : ''}">${esc(o)}</button>`).join('')}</div>`;
-      return `<div class="serie">${tete}${q.t === 'carte' ? '' : `<div class="tete" style="margin:0"><p class="consigne">${ic(q.r ? 'ecrit' : q.t)}${esc(q.c)}</p>${ecouter}</div>${enonce}`}${corps}
+      return `<div class="serie">${tete}${q.t === 'carte' ? '' : `<div class="tete" style="margin:0"><p class="consigne">${ic(q.r ? 'ecrit' : q.t)}${esc(q.c)}</p>${ecouter}</div>${enonce}${q.t === 'assoc' ? '<p class="doux">Choisissez à gauche, puis à droite.</p>' : ''}`}${corps}
         ${s.rep ? `<div class="retour ${s.rep.ok ? '' : 'non'}"><p><b>${s.rep.ok ? '✓ Bonne réponse' : '✗ ' + (q.t === 'assoc' ? 'À revoir' : `La bonne réponse : ${esc(q.r ? q.r[0] : q.b)}`)}</b></p><p>${esc(q.x)}</p><button class="p" id="suite" data-a="suite">${ic('jouer')}Continuer</button></div>` : ''}</div>`;
     },
 
     bilan: () => {
-      const s = S.serie, r = s.res;
+      const s = S.serie, r = s.res, { qs, ts } = matiere(moi()), rdv = C.rendezVous(s.savoir ? qs.filter(q => q.v === s.savoir && (!s.points.length || s.points.includes(q.s))) : qs, ts);
       return `<div class="serie"><h1>Série terminée</h1>${s.nb ? `<p class="score">${s.ok1} / ${s.nb}</p><p>bonnes réponses du premier coup</p>` : '<p>✓ Cartes terminées</p>'}
-      <ul class="liste">${Object.keys(r).map(p => `<li>${r[p][0] === r[p][1] ? '✓' : '↻'} <b>${POINTS[p].nom}</b> : ${r[p][0]} / ${r[p][1]}</li>`).join('')}</ul>
-      <div class="rang" style="margin-top:18px">${s.savoir ? `<button class="p" data-a="retour">${ic('points')}Voir ma progression</button>` : ''}<button data-a="accueil">${ic('retour')}Tous les thèmes</button></div></div>`;
+      <ul class="liste">${Object.keys(r).map(p => `<li>${r[p][0] === r[p][1] ? '✓' : '↻'} <b>${POINTS[p].nom}</b> : ${r[p][0]} / ${r[p][1]}${r[p][0] === r[p][1] ? '' : ', à pratiquer encore'}</li>`).join('')}</ul>
+      ${rdv ? `<section class="carte mission rdv">${tuile('agenda', 1)}<div><h2>${rdv.nb ? 'Encore à réviser aujourd’hui' : 'Votre prochaine révision'}</h2>${rdv.nb ? '<p>Continuez maintenant ou plus tard.</p>' : `<p class="jour">${jourRdv(rdv.du)}</p><p>Notez cette date. Revenez ce jour-là.</p>`}</div>${rdv.nb ? `<button data-a="${s.savoir ? 'encore' : 'reviser'}" data-v="">${ic('jouer')}Continuer</button>` : ''}</section>` : ''}
+      <div class="rang" style="margin-top:18px">${s.savoir ? `<button class="p" data-a="retour">${ic('points')}Voir ma progression</button>` : ''}<button ${s.savoir ? '' : 'class="p"'} data-a="accueil">${ic('maison')}Accueil</button></div></div>`;
     },
 
     prof: () => `<div class="tete"><div class="rang"><h1>Espace enseignant</h1>${VERSION}</div><button data-a="sortir">${ic('quitter')}Quitter</button></div>${DEMO}
@@ -135,6 +173,7 @@
   const ligne = (nom, m) => `<div class="lig"><span>${nom}</span><span class="barre ${m.etat}"><i style="width:${m.p ?? 0}%"></i></span><span>${m.n ? m.etat === 'peu' ? 'Peu de réponses' : `${m.p} %, ${m.etat === 'reussi' ? 'réussi' : 'à travailler'}` : 'À commencer'}</span></div>`;
   const lignesSavoirs = (n, ts) => savoirsDe(n).map(v => { const x = ts.filter(t => t.v === v); return `<details><summary>${ligne(SAVOIRS[v].nom, C.maitrise(x))}</summary><div class="sous">${pointsDe(v, n).map(s => ligne(POINTS[s].nom, C.maitrise(x.filter(t => t.s === s)))).join('')}</div></details>`; }).join('');
 
+  const prochain = e => { const { qs, ts } = matiere(e); return C.rendezVous(F.savoir ? qs.filter(q => q.v === F.savoir) : qs, ts); };
   const ONGLETS = {
     accueil: ['Accueil', () => `<section class="carte"><h2>Par où commencer${aide('etapes')}</h2><ol class="etapes">${ETAPES.map(([i, c, t, d, b, o]) => `<li>${tuile(i, c)}<div><b>${t}</b><br><span class="doux">${d}</span></div>
       <div class="rang">${o ? `<button data-a="onglet" data-v="${o}">${ic(i)}${b}</button>` : [1, 2, 3, 4].filter(n => B.eleves.some(e => e.niveau === n)).map(n => `<button data-a="apercu" data-v="${n}" aria-label="Essayer le niveau ${n}">${ic('eleve')}Niveau ${n}</button>`).join('')}</div></li>`).join('')}</ol></section>`, 'maison', 0],
@@ -144,9 +183,9 @@
       return `${filtres()}<div class="kpi">${[[new Set(ts.map(t => t.e)).size + ' / ' + el.length, 'élèves actifs'], [ts.length, 'exercices faits'], [P(st.ok), 'réussite'], [P(st.ok1), 'réussis du premier coup'], [st.dur === null ? '—' : st.dur + ' s', 'temps moyen par question']].map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join('')}</div>
       <section class="carte"><div class="tete" style="margin:0"><h2>Résultats par élève${aide('resultats')}</h2><button data-a="copier">${ic('copier')}Copier pour Excel</button></div>
       <p class="doux">Choisissez un élève pour ouvrir sa fiche.</p>
-      <div class="defile"><table id="t-eleves"><thead><tr><th>Élève<th>Niveau<th>Exercices<th>Réussite<th>1<sup>er</sup> coup<th>Dernière activité<th>À travailler</tr></thead><tbody>${el.map(e => {
+      <div class="defile"><table id="t-eleves"><thead><tr><th>Élève<th>Niveau<th>Exercices<th>Réussite<th>1<sup>er</sup> coup<th>Dernière activité<th>Prochaine révision<th>À travailler</tr></thead><tbody>${el.map(e => {
         const x = ts.filter(t => t.e === e.id), s = C.stat(x), w = savoirsDe(e.niveau).filter(v => C.maitrise(x.filter(t => t.v === v)).etat === 'travail');
-        return `<tr><td>${btEleve(e)}<td><select id="n-${e.id}" aria-label="Niveau de ${esc(e.ini)}" data-c="niv" data-v="${e.id}">${optNiv(e.niveau)}</select><td>${s.nb}<td>${P(s.ok)}<td>${P(s.ok1)}<td>${x.length ? date(Math.max(...x.map(t => t.d))) : '—'}<td>${w.map(v => SAVOIRS[v].nom).join(', ') || '—'}</tr>`; }).join('')}</tbody></table></div></section>`;
+        return `<tr><td>${btEleve(e)}<td><select id="n-${e.id}" aria-label="Niveau de ${esc(e.ini)}" data-c="niv" data-v="${e.id}">${optNiv(e.niveau)}</select><td>${s.nb}<td>${P(s.ok)}<td>${P(s.ok1)}<td>${x.length ? date(Math.max(...x.map(t => t.d))) : '—'}<td>${etatRdv(prochain(e))}<td>${w.map(v => SAVOIRS[v].nom).join(', ') || '—'}</tr>`; }).join('')}</tbody></table></div></section>`;
     }, 'eleves', 1],
     points: ['Points difficiles', () => {
       const { el, ts } = donnees(), er = C.erreurs(ts), niveaux = [1, 2, 3, 4].filter(n => el.some(e => e.niveau === n) && (!F.savoir || SAVOIRS[F.savoir].n[n]));
@@ -206,25 +245,26 @@
   };
 
   function fiche(e) {
-    const tous = B.tentatives.filter(t => t.e === e.id), ts = tous.filter(t => t.n === e.niveau), st = C.stat(ts), er = C.erreurs(ts);
+    const tous = B.tentatives.filter(t => t.e === e.id), ts = tous.filter(t => t.n === e.niveau), st = C.stat(ts), er = C.erreurs(ts), rdvs = rdvThemes(e);
     const cartes = ts.filter(t => t.auto), passes = [1, 2, 3, 4].filter(n => n !== e.niveau && tous.some(t => t.n === n));
     const ser = B.series.filter(s => s.e === e.id).sort((a, b) => b.d - a.d).slice(0, 6);
     return `<p><button data-a="fermer">${ic('retour')}Tous les élèves</button></p>
     <section class="carte"><div class="tete"><h2 style="margin:0;font-size:26px">${esc(e.ini)}</h2><label>Niveau<select id="n-${e.id}" data-c="niv" data-v="${e.id}">${optNiv(e.niveau)}</select></label></div>
     <div class="kpi" style="margin:0">${[[st.nb, 'exercices faits'], [P(st.ok), 'réussite'], [P(st.ok1), 'réussis du premier coup'], [st.dur === null ? '—' : st.dur + ' s', 'temps moyen par question']].map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join('')}</div></section>
     <section class="carte"><h2>Savoirs du niveau ${e.niveau}${aide('fiche')}</h2>${lignesSavoirs(e.niveau, ts)}<p style="margin:14px 0 0"><button class="p" data-a="cibler" data-v="${e.id}">${ic('mission')}Créer une mission pour ${esc(e.ini)}</button></p></section>
+    <section class="carte"><h2>Dates de révision${aide('revision')}</h2>${rdvs.length ? `<div class="defile"><table><thead><tr><th>Savoir<th>Dernière fois<th>Prochaine révision</tr></thead><tbody>${rdvs.map(([v, r]) => `<tr><td>${SAVOIRS[v].nom}<td>${date(r.der)}<td>${etatRdv(r)}</tr>`).join('')}</tbody></table></div>` : '<p>Aucun exercice fait à ce niveau.</p>'}</section>
     <section class="carte"><h2>Erreurs fréquentes${aide('erreurs')}</h2>${er.length ? `<ul class="liste">${er.map(x => `<li><b>${ERREURS[x.code].nom}</b> : ${x.nb} fois<br><span class="doux">${ERREURS[x.code].regle}</span></li>`).join('')}</ul>` : '<p>Aucune erreur reconnue.</p>'}</section>
     <section class="carte"><h2>Cartes à l’oral</h2><p>${cartes.length ? `L’élève s’évalue : ${cartes.filter(t => t.auto === 'facile').length} facile${cartes.filter(t => t.auto === 'facile').length > 1 ? 's' : ''}, ${cartes.filter(t => t.auto === 'revoir').length} à revoir.` : 'Aucune carte faite à ce niveau.'}</p></section>
-    <section class="carte"><h2>Dernières séries</h2>${ser.map(s => `<div class="lig"><span>${date(s.d)}, ${s.v ? SAVOIRS[s.v].nom : ''}${s.m ? ' (mission)' : ''}</span><span class="barre"><i style="width:${C.pct(s.ok1, s.nb) ?? 0}%"></i></span><span>${s.ok1} / ${s.nb}</span></div>`).join('') || '<p>Aucune série terminée.</p>'}</section>
+    <section class="carte"><h2>Dernières séries</h2>${ser.map(s => `<div class="lig"><span>${date(s.d)}, ${s.v ? SAVOIRS[s.v].nom : 'Révision'}${s.m ? ' (mission)' : ''}</span><span class="barre"><i style="width:${C.pct(s.ok1, s.nb) ?? 0}%"></i></span><span>${s.ok1} / ${s.nb}</span></div>`).join('') || '<p>Aucune série terminée.</p>'}</section>
     ${passes.map(n => `<section class="carte"><h2>Historique, niveau ${n}</h2>${lignesSavoirs(n, tous.filter(t => t.n === n))}</section>`).join('')}`;
   }
 
   /* ───────── Série de questions ───────── */
-  async function commencer(savoir, points, nb, mission) {
+  async function commencer(savoir, points, nb, mission, revoir) {
     await lire(); const e = B.eleves.find(x => x.id === S.eleve);
-    const file = C.serie(actives(), B.tentatives.filter(t => t.e === e.id), { niveau: e.niveau, savoir, points, nb });
-    if (!file.length) return annoncer('Aucune question disponible.');
-    S.bloc = savoir; S.serie = { file, savoir, k: 0, niveau: e.niveau, mission, nb: 0, ok1: 0, res: {}, reprises: {} }; preparer(); aller({ vue: 'serie' });
+    const file = revoir ? C.revision(matiere(e).qs, matiere(e).ts) : C.serie(savoir ? actives() : matiere(e).qs, B.tentatives.filter(t => t.e === e.id), { niveau: e.niveau, savoir, points, nb });
+    if (!file.length) { annoncer('Aucune question disponible.'); return aller({ vue: 'eleve', avis: 'Cet exercice n’est plus disponible.' }); }
+    if (savoir) S.bloc = savoir; S.serie = { file, savoir, points, ici: S.vue, k: 0, niveau: e.niveau, mission, nb: 0, ok1: 0, res: {}, reprises: {} }; preparer(); aller({ vue: 'serie' });
   }
   function preparer() {
     const s = S.serie, q = s.file[s.k]; Object.assign(s, { rep: null, verso: false, exemple: false, t0: Date.now(), fini: false });
@@ -249,22 +289,24 @@
   }
   function annoncer(t) { $('#annonce').textContent = ''; setTimeout(() => { $('#annonce').textContent = t; }, 30); }
   const erreur = (id, t) => { const p = $(id); p.textContent = t; p.hidden = false; };
-  const entrerEleve = async (g, i, n) => { const r = await D.connexionEleve(g, i, n); if (r.erreur) return erreur('#e-eleve', r.erreur); aller({ vue: 'eleve', eleve: r.eleve.id }); };
+  const entrerEleve = async (g, i, n) => { const r = await D.connexionEleve(g, i, n); if (r.erreur) return erreur('#e-eleve', r.erreur); aller({ vue: 'eleve', eleve: r.eleve.id, mi: null, avis: null }); };
   const entrerProf = async n => { const r = await D.connexionEnseignant(n); if (r.erreur) return erreur('#e-prof', r.erreur); aller({ vue: 'prof', onglet: 'accueil', fiche: null, point: null }); };
 
   actions = {
     essai: v => entrerEleve('FRAN-1', v, '1234'), essaiProf: () => entrerProf('0000'),
     sortir: () => { S = S.prof ? { vue: 'prof', onglet: 'accueil' } : { vue: 'entree' }; dessiner(); },
     modifs: () => $('#modifs').showModal(),
-    apercu: v => aller({ vue: 'eleve', eleve: B.eleves.find(e => e.niveau === +v).id, prof: { t: [], s: [] } }),
+    apercu: v => aller({ vue: 'eleve', eleve: B.eleves.find(e => e.niveau === +v).id, prof: { t: [], s: [] }, mi: null, avis: null }),
     aide: (v, b) => {
       const ouvert = b.getAttribute('aria-expanded') === 'true'; fermerAide(); if (ouvert) return;
       const u = $('#bulle'), r = b.getBoundingClientRect(); u.innerHTML = `<b>${AIDE[v][0]}</b><p>${AIDE[v][1]}</p>`; insecables(u); u.hidden = false; b.setAttribute('aria-expanded', 'true');
       u.style.left = Math.max(12, Math.min(r.left - 20, document.documentElement.clientWidth - u.offsetWidth - 12)) + scrollX + 'px';
       u.style.top = (r.bottom + 10 + u.offsetHeight > innerHeight && r.top > u.offsetHeight + 10 ? r.top - u.offsetHeight - 10 : r.bottom + 10) + scrollY + 'px';
-    }, accueil: () => aller({ vue: 'eleve' }), arreter: () => { window.speechSynthesis?.cancel(); aller({ vue: 'bloc' }); },
-    bloc: v => aller({ vue: 'bloc', bloc: v }), retour: () => aller({ vue: 'bloc' }),
-    jouer: v => commencer(S.bloc, v ? [v] : [], v ? 6 : 10), mission: v => { const m = B.missions.find(x => x.id === v), n = moi().niveau; commencer(m.savoir, m.points.filter(p => pointsDe(m.savoir, n).includes(p)), m.nb, m.id); },
+    }, accueil: () => aller({ vue: 'eleve', avis: null }), arreter: () => { window.speechSynthesis?.cancel(); aller({ vue: S.serie.savoir ? 'bloc' : S.serie.ici === 'niveau' ? 'niveau' : 'eleve' }); },
+    agenda: () => aller({ vue: 'agenda' }), reviser: () => commencer('', [], 10, null, true),
+    niveau: () => aller({ vue: 'niveau', mi: null }), toutNiveau: () => commencer('', [], 10), ouvrirMission: async v => { await lire(); return aller({ vue: 'bloc', mi: v, avis: null, bloc: B.missions.find(m => m.id === v)?.savoir }); }, encore: () => commencer(S.bloc, S.serie.points, 10),
+    bloc: v => aller({ vue: 'bloc', bloc: v, mi: null }), retour: () => aller({ vue: 'bloc' }),
+    jouer: v => { const m = !v && B.missions.find(x => x.id === S.mi), n = moi().niveau; return !m ? commencer(S.bloc, v ? [v] : [], v ? 6 : 10) : commencer(m.savoir, m.points.filter(p => pointsDe(m.savoir, n).includes(p)), m.nb, m.id); },
     repondre: v => { const s = S.serie, t = s.opts[v]; return noter(t, C.corriger(s.file[s.k], t)); }, suite,
     gauche: v => { const s = S.serie; s.sel = +v; s.rate = null; if (s.selD === null) return dessiner(true); const d = s.selD; s.selD = null; return actions.droite(d); },
     droite: async v => {

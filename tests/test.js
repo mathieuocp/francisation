@@ -11,7 +11,7 @@ for (const q of QUESTIONS) {
   if (q.t === 'trou') assert(q.q.includes('___'), q.id);
 }
 /* Langue (docs/langue.md) : pas d'espace devant ? ! ; et apostrophe courbe. */
-for (const f of ['questions.js', 'questions-savoirs.js', 'programme.js', 'aide.js']) for (const [, t] of lireJs(f).replace(/\/\*[^]*?\*\//g, '').matchAll(/'((?:[^'\\\n]|\\.)*)'/g)) { assert(!/\p{L} [?!]/u.test(t), 'espace en trop : ' + t); assert(!/[cdjlmnst]\\'\p{L}{3}/iu.test(t), 'apostrophe droite : ' + t); }
+for (const f of ['questions.js', 'questions-savoirs.js', 'programme.js', 'aide.js', 'apropos.js']) for (const [, t] of lireJs(f).replace(/\/\*[^]*?\*\//g, '').matchAll(/'((?:[^'\\\n]|\\.)*)'/g)) { assert(!/\p{L} [?!]/u.test(t), 'espace en trop : ' + t); assert(!/[cdjlmnst]\\'\p{L}{3}/iu.test(t), 'apostrophe droite : ' + t); }
 for (const v in SAVOIRS) for (const n in SAVOIRS[v].n) for (const s in SAVOIRS[v].n[n].p) assert(QUESTIONS.some(q => q.v === v && q.n === +n && q.s === s && q.t !== 'carte'), `${v} niveau ${n} ${s} : aucune question`);
 /* Programme : chaque page citée se trouve dans la partie « savoirs » du bon niveau. */
 const PAGES = { 1: [38, 45], 2: [59, 69], 3: [83, 97], 4: [114, 125] }, { A_CREER } = new Function(lireJs('programme.js') + ';return { A_CREER };')();
@@ -22,6 +22,14 @@ assert(!SAVOIRS.cod.n[1] && !SAVOIRS.cod.n[2] && !SAVOIRS.dem.n[2], 'pronoms com
 assert(C.corriger({ r: ['lave-toi'], er: {} }, ' Lave‑toi! ').ok);
 assert.equal(C.maitrise([{ ok1: true, d: 1 }]).etat, 'peu');
 for (const n of [1, 2, 3, 4]) { const s = C.serie(QUESTIONS, [], { niveau: n }); assert(s.length === 10 && s.every(q => q.n === n)); }
+
+/* Répétition espacée : 1, 3, 7… jours ; une erreur ramène au lendemain ; trop tôt, la date ne bouge pas. */
+{
+  const J = n => new Date(2026, 11, 20 + n, 14).getTime(), r = (...l) => { const x = C.rappels(l.map(([n, ok1]) => ({ q: 'a', d: J(n), ok1 }))).a; return Math.round((x.du - C.jour(J(0))) / 864e5); };
+  assert.deepEqual([r([0, true]), r([0, false]), r([0, true], [0, true]), r([0, true], [1, true]), r([0, true], [2, true]), r([0, true], [1, true], [4, true]), r([0, true], [1, true], [2, true]), r([0, true], [1, true], [4, false])], [1, 1, 1, 4, 5, 11, 4, 5]);
+  const deux = QUESTIONS.filter(q => q.n === 1 && q.t !== 'carte').slice(0, 2), t = [{ q: deux[0].id, d: J(0), ok1: true }];
+  assert.equal(C.revision(deux, t, { quand: J(0) }).length, 0); assert.deepEqual(C.revision(deux, t, { quand: new Date(2026, 11, 21, 7).getTime() }), [deux[0]]); assert.equal(C.rendezVous(deux, []), null);
+}
 
 /* Icônes et aide : chaque savoir a son image ; le journal suit la version affichée. */
 const { ICONES, AIDE, MODIFS } = new Function(lireJs('icones.js') + lireJs('aide.js') + ';return { ICONES, AIDE, MODIFS };')(), app = lireJs('app.js');
@@ -40,7 +48,8 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
      Les thèmes sont indépendants : chaque niveau est réparti sur PAGES_ELEVE pages, en même temps. */
   const PAGES_ELEVE = 2, vusNiv = [1, 2, 3, 4].map(() => new Set()), faits = [];
   const eleves = ['AB1', 'ML1', 'ML2', 'YT1'].flatMap((ini, k) => Array.from({ length: PAGES_ELEVE }, (_, part) => [ini, k, part])).map(async ([ini, k, part]) => {
-    const p = await nouvelle({ viewport: { width: 390, height: 844 } }); await p.click(`text=Élève, niveau ${k + 1}`); await p.waitForSelector('.points'); await large(p, `eleve-n${k + 1}`); assert.equal(await p.locator('.barre').count(), 0, 'progression dans le thème seulement');
+    const p = await nouvelle({ viewport: { width: 390, height: 844 } }); await p.click(`text=Élève, niveau ${k + 1}`); await p.waitForSelector('.afaire'); await large(p, `eleve-n${k + 1}`); assert.equal(await p.locator('.barre, .themes').count(), 0, 'accueil : ni progression ni liste de thèmes');
+    assert.equal(new Set(await p.$$eval('.quoi', b => b.map(x => Math.round(x.getBoundingClientRect().left)))).size, 1, 'cartes de l’accueil alignées'); await p.click('[data-a=niveau]'); await p.waitForSelector('.themes'); await large(p, `niveau-n${k + 1}`);
     const vus = vusNiv[k];
     const blocs = await p.$$eval('[data-a=bloc]', b => b.map(x => x.dataset.v)); assert.deepEqual(blocs, Object.keys(SAVOIRS).filter(v => SAVOIRS[v].n[k + 1]), 'blocs du niveau seulement');
     for (const v of blocs.filter((_, i) => i % PAGES_ELEVE === part)) {
@@ -70,7 +79,7 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
     const [bon, nb] = (await p.textContent('.score')).split(' / ').map(Number); assert.equal(bon, nb - 1, v); assert(nb >= 4 && vues > nb); if (v === 'imp') await large(p, `bilan-n${k + 1}`);
     const t = await p.evaluate(async ([i, v]) => { const b = await D.lire(), e = b.eleves.find(x => x.ini === i); return b.tentatives.filter(t => t.e === e.id && t.v === v && Date.now() - t.d < 6e4); }, [ini, v]);
     assert.equal(t.filter(x => x.ok1 === false && x.ok && x.err).length, 1, 'erreur reprise et classée');
-    await p.click('[data-a=retour]'); await p.waitForSelector('.retenir'); await p.click('[data-a=accueil]'); await p.waitForSelector('[data-a=bloc]'); faits.push(v + (k + 1));
+    await p.click('[data-a=retour]'); await p.waitForSelector('.retenir'); await p.click('[data-a=niveau]'); await p.waitForSelector('[data-a=bloc]'); faits.push(v + (k + 1));
     }
   });
 
@@ -81,7 +90,7 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
     /* Bulle d'aide : s'ouvre dans l'écran, se ferme avec Échap ou un clic ailleurs. */
     await p.click('[data-a=aide]'); assert(await p.isVisible('#bulle')); await large(p, 'aide-' + nom); await p.keyboard.press('Escape'); assert(!await p.isVisible('#bulle'));
     await p.click('[data-a=aide]'); await p.click('h1'); assert(!await p.isVisible('#bulle')); await p.click('[data-a=aide]'); await p.click('[data-a=aide]'); assert(!await p.isVisible('#bulle'));
-    await p.click('[data-a=apercu][data-v="2"]'); await p.waitForSelector('[data-v=ponct]'); await p.click('text=Espace enseignant'); await p.waitForSelector('.etapes');
+    await p.click('[data-a=apercu][data-v="2"]'); await p.click('[data-a=niveau]'); await p.waitForSelector('[data-v=ponct]'); await p.click('[data-a=accueil]'); await p.click('text=Espace enseignant'); await p.waitForSelector('.etapes');
     await p.click('.etapes [data-v=points]'); await p.waitForSelector('.chaleur'); assert.equal(await p.locator('.chaleur').count(), 4); assert(!/ [:%»]|« /.test(await p.locator('#app').textContent()), 'espace insécable manquante'); await large(p, 'chaleur-' + nom); if (nom === 'ordi') assert(await p.$$eval('.defile', d => d.every(x => x.scrollWidth <= x.clientWidth)), 'tableau coupé à l’ordinateur');
     await p.click('[data-v="3:cod"]'); await p.waitForSelector('#detail'); await large(p, 'detail-' + nom); await p.click('[data-a=details]'); await p.waitForSelector('[data-v="3:codchoix"]'); assert.equal(await p.locator('.chaleur').count(), 1);
     await p.selectOption('#f-savoir', 'imp'); await p.click('[data-v="4:forme"]'); await p.waitForSelector('#detail'); await large(p, 'points-' + nom);
@@ -92,8 +101,8 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
     await p.selectOption('#m-savoir', 'cod'); await p.waitForFunction(() => [...document.querySelectorAll('[name=me]')].every(x => x.parentNode.textContent.includes('niveau 3')));
     await p.selectOption('#m-savoir', 'imp'); await p.check('[name=mp][value=pronom]'); await p.click('text=Envoyer la mission'); await p.waitForSelector('#e-mission:not([hidden])');
     await p.click('nav [data-v=programme]'); await p.selectOption('#p-niv', '3'); await p.waitForSelector('#pv-cod'); await large(p, 'programme-' + nom); await p.uncheck('#pv-cod');
-    await p.click('text=Quitter'); await p.click('text=Élève, niveau 3'); await p.waitForSelector('[data-a=bloc]'); assert.equal(await p.locator('[data-v=cod]').count(), 0); assert.equal(await p.locator('[data-v=dem]').count(), 1);
-    await p.click('text=Quitter'); await p.click('[data-a=essaiProf]'); await p.click('nav [data-v=programme]'); await p.click('[data-a=questions]'); await p.waitForSelector('#b-sav');
+    await p.click('text=Quitter'); await p.click('text=Élève, niveau 3'); await p.click('[data-a=niveau]'); await p.waitForSelector('[data-a=bloc]'); assert.equal(await p.locator('[data-v=cod]').count(), 0); assert.equal(await p.locator('[data-v=dem]').count(), 1);
+    await p.click('[data-a=accueil]'); await p.click('text=Quitter'); await p.click('[data-a=essaiProf]'); await p.click('nav [data-v=programme]'); await p.click('[data-a=questions]'); await p.waitForSelector('#b-sav');
     for (const o of ['eleves', 'banque', 'groupes']) { await p.click(`nav [data-v=${o}]`); await p.waitForSelector(`nav [data-v=${o}][aria-current]`); await large(p, `${o}-${nom}`); }
     await p.fill('#a-ini', 'ml'); await p.fill('#a-nip', '5678'); await p.click('[data-f=ajout] button.p'); await p.waitForSelector('.retour'); assert.match(await p.textContent('.retour'), /ML3.*5678/);
     await p.click('nav [data-v=eleves]'); await p.selectOption('#n-e0', '2'); await p.waitForFunction(async () => (await D.lire()).eleves[0].niveau === 2);
@@ -107,7 +116,7 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
   const corriges = (async () => {
     const p = await nouvelle({ viewport: { width: 1280, height: 800 } }), nb = () => p.evaluate(async () => { const b = await D.lire(); return b.tentatives.length + b.series.length; }), avant = await nb();
     /* L'essai de l'enseignante n'est pas enregistré, mais la progression bouge pendant l'essai. */
-    await p.click('[data-a=essaiProf]'); await p.click('[data-a=apercu][data-v="1"]'); await p.waitForSelector('.demo'); await p.click('[data-a=bloc][data-v=negp]'); await p.click('.grand button');
+    await p.click('[data-a=essaiProf]'); await p.click('[data-a=apercu][data-v="1"]'); await p.waitForSelector('.demo'); await p.click('[data-a=niveau]'); await p.click('[data-a=bloc][data-v=negp]'); await p.click('.grand button');
     for (let g = 0; g < 30; g++) {
       await p.waitForSelector('.avance, h1'); if (await p.$('h1')) break; const k = await p.textContent('.avance span');
       if (await p.$('[data-a=verso]')) { await p.click('[data-a=verso]'); await p.click('[data-v=facile]'); }
@@ -117,8 +126,8 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
     }
     await p.click('[data-a=retour]'); assert(await p.isVisible('.grand >> text=Continuer')); assert.equal(await nb(), avant, 'essai non enregistré');
     /* Questions toutes retirées : le bloc disparaît. Initiales tapées avec une espace : acceptées. */
-    await p.evaluate(async () => { for (const q of QUESTIONS) if (q.v === 'def') await D.etatQuestion(q.id, 'retiree'); }); await p.click('[data-a=accueil]'); await p.click('text=Espace enseignant'); await p.waitForSelector('.etapes'); await p.click('text=Quitter');
-    await p.fill('#c-ini', 'ml 1'); await p.fill('#c-nip', '1234'); await p.click('[data-f=eleve] button'); await p.waitForSelector('[data-a=bloc]'); assert.equal(await p.locator('[data-v=def]').count(), 0);
+    await p.evaluate(async () => { for (const q of QUESTIONS) if (q.v === 'def') await D.etatQuestion(q.id, 'retiree'); }); await p.click('[data-a=niveau]'); await p.click('[data-a=accueil]'); await p.click('text=Espace enseignant'); await p.waitForSelector('.etapes'); await p.click('text=Quitter');
+    await p.fill('#c-ini', 'ml 1'); await p.fill('#c-nip', '1234'); await p.click('[data-f=eleve] button'); await p.click('[data-a=niveau]'); await p.waitForSelector('[data-a=bloc]'); assert.equal(await p.locator('[data-v=def]').count(), 0); await p.click('[data-a=toutNiveau]'); await p.click('[data-a=arreter]'); await p.waitForSelector('.themes'); await p.click('[data-a=accueil]');
     /* Mission impossible au nouveau niveau : l'élève n'est plus compté. */
     await p.click('text=Quitter'); await p.click('[data-a=essaiProf]'); await p.evaluate(() => D.ajouterMission({ titre: 'Être', groupe: 'g1', savoir: 'etre', points: [], nb: 5, echeance: '', eleves: ['e0', 'e1'], msg: '' })); await p.evaluate(() => D.changerNiveau('e0', 4));
     await p.click('nav [data-v=missions]'); await p.waitForSelector('text=0 sur 1');
@@ -128,7 +137,45 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
     /* Remise à zéro : confirmation d'abord. */
     await p.click('nav [data-v=groupes]'); await p.click('[data-a=sup][data-v=raz]'); await p.click('[data-a=raz]'); await p.waitForSelector('.retour'); assert.equal(await nb(), avant);
   })();
-  await Promise.all([...eleves, ...profs, corriges]);
+  /* À propos : ouverte de l'accueil et pendant une série, retour au même endroit ; chiffres exacts ; liens sûrs. */
+  const apropos = [['tel', 390], ['ordi', 1280]].map(async ([nom, w]) => {
+    const p = await nouvelle({ viewport: { width: w, height: 800 } }); await p.click('#voir-apropos'); await p.waitForSelector('#apropos[open]'); assert.equal(await p.evaluate(() => document.activeElement.id), 'fermer-apropos');
+    assert.match(await p.textContent('.etat'), new RegExp(`0 question approuvée sur ${QUESTIONS.length}`)); assert(await p.$$eval('.apropos a', a => a.length > 5 && a.every(x => x.href.startsWith('https://') && x.rel === 'noopener'))); await large(p, 'apropos-' + nom);
+    await p.click('#fermer-apropos'); await p.fill('#c-ini', 'AB1'); await p.click('#voir-apropos'); await p.keyboard.press('Escape'); assert.equal(await p.inputValue('#c-ini'), 'AB1', 'rien de perdu'); assert(!await p.isVisible('#apropos'));
+  });
+  /* Répétition espacée, comme un vrai élève : première série, date donnée, retour le lendemain, puis trois jours plus tard. */
+  const espace = (async () => {
+    const p = await nouvelle({ viewport: { width: 390, height: 844 }, timezoneId: 'America/Toronto' }), le = async (j, h) => { await p.clock.setFixedTime(new Date(`2027-01-${j}T${h}:00:00-05:00`)); };
+    await le('04', '10'); await p.reload(); await p.evaluate(() => D.ajouterEleve('g1', 'ZZ', 1, '4321'));
+    const entrer = async () => { await p.fill('#c-ini', 'ZZ1'); await p.fill('#c-nip', '4321'); await p.click('[data-f=eleve] button'); await p.waitForSelector('.afaire'); };
+    const jouer = async () => { for (let g = 0; g < 30; g++) {
+      await p.waitForSelector('.avance, h1'); if (await p.$('h1')) return; const k = await p.textContent('.avance span');
+      if (await p.$('[data-a=verso]')) { await p.click('[data-a=verso]'); await p.click('[data-v=facile]'); }
+      else {
+        if (await p.$('.paires')) for (const i of await p.$$eval('[data-a=gauche]', b => b.map(x => x.dataset.v))) { await p.click('#g' + i); await p.click('#d' + i); await p.waitForSelector(`#g${i}.bon`); }
+        else { const t = s => s.replace(/\s/g, ' '), o = (await p.$$eval('.choix button', b => b.map(x => x.textContent))).map(t), c = t(await p.textContent('.consigne')), x = QUESTIONS.find(q => q.n === 1 && q.v === 'cest' && q.c === c && q.m && o.includes(q.b) && q.m.every(m => o.includes(m[0]))); await p.click(`.choix button >> nth=${o.indexOf(x.b)}`); }
+        await p.click('#suite');
+      }
+      await p.waitForFunction(k => document.querySelector('.avance span')?.textContent !== k, k);
+    } };
+    await entrer(); assert.equal(await p.locator('.dates-bas, [data-a=reviser]').count(), 0, 'rien à réviser avant de commencer'); assert.deepEqual((await p.$$eval('.cat h2', h => h.map(x => x.textContent))), ['Nouveau', 'Au choix']); assert.match(await p.textContent('.cat'), /Nouveau thème\s*: Impératif présent/);
+    await p.click('[data-a=niveau]'); await p.click('[data-a=bloc][data-v=cest]'); await p.click('.grand button'); await jouer(); assert.match(await p.textContent('.rdv'), /prochaine révision.*Demain, mardi 5 janvier/i); await large(p, 'rdv-bilan');
+    await p.click('[data-a=accueil]'); assert.match(await p.textContent('.dates-bas'), /Prochaine révision\s*: demain, mardi 5 janvier/); await large(p, 'rdv-accueil-attente'); await p.click('[data-a=agenda]'); assert.match(await p.textContent('.dates'), /Dernière fois\s*: lundi 4 janvier.*Prochaine fois\s*: mardi 5 janvier/); await large(p, 'rdv-dates');
+    await p.click('.dates [data-a=bloc]'); assert.match(await p.textContent('.prochain'), /mardi 5 janvier/); await large(p, 'rdv-theme');
+    await le('05', '07'); await p.reload(); await entrer(); assert.match(await p.textContent('.afaire li'), /1\s*Questions à revoir\s*7 questions/); assert.deepEqual((await p.$$eval('.cat h2', h => h.map(x => x.textContent))), ['À réviser', 'Nouveau', 'Au choix']); assert.deepEqual(await p.$$eval('.no', x => x.map(y => +y.textContent)), [1, 2, 3, 4]); await p.click('[data-a=niveau]'); assert.equal(await p.locator('.neuf').count(), 9); await p.click('[data-a=accueil]'); await large(p, 'rdv-accueil');
+    await p.click('[data-a=reviser]'); await p.click('[data-a=arreter]'); await p.waitForSelector('.afaire'); await p.click('[data-a=reviser]'); await jouer(); assert.match(await p.textContent('.rdv'), /Vendredi 8 janvier/); assert.equal(await p.locator('[data-a=retour]').count(), 0);
+    /* Mission : le tout en haut, ses parties en dessous ; une partie seule ne termine pas la mission. */
+    await p.click('[data-a=accueil]'); await p.click('[data-a=ouvrirMission]'); await p.waitForSelector('.grand >> text=Faire toute la mission'); await p.waitForSelector('text=Voici les parties de la mission.'); await large(p, 'mission');
+    await p.click('.parties button >> nth=0'); await p.click('[data-a=arreter]'); await p.waitForSelector('text=Faire toute la mission');
+    await p.evaluate(async () => { const b = await D.lire(); await D.finSerie({ e: b.eleves.find(e => e.ini === 'ZZ1').id, nb: 1, ok1: 1, v: 'imp', m: 'm1' }); }); await p.click('[data-a=accueil]'); await p.waitForSelector('.afaire'); assert.equal(await p.locator('[data-a=ouvrirMission]').count(), 0, 'mission terminée');
+    /* Missions : la plus urgente d'abord ; date passée signalée ; exercice retiré pendant la visite : explication. */
+    await p.evaluate(async () => { for (const [titre, echeance] of [['Loin', '2027-03-01'], ['Passée', '2026-12-01'], ['Près', '2027-01-20']]) await D.ajouterMission({ titre, groupe: 'g1', savoir: 'nb', points: ['nbemp'], nb: 5, echeance, eleves: [], msg: '' }); });
+    await p.click('[data-a=niveau]'); await p.click('[data-a=accueil]'); await p.waitForSelector('.afaire'); const ti = (await p.$$eval('.quoi', x => x.map(y => y.textContent))).filter(x => /Mission/.test(x)); assert.deepEqual(ti.map(x => /Passée|Près|Loin/.exec(x)[0]), ['Passée', 'Près', 'Loin']); assert.match(ti[0], /À faire maintenant\. Date prévue\s*: mardi 1er décembre/);
+    await p.evaluate(async () => { const b = await D.lire(); await D.supprimerMission(b.missions.find(m => m.titre === 'Passée').id); }); await p.click('[data-a=ouvrirMission] >> nth=0'); await p.waitForSelector('text=Cet exercice n’est plus disponible.');
+    /* L'enseignante voit la même date, puis le retard. */
+    await le('12', '10'); await p.reload(); await p.click('[data-a=essaiProf]'); await p.click('nav [data-v=eleves]'); const l = p.locator('#t-eleves tr', { hasText: 'ZZ1' }); assert.match(await l.textContent(), /À réviser depuis le 8 janv/); await p.selectOption('#f-savoir', 'nb'); assert.doesNotMatch(await p.locator('#t-eleves tr', { hasText: 'ZZ1' }).textContent(), /depuis/, 'date du savoir choisi'); await p.selectOption('#f-savoir', ''); await l.locator('[data-a=fiche]').click(); await p.waitForSelector('text=Dates de révision'); await large(p, 'rdv-fiche');
+  })();
+  await Promise.all([...eleves, ...profs, corriges, espace, ...apropos]);
   assert.deepEqual(faits.sort(), Object.keys(SAVOIRS).flatMap(v => Object.keys(SAVOIRS[v].n).map(n => v + n)).sort(), 'tous les thèmes essayés');
   await nav.close(); assert.deepEqual(errs, []); console.log(`Tout passe : ${QUESTIONS.length} questions, ${Object.keys(SAVOIRS).length} savoirs, 4 niveaux, élève et enseignant.`);
 })().catch(e => { console.error(e); process.exit(1); });

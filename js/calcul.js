@@ -15,12 +15,35 @@ const C = (() => {
   }
   const errAssoc = q => q.e || (q.s === 'tuvous' ? 'tuvous' : 'sens');
   const melange = (t, h = Math.random) => { t = t.slice(); for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(h() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; };
-  /* Priorité : questions jamais vues, puis ratées, puis les plus anciennes. Cartes (2 au plus) à la fin. */
-  function serie(questions, tentatives, { niveau, savoir = '', points = [], nb = 10 }) {
-    const der = {}; for (const t of tentatives) if (!der[t.q] || der[t.q].d < t.d) der[t.q] = t;
-    const rang = q => { const t = der[q.id]; return !t ? 0 : t.ok1 === false || t.auto === 'revoir' ? 1 : 2; };
+  /* Répétition espacée (docs/memorisation.md). Chaque question a sa date de retour, calculée à partir des réponses déjà enregistrées.
+     Réussie à la date prévue ou après : délai suivant. Ratée : retour au premier délai. Réussie avant la date : rien ne change. */
+  const DELAIS = [1, 3, 7, 14, 30, 60]; /* jours */
+  const jour = t => new Date(t).setHours(0, 0, 0, 0), plus = (t, n) => { const d = new Date(jour(t)); d.setDate(d.getDate() + n); return d.getTime(); };
+  function rappels(ts) {
+    const o = {};
+    for (const t of ts.slice().sort((a, b) => a.d - b.d)) {
+      const ok = t.auto ? t.auto === 'facile' : t.ok1, r = o[t.q] ||= { k: -1, du: 0 }; r.der = t.d; r.ok = ok;
+      if (!ok) r.k = 0; else if (t.d >= r.du) r.k = Math.min(r.k + 1, DELAIS.length - 1); else continue;
+      r.du = plus(t.d, DELAIS[r.k]);
+    }
+    return o;
+  }
+  /* Rendez-vous d'un groupe de questions : dernière pratique, prochaine date, nombre de questions à revoir maintenant. Rien si jamais pratiqué. */
+  function rendezVous(questions, ts, quand = Date.now()) {
+    const o = rappels(ts), l = questions.map(q => o[q.id]).filter(Boolean);
+    return l.length ? { der: Math.max(...l.map(r => r.der)), du: Math.min(...l.map(r => r.du)), nb: l.filter(r => r.du <= quand).length } : null;
+  }
+  /* Série de révision : seulement les questions dont la date est arrivée, thèmes mélangés ; les moins solides d'abord, puis les plus en retard. */
+  function revision(questions, ts, { nb = 10, quand = Date.now() } = {}) {
+    const o = rappels(ts), l = melange(questions.filter(q => o[q.id]?.du <= quand)).sort((a, b) => o[a.id].k - o[b.id].k || o[a.id].du - o[b.id].du);
+    const cartes = l.filter(q => q.t === 'carte').slice(0, 2);
+    return [...melange(l.filter(q => q.t !== 'carte').slice(0, nb - cartes.length)), ...cartes];
+  }
+  /* Priorité : questions à revoir aujourd'hui, puis jamais vues, puis ratées, puis les plus anciennes. Cartes (2 au plus) à la fin. */
+  function serie(questions, tentatives, { niveau, savoir = '', points = [], nb = 10, quand = Date.now() }) {
+    const o = rappels(tentatives), rang = q => { const r = o[q.id]; return !r ? 1 : r.du <= quand ? 0 : r.ok ? 3 : 2; };
     const pool = melange(questions.filter(q => q.n === niveau && (!savoir || q.v === savoir) && (!points.length || points.includes(q.s))))
-      .sort((a, b) => rang(a) - rang(b) || (rang(a) === 2 ? der[a.id].d - der[b.id].d : 0));
+      .sort((a, b) => rang(a) - rang(b) || (rang(a) === 3 ? o[a.id].der - o[b.id].der : 0));
     const cartes = pool.filter(q => q.t === 'carte').slice(0, nb >= 8 ? 2 : 1), autres = pool.filter(q => q.t !== 'carte').slice(0, Math.max(1, nb - cartes.length));
     return [...melange(autres), ...cartes];
   }
@@ -44,6 +67,6 @@ const C = (() => {
     const o = {}; for (const t of ts) if (t.err) { const k = o[t.err] ||= { code: t.err, nb: 0, el: new Set() }; k.nb++; k.el.add(t.e); }
     return Object.values(o).sort((a, b) => b.nb - a.nb).map(k => ({ ...k, el: [...k.el] }));
   }
-  return { errAssoc, SEUIL, MIN, FENETRE, corriger, melange, serie, stat, maitrise, progres, erreurs, pct };
+  return { DELAIS, jour, plus, rappels, rendezVous, revision, errAssoc, SEUIL, MIN, FENETRE, corriger, melange, serie, stat, maitrise, progres, erreurs, pct };
 })();
 if (typeof module !== 'undefined') module.exports = C;

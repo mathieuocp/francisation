@@ -44,9 +44,10 @@ Une petite correction de texte n'exige pas les agents : `node tests/test.js` suf
 
 - Source unique : Programme d'études Francisation, FGA, 2015 (LAN-1019-2, LAN-2029-4, LAN-3039-6, LAN-4049-8). PDF et texte dans `docs/programme/`. **À consulter à chaque demande qui touche le contenu** : chercher `===== PAGE 87 ` dans le fichier `.txt` (page imprimée ; PDF = page + 6). Savoirs : niveau 1, p. 38-45 ; niveau 2, p. 58-69 ; niveau 3, p. 82-97 ; niveau 4, p. 112-125. Ne jamais inventer une exigence ni une page.
 - Chaque question : niveau, savoir et page (`SAVOIRS`), point travaillé, intention de communication, vocabulaire du niveau.
-- L'accueil de l'élève montre un bloc par savoir de son niveau. Un savoir n'apparaît jamais à un niveau où le programme ne le prescrit pas (ex. pronoms compléments : à partir du niveau 3).
+- L'accueil de l'élève montre des cartes numérotées ; les thèmes (un par savoir de son niveau) sont dans « Pratiquer le niveau ». Un savoir n'apparaît jamais à un niveau où le programme ne le prescrit pas (ex. pronoms compléments : à partir du niveau 3).
 - « Reconnaître » ou « comprendre » : choix, association. « Employer » : aussi mots manquants et réponse écrite.
 - Une seule bonne réponse possible ; vérifier que chaque mauvaise réponse est vraiment fausse. Elle porte un code de `ERREURS`.
+- Mémorisation : tout exercice suit `docs/memorisation.md` (répétition espacée, récupération, entrelacement, rétroaction). Une nouvelle activité enregistre ses réponses pour alimenter les dates de révision.
 - Cartes recto verso : pour parler ; autoévaluation, jamais dans le taux de réussite.
 - Textes courts, « vous », français du Québec, compréhensibles au niveau visé.
 - Les enseignants valident les questions (onglet Banque) : ne jamais dire qu'une question est validée à leur place.
@@ -54,6 +55,7 @@ Une petite correction de texte n'exige pas les agents : `node tests/test.js` suf
 
 ## Interface
 
+- Chaque écran répond à « Qu'est-ce que je fais ici? » par une consigne très courte, et montre un seul chemin à suivre : le tout en haut, le détail au choix en dessous.
 - Élèves faibles en lecture : peu de mots, une icône sur chaque bouton, jamais une couleur seule pour donner un sens. Ordinateur d'abord, téléphone toujours utilisable.
 - Un nouveau savoir reçoit une icône qui illustre son exemple (`js/icones.js`) et une couleur de famille (`FAMILLE` dans `js/app.js`).
 - Explications pour l'enseignant : dans un « i » (`AIDE` dans `js/aide.js`), pas en texte affiché. Toute nouvelle fonction a le sien.

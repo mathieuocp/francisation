@@ -4,6 +4,7 @@ Mis à jour le 21 décembre 2026.
 
 ## Versions
 
+- **0.34** (21 décembre 2026) : répétition espacée : date de retour de chaque question, « À réviser aujourd'hui », « Mes dates », prochaine date à la fin de chaque série, retards visibles pour l'enseignante ; page « À propos » ; accueil de l'élève en cartes numérotées, thèmes et parties à l'intérieur, consigne courte dans chaque section.
 - **0.24** (21 décembre 2026) : niveau 1, cinq savoirs et 42 questions (poser une question ; où, d'où, comment, combien ; c'est ; les nombres ; je, tu, il, elle, vous) ; pays d'origine des élèves ; impératif du niveau 3 simplifié ; écoute des réponses à l'imparfait, niveau 3.
 - **0.14** (21 décembre 2026) : accueil de l'élève sans progression ; dans un thème, « Pratiquer tout le thème » et « Pratiquer une seule partie » séparés.
 - **0.13** (21 décembre 2026) : programme de 2015 au dépôt ; questions comparées avec le programme (35 textes corrigés, pages, intentions et types d'erreurs) ; 25 savoirs oubliés ajoutés à la liste à créer ; défauts trouvés par le testeur corrigés (essai de l'enseignante non enregistré, envoi en double, associations, moyennes, confirmations, clavier).
@@ -28,7 +29,8 @@ Mis à jour le 21 décembre 2026.
 - Connexion par initiales et code à 4 chiffres ; aucune donnée personnelle.
 - PostgreSQL et serveur officiel plus tard ; méthode de remplacement d'ici là.
 - Interface inspirée de Wooflash et de Plume (espace enseignant).
-- À la connexion, l'élève voit les blocs de ses savoirs, entre dans un bloc, voit sa progression, puis s'exerce.
+- **Un seul chemin à l'accueil de l'élève** : trois catégories (« À réviser », « Nouveau », « Au choix ») et des cartes numérotées. Nouveau : missions à faire et prochain thème jamais pratiqué, calculés à partir des réponses. Jamais des missions et une liste de thèmes côte à côte. En entrant : faire le tout en haut ; en bas, choisir un seul thème ou une seule partie.
+- **Dire quoi faire** : chaque écran et chaque section porte une consigne en peu de mots. Une icône ou une couleur ne remplace pas la consigne.
 - L'état d'achèvement se voit à l'intérieur du thème, jamais à l'accueil de l'élève. Les deux façons de pratiquer (tout, une partie) doivent être clairement séparées.
 - À l'écran, l'élève lit « thème » et « partie » ; l'enseignante lit « savoir » et « point », comme dans le programme.
 - Une interface permet de voir toute la matière et de choisir ce qui est proposé (onglet Programme).
@@ -41,11 +43,15 @@ Mis à jour le 21 décembre 2026.
 - Langue : s'appuyer sur les ressources officielles du Québec, dont l'OQLF (`docs/langue.md`).
 - Chaque modification est mise en ligne dès qu'elle est prête, sans attendre de demande.
 
+- **Mémorisation : demande centrale.** Répétition espacée comme Wooflash, principes de Steve Masson. L'élève sait ce qu'il a fait, quand, et quand revenir ; un message lui donne la date après chaque série. Voir `docs/memorisation.md`.
 - Le programme de 2015 est au dépôt et se consulte à chaque demande qui touche le contenu.
 - Rôles exigés : coordonnateur, programmeur, illustrateur, testeur, réviseur linguistique et pédagogique (voir `CLAUDE.md`).
 
+- Page « À propos » (`js/apropos.js`) : raison d'être, programme et version, principes, vérification humaine, usage de l'IA et limites, références. À tenir à jour quand une règle, une source ou un mécanisme change. Ne jamais y dire qu'une question est vérifiée si elle ne l'est pas.
+
 ## Choix de Claude, à confirmer au besoin
 
+- Délais de révision : 1, 3, 7, 14, 30 et 60 jours (`DELAIS` dans `js/calcul.js`). Une erreur ramène au lendemain. Les jours sans cours ne sont pas pris en compte.
 - Numéro ajouté aux initiales (ML1, ML2). Blocage d'une minute après 5 codes erronés.
 - « Réussi » : 80 % du premier coup sur les 10 dernières réponses, 3 réponses au minimum.
 - La phonétique, la présentation matérielle et les textes entiers ne sont pas dans la liste.
@@ -55,8 +61,9 @@ Mis à jour le 21 décembre 2026.
 
 1. Les enseignants essaient quelques blocs et commentent le style des questions.
 2. Créer les exercices des 102 savoirs restants (`js/programme.js`), par lots : niveau 1 (8), 2 (20), 3 (37), 4 (37). Après les commentaires de l'enseignante sur le lot du niveau 1 : premier lot du niveau 2 (il y a, indicatif présent, prépositions de lieu, poser une question).
-3. Ajout de questions par l'enseignant et importation CSV, comme dans Plume.
-4. Serveur et PostgreSQL, quand ils seront disponibles.
+3. Mission réunissant plusieurs savoirs (une mission porte sur un seul savoir pour l'instant).
+4. Ajout de questions par l'enseignant et importation CSV, comme dans Plume.
+5. Serveur et PostgreSQL, quand ils seront disponibles. Un rappel envoyé à l'élève (courriel, téléphone) exigerait un renseignement personnel : à décider avec le centre.
 
 ## Décidé le 21 décembre 2026
 
@@ -71,6 +78,8 @@ Mis à jour le 21 décembre 2026.
 - Mission arrêtée puis bloc terminé avec « Continuer » : la mission reste à faire.
 - Recharger la page pendant une série : les réponses sont gardées, mais il faut se reconnecter.
 - Points difficiles : 10 savoirs entrent dans la largeur à l'ordinateur. Au-delà (niveau 1 complet : 18), il faudra une autre présentation.
+- Le bouton Retour du navigateur quitte le site.
+- Mission refaite : l'enseignante voit le premier résultat seulement.
 - Au téléphone, les longues options des listes sont coupées.
 - Pas essayé : vrai téléphone ou tablette, Safari, Firefox, son réel, lecteur d'écran, collage dans Excel.
 
@@ -86,4 +95,6 @@ Demande du 21 décembre 2026, **pas essentielle maintenant**, mais à garder en 
 
 ## Questions ouvertes
 
+- Les approbations restent dans le navigateur de l'enseignante, sans date ni initiales. Pour prouver la vérification, il faudra le serveur.
+- Un « programme-cadre adapté, français langue commune » (2026, ministère de l'Immigration) est apparu dans une recherche. Vérifier avec l'enseignante s'il touche le centre.
 - La fin des règles de gestion du propriétaire (message coupé à « Ce que je… »).

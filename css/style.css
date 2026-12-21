@@ -112,3 +112,21 @@ nav{display:grid;grid-template-columns:repeat(4,1fr)}nav button{display:grid;jus
 .niveau{white-space:nowrap}@media(max-width:520px){.grand,.partie{padding:18px}.grand h2,.partie h2{font-size:20px}.parties .doux{font-size:14px;white-space:nowrap}}
 h1:focus{outline:0}.niveau{flex:none}
 @media(max-width:520px){.parties button{display:grid;grid-template-columns:auto 1fr}.parties .doux{grid-column:2;margin:2px 0 0;text-align:left}}
+/* Dates de révision */
+.rdv{border:2px solid var(--k1)}.rdv>div:nth-child(2){flex:1 1 200px}.rdv .jour{font-size:22px;font-weight:700;color:var(--k1)}
+.progres .prochain{grid-column:1/-1;margin:4px 0 0}.prochain{display:flex;gap:12px;align-items:flex-start}.prochain .ic{font-size:22px;margin-top:4px;color:var(--k1)}
+.dates li{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center}.du{color:var(--k1)}
+@media(max-width:400px){.dates li{grid-template-columns:44px 1fr}.dates li button{grid-column:2;justify-self:start}}
+/* À propos */
+.apropos p,.apropos ul{margin:0 0 10px}.apropos ul{padding-left:22px}.apropos li{margin:6px 0}.apropos a{color:var(--acc)}.apropos .etat{padding:10px 14px;border-radius:10px;background:var(--creux)}#maj .lien{min-height:44px;font-size:15px}
+@media(max-width:520px){.apropos h2{display:flex;align-items:center}}
+/* Accueil de l'élève : cartes numérotées, tout aligné à gauche */
+.guide{margin:0 0 12px;font-size:18px}.afaire{list-style:none;margin:0;padding:0}.afaire li{display:grid;grid-template-columns:28px 44px 1fr auto;gap:16px;align-items:center;text-align:left}.afaire .un{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.no{font-size:26px;font-weight:700;text-align:center}.quoi h3,.quoi p{margin:0}.quoi h3{font-size:20px}.afaire button{min-width:210px;text-align:center}
+.dates-bas{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:20px}.dates-bas p{margin:0}.dates-bas p .ic{margin-right:10px;color:var(--k1)}
+.partie .themes{margin-top:4px}
+@media(max-width:640px){.afaire li{grid-template-columns:22px 44px 1fr;gap:12px}.afaire button{grid-column:2/-1;justify-self:start;min-width:0}}
+#apropos{width:min(820px,calc(100vw - 24px))}#apropos h2{margin-bottom:12px}
+.cat{margin-top:20px}.cat h2{display:flex;gap:10px;align-items:center;margin:0 0 10px}.cat h2 .ic{color:var(--acc)}.cat .carte{margin-bottom:12px}.neuf{justify-self:start;padding:2px 10px;border-radius:8px;font-size:14px;font-weight:600;color:var(--k2);background:color-mix(in srgb,var(--k2) 12%,var(--fond))}.themes button:has(.neuf){grid-template-rows:auto auto 1fr}
+h1:has(>.tuile),h2:has(>.tuile){display:flex;align-items:center}h1,h2,h3,.quoi{overflow-wrap:anywhere}
+dialog{overscroll-behavior:contain;padding-top:0}dialog>.tete{position:sticky;top:0;z-index:1;margin:0 -20px 12px;padding:16px 20px 12px;background:var(--fond)}body:has(dialog[open]){overflow:hidden}
