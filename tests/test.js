@@ -1,16 +1,17 @@
 /* node tests/test.js : banque, calculs, puis parcours complet dans un navigateur (Playwright). */
-const assert = require('assert'), path = require('path'), B = require('../js/questions.js'), C = require('../js/calcul.js');
-const { QUESTIONS, POINTS, PAGES, ERREURS } = B;
+const assert = require('assert'), path = require('path'), fs = require('fs'), C = require('../js/calcul.js'), lireJs = f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8');
+const { QUESTIONS, POINTS, SAVOIRS, ERREURS } = new Function(lireJs('questions.js') + lireJs('questions-savoirs.js').replace(/if \(typeof module.*/, '') + ';return { QUESTIONS, POINTS, SAVOIRS, ERREURS };')();
 assert.equal(new Set(QUESTIONS.map(q => q.id)).size, QUESTIONS.length);
 for (const q of QUESTIONS) {
-  assert(POINTS[q.s] && PAGES[q.n][q.s], q.id + ' : point hors programme'); assert(q.i, q.id);
-  if (q.t === 'assoc') assert(new Set(q.p.map(p => p[0])).size === q.p.length && new Set(q.p.map(p => p[1])).size === q.p.length, q.id);
+  assert(POINTS[q.s] && SAVOIRS[q.v]?.n[q.n]?.p[q.s], q.id + ' : point hors programme'); assert(q.i, q.id);
+  if (q.t === 'assoc') assert(ERREURS[C.errAssoc(q)] && new Set(q.p.map(p => p[0])).size === q.p.length && new Set(q.p.map(p => p[1])).size === q.p.length, q.id);
   else if (q.t === 'carte') assert(q.a && q.b, q.id);
   else if (q.r) { q.r.forEach(r => assert(C.corriger(q, r).ok, q.id)); for (const [k, v] of Object.entries(q.er)) { const c = C.corriger(q, k); assert(ERREURS[v] && !c.ok && c.err === v, q.id + ' ' + k); } }
   else { assert(C.corriger(q, q.b).ok); q.m.forEach(m => { assert(ERREURS[m[1]] && m[0] !== q.b, q.id); assert.equal(C.corriger(q, m[0]).err, m[1]); }); }
   if (q.t === 'trou') assert(q.q.includes('___'), q.id);
 }
-for (const n of [1, 2, 3, 4]) for (const s in PAGES[n]) assert(QUESTIONS.some(q => q.n === n && q.s === s), `niveau ${n} ${s} : aucune question`);
+for (const v in SAVOIRS) for (const n in SAVOIRS[v].n) for (const s in SAVOIRS[v].n[n].p) assert(QUESTIONS.some(q => q.v === v && q.n === +n && q.s === s && q.t !== 'carte'), `${v} niveau ${n} ${s} : aucune question`);
+assert(!SAVOIRS.cod.n[1] && !SAVOIRS.cod.n[2] && !SAVOIRS.dem.n[2], 'pronoms compléments et démonstratifs : à partir du niveau 3');
 assert(C.corriger({ r: ['lave-toi'], er: {} }, ' Lave‑toi! ').ok);
 assert.equal(C.maitrise([{ ok1: true, d: 1 }]).etat, 'peu');
 for (const n of [1, 2, 3, 4]) { const s = C.serie(QUESTIONS, [], { niveau: n }); assert(s.length === 10 && s.every(q => q.n === n)); }
@@ -24,9 +25,13 @@ for (const n of [1, 2, 3, 4]) { const s = C.serie(QUESTIONS, [], { niveau: n });
   /* Une série complète à chaque niveau ; une erreur volontaire revient à la fin. */
   const eleves = ['AB1', 'ML1', 'ML2', 'YT1'].map(async (ini, k) => {
     const p = await nouvelle({ viewport: { width: 390, height: 844 } }); await p.click(`text=Élève, niveau ${k + 1}`); await p.waitForSelector('.points'); await large(p, `eleve-n${k + 1}`);
-    await p.click('.grand button'); let faute = false, vus = new Set();
+    let vus = new Set();
+    const blocs = await p.$$eval('[data-a=bloc]', b => b.map(x => x.dataset.v)); assert.deepEqual(blocs, Object.keys(SAVOIRS).filter(v => SAVOIRS[v].n[k + 1]), 'blocs du niveau seulement');
+    for (const v of blocs) {
+    await p.click(`[data-a=bloc][data-v=${v}]`); await p.waitForSelector('.retenir'); await large(p, `bloc-${v}${k + 1}`);
+    await p.click('.grand button'); let faute = false, vues = 0;
     for (let g = 0; g < 40; g++) {
-      await p.waitForSelector('.avance, .score'); if (await p.$('.score')) break;
+      await p.waitForSelector('.avance, h1'); if (await p.$('h1')) break; vues++;
       const q = await p.evaluate(() => { const t = document.querySelector('.avance span').textContent.split(' ')[0]; return t; });
       const txt = await p.evaluate(() => [document.querySelector('.consigne')?.textContent, (document.querySelector('.enonce')?.textContent || '').replace(/\s+/g, ' ')]);
       const type = await p.evaluate(() => document.querySelector('.fiche') ? 'carte' : document.querySelector('.paires') ? 'assoc' : document.querySelector('.ecrire') ? 'ecrit' : 'choix');
@@ -36,7 +41,7 @@ for (const n of [1, 2, 3, 4]) { const s = C.serie(QUESTIONS, [], { niveau: n });
         const g1 = await p.$$eval('[data-a=gauche]', b => b.map(x => x.dataset.v)); for (const v of g1) { await p.click('#g' + v); await p.waitForSelector(`#g${v}.sel`); await p.click('#d' + v); await p.waitForSelector(`#g${v}.bon`); }
       } else {
         const o = await p.$$eval('.choix button', b => b.map(x => x.textContent));
-        const cand = QUESTIONS.filter(x => x.n === k + 1 && x.c === txt[0] && (x.q || '').replace('___', '\u00a0').replace(/\s+/g, ' ') === txt[1] && (type === 'ecrit' ? x.r : x.b && x.m && o.includes(x.b) && x.m.every(m => o.includes(m[0]))));
+        const cand = QUESTIONS.filter(x => x.n === k + 1 && x.v === v && x.c === txt[0] && (x.q || '').replace('___', '\u00a0').replace(/\s+/g, ' ') === txt[1] && (type === 'ecrit' ? x.r : x.b && x.m && o.includes(x.b) && x.m.every(m => o.includes(m[0]))));
         assert.equal(cand.length, 1, JSON.stringify(txt)); const x = cand[0], rate = !faute; faute = true;
         if (type === 'ecrit') { await p.fill('#rep', rate ? Object.keys(x.er)[0] : x.r[0]); await p.click('text=Vérifier'); }
         else await p.click(`.choix button >> nth=${o.indexOf(rate ? x.m[0][0] : x.b)}`);
@@ -45,19 +50,23 @@ for (const n of [1, 2, 3, 4]) { const s = C.serie(QUESTIONS, [], { niveau: n });
       if (type !== 'carte') await p.click('#suite');
       await p.waitForFunction(q => !document.querySelector('.avance') || document.querySelector('.avance span').textContent.split(' ')[0] !== q, q);
     }
-    assert.equal(await p.textContent('.score'), '7 / 8'); await large(p, `bilan-n${k + 1}`);
-    const t = await p.evaluate(async i => { const b = await D.lire(), e = b.eleves.find(x => x.ini === i); return b.tentatives.filter(t => t.e === e.id).slice(-10); }, ini);
+    const [bon, nb] = (await p.textContent('.score')).split(' / ').map(Number); assert.equal(bon, nb - 1, v); assert(nb >= 4 && vues > nb); if (v === 'imp') await large(p, `bilan-n${k + 1}`);
+    const t = await p.evaluate(async ([i, v]) => { const b = await D.lire(), e = b.eleves.find(x => x.ini === i); return b.tentatives.filter(t => t.e === e.id && t.v === v && Date.now() - t.d < 6e4); }, [ini, v]);
     assert.equal(t.filter(x => x.ok1 === false && x.ok && x.err).length, 1, 'erreur reprise et classée');
+    await p.click('[data-a=retour]'); await p.waitForSelector('.retenir'); await p.click('[data-a=accueil]'); await p.waitForSelector('[data-a=bloc]');
+    }
   });
 
   /* Enseignant : cinq onglets, téléphone et ordinateur. */
   const profs = [['tel', 390], ['ordi', 1280]].map(async ([nom, w]) => {
-    const p = await nouvelle({ viewport: { width: w, height: 800 } }); await large(p, 'entree-' + nom); await p.click('.rang >> text=Enseignant'); await p.waitForSelector('#chaleur');
-    await p.click('[data-a=point][data-v=forme]'); await p.waitForSelector('#detail'); await large(p, 'points-' + nom);
+    const p = await nouvelle({ viewport: { width: w, height: 800 } }); await large(p, 'entree-' + nom); await p.click('.rang >> text=Enseignant'); await p.waitForSelector('.chaleur'); assert.equal(await p.locator('.chaleur').count(), 4); await large(p, 'chaleur-' + nom);
+    await p.click('[data-v="3:cod"]'); await p.waitForSelector('#detail'); await large(p, 'detail-' + nom); await p.click('[data-a=details]'); await p.waitForSelector('[data-v="3:codchoix"]'); assert.equal(await p.locator('.chaleur').count(), 1);
+    await p.selectOption('#f-savoir', 'imp'); await p.click('[data-v="4:forme"]'); await p.waitForSelector('#detail'); await large(p, 'points-' + nom);
     await p.click('#detail [data-a=cibler]'); await p.waitForSelector('#m-titre'); assert(await p.$$eval('[name=me]:checked', x => x.length) > 0); await large(p, 'missions-' + nom);
     await p.click('text=Envoyer la mission'); await p.waitForFunction(() => document.querySelectorAll('[data-a=supMission]').length === 2);
     /* Point hors niveau refusé. */
-    await p.check('[name=mp][value=pronom]'); await p.click('text=Envoyer la mission'); await p.waitForSelector('#e-mission:not([hidden])');
+    await p.selectOption('#m-savoir', 'cod'); await p.waitForFunction(() => [...document.querySelectorAll('[name=me]')].every(x => x.parentNode.textContent.includes('niv. 3')));
+    await p.selectOption('#m-savoir', 'imp'); await p.check('[name=mp][value=pronom]'); await p.click('text=Envoyer la mission'); await p.waitForSelector('#e-mission:not([hidden])');
     for (const o of ['eleves', 'banque', 'groupes']) { await p.click(`nav [data-v=${o}]`); await p.waitForSelector(`nav [data-v=${o}][aria-current]`); await large(p, `${o}-${nom}`); }
     await p.fill('#a-ini', 'ml'); await p.fill('#a-nip', '5678'); await p.click('[data-f=ajout] button'); await p.waitForSelector('.retour'); assert.match(await p.textContent('.retour'), /ML3.*5678/);
     await p.click('nav [data-v=eleves]'); await p.selectOption('#n-e0', '2'); await p.waitForFunction(async () => (await D.lire()).eleves[0].niveau === 2);
@@ -68,5 +77,5 @@ for (const n of [1, 2, 3, 4]) { const s = C.serie(QUESTIONS, [], { niveau: n });
     await entrer('5678'); await p.waitForFunction(() => /Trop d/.test(document.querySelector('#e-eleve').textContent));
   });
   await Promise.all([...eleves, ...profs]);
-  await nav.close(); assert.deepEqual(errs, []); console.log(`Tout passe : ${QUESTIONS.length} questions, 4 niveaux, élève et enseignant.`);
+  await nav.close(); assert.deepEqual(errs, []); console.log(`Tout passe : ${QUESTIONS.length} questions, ${Object.keys(SAVOIRS).length} savoirs, 4 niveaux, élève et enseignant.`);
 })().catch(e => { console.error(e); process.exit(1); });

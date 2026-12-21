@@ -10,6 +10,9 @@ const D = (() => {
   function charger() {
     try { db = JSON.parse(localStorage.getItem(CLE)); } catch { db = null; }
     if (!db) { db = demo(); sauver(); }
+    if (!db.v) { /* première version : l'impératif était le seul savoir */
+      db.v = 2; db.tentatives.forEach(t => { t.v ||= 'imp'; }); db.series.forEach(x => { x.v ??= 'imp'; }); db.missions.forEach(m => { m.savoir ??= 'imp'; }); sauver();
+    }
   }
   const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -23,28 +26,29 @@ const D = (() => {
     const dur = { sens: .1, phrase: .05, tuvous: 0, forme: -.18, pronom: -.12, neg: -.1 };
     const tentatives = [], series = [], now = Date.now();
     for (const e of eleves) {
-      if (e.ini === 'SK1' && e.niveau === 2) e.f = .5;
-      for (let j = 0; j < 4; j++) {
-        const d = now - (1 + j * 5 + Math.floor(h() * 4)) * JOUR, qs = QUESTIONS.filter(q => q.n === e.niveau).sort(() => h() - .5).slice(0, 9);
+      const blocs = Object.keys(SAVOIRS).filter(v => SAVOIRS[v].n[e.niveau]);
+      /* Le dernier bloc reste à commencer ; les autres ont deux séries, l'impératif trois. */
+      blocs.slice(0, -1).forEach((v, b) => { for (let j = 0; j < (b ? 2 : 3); j++) {
+        const d = now - (1 + j * 6 + b + Math.floor(h() * 3)) * JOUR, qs = QUESTIONS.filter(q => q.n === e.niveau && q.v === v).sort(() => h() - .5).slice(0, 9), biais = (h() - .5) * .3;
         let ok1 = 0, nb = 0;
         qs.forEach((q, k) => {
-          const t = { id: `t${e.id}-${j}-${k}`, e: e.id, q: q.id, n: q.n, s: q.s, d: d + k * 3e4, dur: 5 + Math.round(h() * 14) };
+          const t = { id: `t${e.id}-${v}-${j}-${k}`, e: e.id, q: q.id, n: q.n, v, s: q.s, d: d + k * 3e4, dur: 5 + Math.round(h() * 14) };
           if (q.t === 'carte') t.auto = h() < e.f ? 'facile' : 'revoir';
           else {
-            t.ok1 = h() < e.f + dur[q.s] + (3 - j) * .04; t.ok = t.ok1 || h() < .8; nb++; ok1 += t.ok1;
-            if (!t.ok1) { const er = q.m ? q.m.map(m => m[1]) : Object.values(q.er || {}); if (er.length) t.err = er[Math.floor(h() * er.length)]; }
+            t.ok1 = h() < e.f + (dur[q.s] || 0) + biais + (2 - j) * .06; t.ok = t.ok1 || h() < .8; nb++; ok1 += t.ok1;
+            if (!t.ok1) { const er = q.m ? q.m.map(m => m[1]) : q.er ? Object.values(q.er) : [C.errAssoc(q)]; t.err = er[Math.floor(h() * er.length)]; }
           }
           tentatives.push(t);
         });
-        series.push({ e: e.id, d, nb, ok1, m: j === 0 && e.groupe === 'g1' && h() < .6 ? 'm1' : null });
-      }
+        series.push({ e: e.id, d, nb, ok1, v, m: v === 'imp' && j === 0 && e.groupe === 'g1' && h() < .6 ? 'm1' : null });
+      } });
       delete e.f;
     }
     return {
-      enseignant: { nip: '0000' },
+      v: 2, enseignant: { nip: '0000' },
       groupes: [{ id: 'g1', code: 'FRAN-1', nom: 'Francisation, jour' }, { id: 'g2', code: 'FRAN-2', nom: 'Francisation, soir' }],
       eleves, tentatives, series,
-      missions: [{ id: 'm1', titre: 'Donner et comprendre une consigne', groupe: 'g1', points: [], nb: 8, echeance: jourLocal(now + 5 * JOUR), eleves: [], msg: '', d: now - 5 * JOUR }],
+      missions: [{ id: 'm1', titre: 'Donner et comprendre une consigne', groupe: 'g1', savoir: 'imp', points: [], nb: 8, echeance: jourLocal(now + 5 * JOUR), eleves: [], msg: '', d: now - 5 * JOUR }],
       retirees: [], validees: []
     };
   }

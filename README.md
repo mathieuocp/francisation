@@ -1,7 +1,7 @@
 # Révision en francisation
 
 Plateforme de révision des savoirs grammaticaux pour les élèves adultes en francisation, niveaux 1 à 4.
-Prototype : une notion (impératif présent), 58 questions, espace élève et espace enseignant.
+Prototype : 17 savoirs répartis selon le niveau, 201 questions, espace élève (un bloc par savoir) et espace enseignant.
 
 **Essayer** : ouvrir `index.html` dans un navigateur. Rien à installer.
 Élève : groupe `FRAN-1`, initiales `AB1` (niv. 1), `ML1` (2), `ML2` (3) ou `YT1` (4), code `1234`. Enseignant : code `0000`.
@@ -14,7 +14,8 @@ Prototype : une notion (impératif présent), 58 questions, espace élève et es
 
 ## Fichiers
 
-- `js/questions.js` : banque, points travaillés, pages du programme, types d'erreurs.
+- `js/questions.js` : savoirs par niveau (`SAVOIRS`, avec les pages du programme), points travaillés, types d'erreurs, questions sur l'impératif.
+- `js/questions-savoirs.js` : questions des autres savoirs.
 - `js/calcul.js` : correction, choix des questions, réussite (fonctions pures).
 - `js/donnees.js` : seul accès aux données (objet `D`). C'est le fichier à remplacer pour PostgreSQL.
 - `js/app.js` : interface. `css/style.css` : style.
