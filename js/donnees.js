@@ -65,14 +65,14 @@ const D = (() => {
       const g = db.groupes.find(x => x.code.toUpperCase() === code.trim().toUpperCase());
       const e = g && db.eleves.find(x => x.groupe === g.id && x.ini.toUpperCase() === ini.trim().toUpperCase());
       if (!e) return { erreur: 'Vérifiez le groupe, les initiales et le code.' };
-      if (e.bloque > Date.now()) return { erreur: 'Trop d’essais. Attendez une minute ou demandez à votre enseignant.' };
+      if (e.bloque > Date.now()) return { erreur: 'Trop d’essais. Attendez une minute ou demandez de l’aide en classe.' };
       if (e.nip !== nip) {
         if (++e.essais >= MAX_ESSAIS) { e.essais = 0; e.bloque = Date.now() + BLOCAGE; }
         sauver(); return { erreur: 'Vérifiez le groupe, les initiales et le code.' };
       }
       e.essais = 0; sauver(); return { eleve: sansNip(e) };
     },
-    async connexionEnseignant(nip) { return nip === db.enseignant.nip ? { ok: true } : { erreur: 'Ce code ne correspond pas.' }; },
+    async connexionEnseignant(nip) { return nip === db.enseignant.nip ? { ok: true } : { erreur: 'Vérifiez le code, puis réessayez.' }; },
     async lire() { return copie({ groupes: db.groupes, eleves: db.eleves.map(sansNip), tentatives: db.tentatives, series: db.series, missions: db.missions, retirees: db.retirees, validees: db.validees, masques: db.masques }); },
     async ajouterTentative(t) { const x = { id: nid('t'), d: Date.now(), ...t }; db.tentatives.push(x); sauver(); return x.id; },
     async repriseReussie(id) { const t = db.tentatives.find(x => x.id === id); if (t) { t.ok = true; sauver(); } },
@@ -94,7 +94,7 @@ const D = (() => {
     },
     async ajouterGroupe(nom, code) {
       code = code.trim().toUpperCase();
-      if (db.groupes.some(g => g.code === code)) return { erreur: 'Ce code de groupe existe déjà.' };
+      if (db.groupes.some(g => g.code === code)) return { erreur: 'Ce code de groupe existe déjà. Choisissez un autre code.' };
       db.groupes.push({ id: nid('g'), nom: nom.trim(), code }); sauver(); return {};
     },
     async ajouterMission(m) { db.missions.push({ id: nid('m'), d: Date.now(), ...m }); sauver(); },

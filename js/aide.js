@@ -2,11 +2,11 @@
 const AIDE = {
   essai: ['Essayer sans code', 'Ces boutons ouvrent la plateforme avec des élèves fictifs. Vous pouvez tout essayer sans rien briser.'],
   etapes: ['Par où commencer', 'Suivez les étapes dans l’ordre la première fois. Ensuite, passez par les onglets du haut. Le bouton « i » explique chaque partie.'],
-  resultats: ['Résultats par élève', '« Réussite » compte aussi les erreurs corrigées à la fin de la série. « 1er coup » compte seulement les bonnes réponses du premier essai. Vous pouvez changer le niveau d’un élève ici.'],
-  chaleur: ['Carte de chaleur', 'Orange : à travailler. Vert : réussi. Le chiffre est la réussite du premier coup sur les 10 dernières réponses. Choisissez le titre d’une colonne pour voir les élèves et leur créer une mission.'],
+  resultats: ['Résultats par élève', '« Réussite » compte aussi les erreurs corrigées à la fin de la série. « 1er coup » compte seulement les bonnes réponses du premier essai. Pour changer le niveau d’un élève, choisissez le nouveau niveau dans la liste.'],
+  chaleur: ['Réussite par savoir', 'Orange : à travailler. Vert : réussi. Le chiffre est la réussite du premier coup sur les 10 dernières réponses. Choisissez le titre d’une colonne pour voir les élèves et leur créer une mission.'],
   erreurs: ['Erreurs fréquentes', 'La plateforme reconnaît le type d’erreur à partir de la réponse choisie. La phrase en gris est un rappel à donner aux élèves.'],
   mission: ['Nouvelle mission', 'Une mission est une série de questions que vous envoyez aux élèves. Elle apparaît en haut de leur accueil. Chacun reçoit les questions de son niveau. Seuls les élèves qui ont ce savoir au programme sont proposés.'],
-  envoyees: ['Missions envoyées', 'Un crochet indique que l’élève a terminé. Le chiffre donne ses bonnes réponses du premier coup.'],
+  envoyees: ['Missions envoyées', 'Le signe ✓ indique que l’élève a terminé. Le chiffre donne ses bonnes réponses du premier coup.'],
   programme: ['Savoirs avec exercices', 'Une case cochée : le groupe voit ce savoir à l’accueil. Une case vide : il ne le voit pas, mais vous pouvez encore l’utiliser dans une mission.'],
   creer: ['Savoirs à créer', 'Ces savoirs sont dans le programme, mais ils n’ont pas encore d’exercices. Les élèves ne les voient pas.'],
   banque: ['Vérifier les questions', 'Lisez la question et ses réponses, puis choisissez « Approuvée » ou « Retirée ». Une question à vérifier reste visible pour les élèves. Une question retirée ne l’est plus.'],
@@ -18,12 +18,13 @@ const AIDE = {
 const ETAPES = [
   ['essai', 1, 'Essayez comme un élève', 'Choisissez un niveau et faites quelques questions.'],
   ['banque', 4, 'Vérifiez les questions', 'Approuvez les bonnes, retirez les autres.', 'Voir les questions', 'banque'],
-  ['programme', 3, 'Choisissez les savoirs', 'Cochez ce que votre groupe doit voir.', 'Choisir', 'programme'],
+  ['programme', 3, 'Choisissez les savoirs', 'Cochez ce que votre groupe doit voir.', 'Choisir les savoirs', 'programme'],
   ['mission', 2, 'Envoyez une mission', 'Donnez une série de questions à vos élèves.', 'Créer une mission', 'missions'],
   ['points', 5, 'Suivez les résultats', 'Voyez ce qui est réussi et ce qui est à travailler.', 'Voir les résultats', 'points']
 ];
 /* Modifications du projet, la plus récente en premier : [version, date, texte]. La première donne la version et la date affichées ; l'écran montre les 10 premières. */
 const MODIFS = [
+  ['0.12', '2026-12-21', 'Textes revus selon l’Office québécois de la langue française et le gouvernement du Québec.'],
   ['0.11', '2026-12-21', 'Numéro de version à côté du titre et liste des dernières modifications.'],
   ['0.11', '2026-12-21', 'Images et couleurs pour les savoirs, les onglets et les boutons.'],
   ['0.11', '2026-12-21', 'Boutons d’aide « i » dans l’espace enseignant.'],

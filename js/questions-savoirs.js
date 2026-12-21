@@ -111,7 +111,7 @@
     T('demgenre', 'Je vais prendre ___ habit de neige.', 'cet', [['ce', 'elision'], ['cette', 'genre']], 'Masculin devant un « h » muet : cet habit.'),
     T('demgenre', '___ robe est trop grande.', 'Cette', [['Ce', 'genre'], ['Cet', 'genre']], 'Une robe : féminin. Cette robe.'),
     E('demgenre', 'Écrivez ce, cet, cette ou ces.', 'J’aime beaucoup ___ imperméable.', 'cet', { cette: 'genre', ce: 'elision', ces: 'nombre' }, 'Un imperméable : masculin devant une voyelle. Cet.'),
-    E('demnb', 'Écrivez ce, cet, cette ou ces.', 'Je montre des chandails au vendeur : « Combien coûtent ___ chandails? »', 'ces', { ses: 'homophone', ce: 'nombre', cet: 'nombre', cette: 'nombre', 'c\'est': 'homophone' }, 'Plusieurs chandails que je montre : ces.'),
+    E('demnb', 'Écrivez ce, cet, cette ou ces.', 'Je montre des chandails au vendeur : « Combien coûtent ___ chandails? »', 'ces', { ses: 'homophone', ce: 'nombre', cet: 'nombre', cette: 'nombre', 'c’est': 'homophone' }, 'Plusieurs chandails que je montre : ces.'),
     K('demnb', 'Mettez au pluriel.', '« Cette chemise est en coton. »', 'Ces chemises sont en coton.', [['Cette chemises sont en coton.', 'nombre'], ['Ce chemises sont en coton.', 'nombre']], 'Cette devient ces au pluriel.'),
     L('demgenre', 'genre', 'Complétez.', [['Ce', 'pantalon'], ['Cet', 'habit'], ['Cette', 'jupe'], ['Ces', 'bottes']], 'Ce et cet : masculin. Cette : féminin. Ces : pluriel.'),
     K('cila', BIEN, 'Vous montrez un manteau à la vendeuse.', 'Je voudrais essayer ce manteau-là.', [['Je voudrais essayer ce-là manteau.', 'place'], ['Je voudrais essayer cette manteau-là.', 'genre']], '-là va après le nom.'),
@@ -120,7 +120,7 @@
   bloc('cod', 3, 'S’informer sur un vêtement', [
     K('codchoix', 'Choisissez la réponse.', 'Vous prenez la robe?', 'Oui, je la prends.', [['Oui, je le prends.', 'genre'], ['Oui, je les prends.', 'nombre']], 'La robe : je la prends.'),
     K('codchoix', 'Choisissez la réponse.', 'Tu invites tes voisins?', 'Oui, je les invite.', [['Oui, je l’invite.', 'nombre'], ['Oui, j’en invite.', 'pronom']], 'Tes voisins, pluriel : je les invite.'),
-    E('codchoix', 'Écrivez le pronom.', 'Les bottes sont belles. Je vais ___ essayer.', 'les', { la: 'nombre', le: 'nombre', 'l\'': 'nombre', leur: 'pronom', en: 'pronom' }, 'Les bottes : les.'),
+    E('codchoix', 'Écrivez le pronom.', 'Les bottes sont belles. Je vais ___ essayer.', 'les', { la: 'nombre', le: 'nombre', 'l’': 'nombre', leur: 'pronom', en: 'pronom' }, 'Les bottes : les.'),
     L('codchoix', 'genre', 'Associez le nom et la phrase.', [['le médicament', 'Je le prends.'], ['la clé', 'Je la prends.'], ['les photos', 'Je les prends.'], ['trois pommes', 'J’en prends trois.']], 'Le, la, les remplacent le nom. En remplace une quantité.'),
     K('en', 'Choisissez la réponse.', 'Voulez-vous des tomates?', 'Oui, j’en voudrais deux.', [['Oui, je voudrais deux.', 'en'], ['Oui, je les voudrais deux.', 'en']], 'Une quantité : en… deux.'),
     E('en', 'Écrivez le pronom.', 'Du pain? Oui, je vais ___ prendre.', 'en', { le: 'en', les: 'en', la: 'en', y: 'pronom' }, 'Du pain : en.'),
@@ -161,7 +161,7 @@
     P('ponfin', 'Je vais être absent demain ___', '.', [['?', 'signe'], [',', 'signe']], 'La phrase donne une information : un point.'),
     K('virg', BIEN, '🥛 🍞 🥚', 'J’achète du lait, du pain et des œufs.', [['J’achète du lait du pain et des œufs.', 'signe'], ['J’achète, du lait, du pain et des œufs.', 'signe']], 'La virgule sépare les mots de la liste, pas le verbe.'),
     P('virg', 'Demain ___ je vais chez le dentiste.', ',', [['.', 'signe'], [':', 'signe']], 'Le moment est au début : virgule.'),
-    P('deuxpts', 'J’ai besoin de trois choses ___ un crayon, un cahier et une gomme.', ':', [[',', 'signe'], ['?', 'signe']], 'Les deux-points annoncent la liste.'),
+    P('deuxpts', 'J’ai besoin de trois choses ___ un crayon, un cahier et une gomme à effacer.', ':', [[',', 'signe'], ['?', 'signe']], 'Les deux-points annoncent la liste.'),
     P('deuxpts', 'Heures d’ouverture ___ 9 h à 17 h.', ':', [[',', 'signe'], ['!', 'signe']], 'Les deux-points annoncent l’information.')
   ]);
 

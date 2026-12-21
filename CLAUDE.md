@@ -20,6 +20,11 @@ Centre d'éducation des adultes. **Au début de chaque discussion, lire `docs/su
 5. Augmenter le numéro de version à chaque livraison : **+0.01** si elle est mineure (correction, texte, ajustement, quelques questions), **+0.1** si elle est majeure (nouvelle fonction, nouveau lot de savoirs). Toujours deux décimales (0.09, puis 0.10). Ajouter chaque modification en haut de `MODIFS` dans `js/aide.js` (version, date, mots simples pour l'enseignante) : l'écran en tire la version, la date et les 10 dernières modifications. Ajouter aussi une ligne en haut de « Versions » dans `docs/suivi.md`.
 6. Commit et push sur la branche de travail, puis **mettre en ligne tout de suite** (`git push origin HEAD:main`, sans forcer) si les tests passent : le propriétaire regarde la version en ligne. Mettre aussi à jour la page d'essai (adresse dans `docs/suivi.md`). Lui donner le numéro de version qu'il doit voir.
 
+## Langue
+
+- **Avant d'écrire ou de réviser un texte, lire `docs/langue.md`** (OQLF, Système de design gouvernemental). En cas de doute sur un mot ou une règle, ouvrir la fiche officielle ; ne jamais citer une règle sans l'avoir lue.
+- C'est une plateforme de français : une faute à l'écran est un défaut grave.
+
 ## Contenu pédagogique
 
 - Source unique : Programme d'études Francisation, FGA, 2015 (LAN-1019-2, LAN-2029-4, LAN-3039-6, LAN-4049-8). Le PDF n'est pas dans le dépôt : le demander au besoin. Ne jamais inventer une exigence ni une page.
