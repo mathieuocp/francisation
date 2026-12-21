@@ -1,13 +1,44 @@
-# Révision en francisation : consignes
+# Révision en francisation : règles du projet
 
-Projet du Centre d'éducation des adultes. **Séparé des formations du SAE** (chariot, pont, chargeur, camion-grue) : n'en reprendre ni les règles ni les textes.
+Plateforme de révision des savoirs grammaticaux pour les élèves adultes en francisation (niveaux 1 à 4),
+Centre d'éducation des adultes. **Au début de chaque discussion, lire `docs/suivi.md`** : état, décisions, prochaines étapes.
 
-- Chaque question respecte le programme de 2015 : niveau, savoir (page dans `SAVOIRS`), intention de communication, vocabulaire du niveau. Ne pas inventer une exigence.
-- L'accueil de l'élève montre un bloc par savoir de son niveau ; un savoir n'apparaît jamais à un niveau où le programme ne le prescrit pas (ex. pronoms compléments : à partir du niveau 3).
-- Reconnaître et employer sont deux exigences différentes : vérifier le verbe utilisé dans le programme pour le niveau.
-- Textes à l'écran : courts, « vous », français du Québec, compréhensibles au niveau visé.
-- Aucun renseignement personnel : initiales numérotées et code à 4 chiffres seulement. Dépôt public : jamais de vraies données.
+## Travailler avec le propriétaire
+
+- Il n'est pas programmeur et ne gère pas la technique : **Claude tient le projet**. Lui décide du contenu, de la pédagogie et des priorités.
+- Il dicte souvent, parfois à deux voix (il travaille avec une collègue) : interpréter le sens, ignorer les bruits de transcription. Un message peut être coupé : le dire et continuer avec ce qui est clair.
+- Répondre en français, sans jargon : ce qui a changé, ce qu'il peut essayer, ce qui reste. Donner une recommandation, pas une liste de solutions.
+- Poser une question seulement si la réponse change le travail ; une à la fois.
+- Dire franchement ce qui n'est pas fait, pas vérifié ou risqué.
+
+## Déroulement de chaque demande
+
+1. Lire `docs/suivi.md`. Une grosse demande est découpée en étapes livrables ; annoncer la première.
+2. Faire le changement le plus simple qui répond à la demande. Pas de fonction non demandée.
+3. `node tests/test.js [dossier de captures]`, puis **regarder** les captures touchées, téléphone et ordinateur. Ajouter un test pour chaque nouveau comportement.
+4. Mettre `docs/suivi.md` à jour (demande, décision, reste à faire) dans le même commit.
+5. Commit et push sur la branche de travail. **Mettre en ligne (`main`) seulement quand le propriétaire le demande.**
+
+## Contenu pédagogique
+
+- Source unique : Programme d'études Francisation, FGA, 2015 (LAN-1019-2, LAN-2029-4, LAN-3039-6, LAN-4049-8). Le PDF n'est pas dans le dépôt : le demander au besoin. Ne jamais inventer une exigence ni une page.
+- Chaque question : niveau, savoir et page (`SAVOIRS`), point travaillé, intention de communication, vocabulaire du niveau.
+- L'accueil de l'élève montre un bloc par savoir de son niveau. Un savoir n'apparaît jamais à un niveau où le programme ne le prescrit pas (ex. pronoms compléments : à partir du niveau 3).
+- « Reconnaître » ou « comprendre » : choix, association. « Employer » : aussi mots manquants et réponse écrite.
+- Une seule bonne réponse possible ; vérifier que chaque mauvaise réponse est vraiment fausse. Elle porte un code de `ERREURS`.
+- Cartes recto verso : pour parler ; autoévaluation, jamais dans le taux de réussite.
+- Textes courts, « vous », français du Québec, compréhensibles au niveau visé.
+- Les enseignants valident les questions (onglet Banque) : ne jamais dire qu'une question est validée à leur place.
+- Pour créer les exercices d'un savoir : suivre `docs/creer-un-savoir.md`.
+
+## Données et vie privée
+
+- Aucun renseignement personnel : initiales numérotées et code à 4 chiffres seulement. Dépôt public : jamais de vraies données, de mots de passe ni de clés.
 - L'interface lit et écrit seulement par l'objet `D` (`js/donnees.js`), pour le passage à PostgreSQL.
-- Une mauvaise réponse prévisible porte un code de `ERREURS`.
-- Les cartes recto verso sont une autoévaluation : jamais dans le taux de réussite.
-- Après chaque changement : `node tests/test.js [dossier de captures]`, puis regarder les captures.
+- Un changement de format garde les données déjà enregistrées (voir la conversion dans `charger()`).
+- Avant de vrais élèves : serveur, NIP hachés et vérifiés au serveur, validation du centre pour la vie privée.
+
+## Limites
+
+- Projet **séparé des formations du SAE** (chariot, pont, chargeur, camion-grue) et d'`agora` : ne pas les modifier d'ici ni en reprendre les règles.
+- Pas de compilation ni de dépendance : HTML, CSS et JavaScript simples. En ajouter une seulement si c'est nécessaire, et l'expliquer.

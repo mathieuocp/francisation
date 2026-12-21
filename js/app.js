@@ -21,6 +21,7 @@
   const aller = o => { Object.assign(S, o); return dessiner(); };
   const moi = () => B.eleves.find(x => x.id === S.eleve), qDe = (v, n) => actives().filter(q => q.v === v && q.n === n);
   const avancement = p => !p.vu ? 'À commencer' : p.total && p.n === p.total ? '✓ Tout est réussi' : `${p.n} question${p.n > 1 ? 's' : ''} réussie${p.n > 1 ? 's' : ''} sur ${p.total}`;
+  const propose = (g, v, n) => !B.masques.includes([g, v, n].join('|'));
   /* Une mission reste possible si le savoir et au moins un point sont au programme du niveau actuel. */
   const possible = (m, n) => !m.savoir || (!!SAVOIRS[m.savoir].n[n] && (!m.points.length || m.points.some(p => pointsDe(m.savoir, n).includes(p))));
   const DEMO = '<p class="demo">Démonstration : élèves et résultats fictifs, gardés dans ce navigateur seulement.</p>';
@@ -52,7 +53,7 @@
       return `<div class="tete"><div><h1>Bonjour ${esc(e.ini)}</h1><p style="margin:6px 0 0"><span class="niveau">Niveau ${e.niveau}</span></p></div><button data-a="sortir">Quitter</button></div>
       ${ms.map(m => `<section class="carte mission"><div><h2>Mission : ${esc(m.titre)}</h2>${m.msg ? `<p>${esc(m.msg)}</p>` : ''}
         <p class="doux">${m.echeance ? `À faire avant le ${date(m.echeance + 'T12:00')}` : 'À faire'}</p></div><button class="p" data-a="mission" data-v="${m.id}">Commencer</button></section>`).join('')}
-      <h2>Mes savoirs</h2><div class="points">${savoirsDe(e.niveau).map(v => { const p = C.progres(qDe(v, e.niveau), ts.filter(t => t.v === v && t.n === e.niveau));
+      <h2>Mes savoirs</h2><div class="points">${savoirsDe(e.niveau).filter(v => propose(e.groupe, v, e.niveau)).map(v => { const p = C.progres(qDe(v, e.niveau), ts.filter(t => t.v === v && t.n === e.niveau));
         return `<button data-a="bloc" data-v="${v}"><b>${SAVOIRS[v].nom}</b><span class="ex">${SAVOIRS[v].n[e.niveau].ex || SAVOIRS[v].ex}</span><span class="barre"><i style="width:${p.p}%"></i></span><span class="doux">${avancement(p)}</span></button>`; }).join('')}</div>`;
     },
 
@@ -153,6 +154,14 @@
         return `<li><div class="tete" style="margin:0"><div><b>${esc(m.titre)}</b> <span class="doux">${m.titre === SAVOIRS[m.savoir].nom ? '' : SAVOIRS[m.savoir].nom + ', '}${esc(B.groupes.find(g => g.id === m.groupe).code)}${m.echeance ? `, avant le ${date(m.echeance + 'T12:00')}` : ''}</span></div><button data-a="supMission" data-v="${m.id}">Supprimer</button></div>
         <p>${f.filter(x => x[1]).length} sur ${v.length} ${v.length > 1 ? 'élèves ont terminé' : 'élève a terminé'}</p><div class="puces">${f.map(([e, s]) => `<span class="puce ${s ? 'bon' : ''}">${esc(e.ini)} ${s ? `✓ ${s.ok1}/${s.nb}` : 'à faire'}</span>`).join('')}</div></li>`; }).join('') || '<li>Aucune mission.</li>'}</ul></section>`;
     }],
+    programme: ['Programme', () => {
+      const g = S.pg ||= F.groupe || B.groupes[0].id, n = S.pn || 1, faits = savoirsDe(n), reste = A_CREER[n], tot = x => [1, 2, 3, 4].reduce((s, k) => s + x(k), 0);
+      return `<div class="carte"><div class="champs"><label>Niveau<select id="p-niv" data-c="pn">${optNiv(n)}</select></label><label>Groupe<select id="p-groupe" data-c="pg">${optGroupes(g)}</select></label></div>
+      <p class="doux" style="margin:12px 0 0">Niveaux 1 à 4 : ${tot(k => savoirsDe(k).length)} savoirs avec exercices, ${tot(k => A_CREER[k].length)} à créer.</p></div>
+      <section class="carte"><h2>Avec exercices (${faits.length})</h2><p class="doux">Cochez les savoirs que ce groupe voit à l’accueil. Une mission reste possible même si la case est vide.</p><ul class="liste">${faits.map(v => `<li class="prog"><label><input type="checkbox" id="pv-${v}" data-c="propose" data-v="${v}" ${propose(g, v, n) ? 'checked' : ''}><span><b>${SAVOIRS[v].nom}</b><br><span class="doux">${SAVOIRS[v].n[n].ex || SAVOIRS[v].ex} Programme, p. ${[...new Set(Object.values(SAVOIRS[v].n[n].p))].sort((a, b) => a - b).join(', ')}</span></span></label>
+        <button data-a="questions" data-v="${v}">Voir les ${QUESTIONS.filter(q => q.v === v && q.n === n).length} questions</button></li>`).join('')}</ul></section>
+      <section class="carte"><h2>À créer (${reste.length})</h2><ul class="liste">${reste.map(([nom, ex, p]) => `<li><b>${nom}</b><br><span class="doux">${ex} Programme, p. ${p}</span></li>`).join('')}</ul></section>`;
+    }],
     banque: ['Banque', () => {
       const n = S.bn || 1, bv = SAVOIRS[S.bv]?.n[n] ? S.bv : '', l = QUESTIONS.filter(q => q.n === n && (!bv || q.v === bv)), et = q => B.retirees.includes(q.id) ? 'retiree' : B.validees.includes(q.id) ? 'validee' : '';
       return `<div class="carte"><div class="champs"><label>Niveau<select id="b-niv" data-c="bn">${optNiv(n)}</select></label><label>Savoir<select id="b-sav" data-c="bv">${opt([['', 'Tous']], bv)}${optSav(bv, n)}</select></label><p style="margin:0">${l.filter(q => et(q) === 'validee').length} approuvées sur ${l.length}</p></div>
@@ -238,6 +247,7 @@
     ecouter: () => { const s = S.serie, q = s.file[s.k]; dire(q.t === 'carte' && s.verso ? s.exemple ? q.b : q.a : s.rep && q.q.includes('___') && !q.r ? q.q.replace('___', q.b) : q.q); },
     onglet: v => aller({ onglet: v, fiche: null, point: null, avis: null, nip: null, sup: null, mission: null }), fiche: v => aller({ onglet: 'eleves', fiche: v }), fermer: () => aller({ fiche: null }),
     point: async v => { S.point = S.point === v ? null : v; await dessiner(true); $('#detail')?.scrollIntoView({ block: 'nearest' }); },
+    questions: v => aller({ onglet: 'banque', bn: S.pn || 1, bv: v }),
     details: v => { F.savoir = v; S.point = null; dessiner(); },
     cibler: (v, b) => {
       const ids = v.split(','), e = B.eleves.find(x => x.id === ids[0]), k = b.dataset.k, savoir = !k ? savoirsDe(e.niveau)[0] : F.savoir || k;
@@ -255,6 +265,7 @@
   const memMission = () => { if ($('#m-titre')) Object.assign(S.mission, { titre: $('#m-titre').value, nb: $('#m-nb').value, echeance: $('#m-date').value, msg: $('#m-msg').value, points: [...document.querySelectorAll('[name=mp]:checked')].map(x => x.value), eleves: [...document.querySelectorAll('[name=me]:checked')].map(x => x.value) }); };
   const changements = {
     groupe: v => { F.groupe = v; dessiner(true); }, niveau: v => { F.niveau = v; if (v && F.savoir && !SAVOIRS[F.savoir].n[v]) F.savoir = ''; dessiner(true); }, savoir: v => { F.savoir = v; S.point = null; dessiner(true); },
+    pn: v => { S.pn = +v; dessiner(true); }, pg: v => { S.pg = v; dessiner(true); }, propose: async (_, v, el) => { await D.proposerSavoir(S.pg, v, S.pn || 1, el.checked); dessiner(true); },
     bv: v => { S.bv = v; dessiner(); }, msavoir: v => { memMission(); const M = S.mission; if (M.titre === SAVOIRS[M.savoir].nom) M.titre = SAVOIRS[v].nom; M.savoir = v; M.points = []; M.eleves = M.eleves.filter(i => SAVOIRS[v].n[B.eleves.find(e => e.id === i).niveau]); dessiner(true); }, jours: v => { F.jours = v; dessiner(true); },
     niv: async (v, id) => { await D.changerNiveau(id, +v); annoncer('Niveau changé'); dessiner(true); }, bn: v => { S.bn = +v; dessiner(); },
     etat: async (v, id) => { await D.etatQuestion(id, v); dessiner(true); }, mgroupe: v => { memMission(); S.mission.groupe = v; S.mission.eleves = []; dessiner(true); }
@@ -274,7 +285,7 @@
     groupe: async () => { const r = await D.ajouterGroupe($('#g-nom').value, $('#g-code').value); if (r.erreur) return erreur('#e-groupe', r.erreur); S.avis = 'Groupe créé.'; dessiner(); }
   };
   app.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) actions[b.dataset.a](b.dataset.v, b); });
-  app.addEventListener('change', e => { const c = e.target.dataset.c; if (c) changements[c](e.target.value, e.target.dataset.v); });
+  app.addEventListener('change', e => { const c = e.target.dataset.c; if (c) changements[c](e.target.value, e.target.dataset.v, e.target); });
   app.addEventListener('submit', e => { e.preventDefault(); formulaires[e.target.dataset.f](e.target.dataset.v); });
   dessiner();
 }

@@ -13,6 +13,7 @@ const D = (() => {
     if (!db.v) { /* première version : l'impératif était le seul savoir */
       db.v = 2; db.tentatives.forEach(t => { t.v ||= 'imp'; }); db.series.forEach(x => { x.v ??= 'imp'; }); db.missions.forEach(m => { m.savoir ??= 'imp'; }); sauver();
     }
+    db.masques ||= []; /* savoirs retirés de l'accueil : « groupe|savoir|niveau » */
   }
   const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -59,7 +60,7 @@ const D = (() => {
 
   return {
     jourLocal,
-    async reinitialiser() { db = demo(); sauver(); },
+    async reinitialiser() { db = demo(); db.masques = []; sauver(); },
     async connexionEleve(code, ini, nip) {
       const g = db.groupes.find(x => x.code.toUpperCase() === code.trim().toUpperCase());
       const e = g && db.eleves.find(x => x.groupe === g.id && x.ini.toUpperCase() === ini.trim().toUpperCase());
@@ -72,7 +73,7 @@ const D = (() => {
       e.essais = 0; sauver(); return { eleve: sansNip(e) };
     },
     async connexionEnseignant(nip) { return nip === db.enseignant.nip ? { ok: true } : { erreur: 'Ce code ne correspond pas.' }; },
-    async lire() { return copie({ groupes: db.groupes, eleves: db.eleves.map(sansNip), tentatives: db.tentatives, series: db.series, missions: db.missions, retirees: db.retirees, validees: db.validees }); },
+    async lire() { return copie({ groupes: db.groupes, eleves: db.eleves.map(sansNip), tentatives: db.tentatives, series: db.series, missions: db.missions, retirees: db.retirees, validees: db.validees, masques: db.masques }); },
     async ajouterTentative(t) { const x = { id: nid('t'), d: Date.now(), ...t }; db.tentatives.push(x); sauver(); return x.id; },
     async repriseReussie(id) { const t = db.tentatives.find(x => x.id === id); if (t) { t.ok = true; sauver(); } },
     async finSerie(s) { db.series.push({ d: Date.now(), ...s }); sauver(); },
@@ -98,6 +99,9 @@ const D = (() => {
     },
     async ajouterMission(m) { db.missions.push({ id: nid('m'), d: Date.now(), ...m }); sauver(); },
     async supprimerMission(id) { db.missions = db.missions.filter(m => m.id !== id); sauver(); },
+    async proposerSavoir(groupe, savoir, niveau, oui) {
+      const k = [groupe, savoir, niveau].join('|'); db.masques = db.masques.filter(x => x !== k); if (!oui) db.masques.push(k); sauver();
+    },
     async etatQuestion(id, etat) {
       db.retirees = db.retirees.filter(x => x !== id); db.validees = db.validees.filter(x => x !== id);
       if (etat === 'retiree') db.retirees.push(id); if (etat === 'validee') db.validees.push(id); sauver();
