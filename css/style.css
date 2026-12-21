@@ -103,3 +103,9 @@ dialog{width:min(560px,calc(100vw - 24px));max-height:85vh;overflow:auto;padding
 nav{display:grid;grid-template-columns:repeat(4,1fr)}nav button{display:grid;justify-items:center;gap:4px;padding:8px 2px;font-size:13px;line-height:1.2;align-content:start}nav button>.ic{margin:0;font-size:20px}}
 .tete:has(>.rang>.version),dialog .tete{flex-wrap:nowrap;align-items:flex-start}.tete:has(>.rang>.version)>button,dialog .tete button{flex:none}
 .entree>div{display:grid;gap:16px;align-content:start}.entree .carte{margin:0}
+/* Thème : progression, puis « tout » (carte pleine) ou « une partie » (carte à contour) */
+.progres{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;margin-bottom:18px}.progres h2{margin:0;font-size:17px}.progres .barre{grid-column:1/-1;height:12px;border-radius:6px}
+.themes button{grid-template-rows:auto 1fr}.grand h2,.partie h2{display:flex;gap:12px;align-items:center;font-size:22px;margin-bottom:6px}.grand h2 .ic,.partie h2 .ic{font-size:28px}.grand{margin-bottom:0}
+.partie{padding:24px;border:2px solid var(--acc);box-shadow:none}.partie h2 .ic{color:var(--acc)}.ou{margin:12px auto;text-align:center;font-weight:600;color:var(--doux)}
+.parties{display:grid;gap:10px}.parties button{display:flex;align-items:center;text-align:left;font-size:18px;padding:12px 14px}.parties b{flex:1}.parties button>.ic{color:var(--acc)}.parties .doux{margin-left:10px;text-align:right;font-weight:400}
+.niveau{white-space:nowrap}@media(max-width:520px){.grand,.partie{padding:18px}.grand h2,.partie h2{font-size:20px}.parties .doux{font-size:14px;white-space:nowrap}}

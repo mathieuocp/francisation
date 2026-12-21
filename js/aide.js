@@ -24,6 +24,8 @@ const ETAPES = [
 ];
 /* Modifications du projet, la plus récente en premier : [version, date, texte]. La première donne la version et la date affichées ; l'écran montre les 10 premières. */
 const MODIFS = [
+  ['0.14', '2026-12-21', 'Accueil de l’élève : choix d’un thème seulement. La progression est à l’intérieur du thème.'],
+  ['0.14', '2026-12-21', 'Dans un thème, deux sections séparées : pratiquer tout le thème, ou une seule partie.'],
   ['0.13', '2026-12-21', 'Questions comparées une à une avec le programme de 2015 : 35 corrigées.'],
   ['0.13', '2026-12-21', 'Onglet Programme : 25 savoirs ajoutés à la liste à créer, avec les limites du programme.'],
   ['0.13', '2026-12-21', 'Essai d’un niveau par l’enseignante : ses réponses ne comptent plus dans les résultats.'],

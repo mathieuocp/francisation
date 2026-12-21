@@ -15,7 +15,7 @@ Autres repères : la compétence `redaction-formation-fr` du propriétaire, pour
 - Sujet, verbe, complément. Voix active, forme affirmative. Une idée par phrase.
 - Pour les élèves : 10 mots ou moins si possible. Pour l'enseignant : 20 mots au plus (le gouvernement vise de 10 à 20 mots en moyenne).
 - Mots courants. Pas de jargon, de jeu de mots, de slogan ni de métaphore.
-- Même mot pour la même chose : savoir, point, mission, série, niveau, élève.
+- Même mot pour la même chose : mission, série, niveau, élève. « Thème » et « partie » pour l’élève ; « savoir » et « point » pour l’enseignante.
 - « Vous » et l'impératif : « Choisissez un niveau », pas « Vous pouvez choisir un niveau ».
 - Ton neutre et bienveillant : « Bonne réponse », « À revoir ». Jamais de reproche ni d'alarme.
 

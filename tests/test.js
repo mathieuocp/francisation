@@ -38,11 +38,11 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
 
   /* Une série complète à chaque niveau ; une erreur volontaire revient à la fin. */
   const eleves = ['AB1', 'ML1', 'ML2', 'YT1'].map(async (ini, k) => {
-    const p = await nouvelle({ viewport: { width: 390, height: 844 } }); await p.click(`text=Élève, niveau ${k + 1}`); await p.waitForSelector('.points'); await large(p, `eleve-n${k + 1}`);
+    const p = await nouvelle({ viewport: { width: 390, height: 844 } }); await p.click(`text=Élève, niveau ${k + 1}`); await p.waitForSelector('.points'); await large(p, `eleve-n${k + 1}`); assert.equal(await p.locator('.barre').count(), 0, 'progression dans le thème seulement');
     let vus = new Set();
     const blocs = await p.$$eval('[data-a=bloc]', b => b.map(x => x.dataset.v)); assert.deepEqual(blocs, Object.keys(SAVOIRS).filter(v => SAVOIRS[v].n[k + 1]), 'blocs du niveau seulement');
     for (const v of blocs) {
-    await p.click(`[data-a=bloc][data-v=${v}]`); await p.waitForSelector('.retenir'); await large(p, `bloc-${v}${k + 1}`);
+    await p.click(`[data-a=bloc][data-v=${v}]`); await p.waitForSelector('.retenir'); await large(p, `bloc-${v}${k + 1}`); assert.equal(await p.locator('.progres .barre').count(), 1); assert.equal(await p.locator('.partie').count(), Object.keys(SAVOIRS[v].n[k + 1].p).length > 1 ? 1 : 0, 'tout ou une partie');
     await p.click('.grand button'); let faute = false, vues = 0;
     for (let g = 0; g < 40; g++) {
       await p.waitForSelector('.avance, h1'); if (await p.$('h1')) break; vues++;
@@ -112,7 +112,7 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
       else { await p.click('.choix button >> nth=0'); await p.click('#suite'); }
       await p.waitForFunction(k => document.querySelector('.avance span')?.textContent !== k, k);
     }
-    await p.click('[data-a=retour]'); assert(!/^0 %/.test(await p.textContent('.score')) || await p.isVisible('text=Continuer')); assert.equal(await nb(), avant, 'essai non enregistré');
+    await p.click('[data-a=retour]'); assert(await p.isVisible('.grand >> text=Continuer')); assert.equal(await nb(), avant, 'essai non enregistré');
     /* Questions toutes retirées : le bloc disparaît. Initiales tapées avec une espace : acceptées. */
     await p.evaluate(async () => { for (const q of QUESTIONS) if (q.v === 'def') await D.etatQuestion(q.id, 'retiree'); }); await p.click('[data-a=accueil]'); await p.click('text=Espace enseignant'); await p.waitForSelector('.etapes'); await p.click('text=Quitter');
     await p.fill('#c-ini', 'ml 1'); await p.fill('#c-nip', '1234'); await p.click('[data-f=eleve] button'); await p.waitForSelector('[data-a=bloc]'); assert.equal(await p.locator('[data-v=def]').count(), 0);

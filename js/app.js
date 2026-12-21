@@ -72,17 +72,19 @@
       return `<div class="tete"><div><h1>Bonjour ${esc(e.ini)}</h1><p style="margin:6px 0 0"><span class="niveau">Niveau ${e.niveau}</span></p></div><button data-a="sortir">${S.prof ? ic('retour') + 'Espace enseignant' : ic('quitter') + 'Quitter'}</button></div>${S.prof ? '<p class="demo">Essai : vos réponses ne sont pas enregistrées.</p>' : ''}
       ${ms.map(m => `<section class="carte mission">${tuile('mission', 2)}<div><h2>Mission : ${esc(m.titre)}</h2>${m.msg ? `<p>${esc(m.msg)}</p>` : ''}
         <p class="doux">${m.echeance ? `À faire avant le ${date(m.echeance + 'T12:00')}` : 'À faire'}</p></div><button class="p" data-a="mission" data-v="${m.id}">${ic('jouer')}Commencer</button></section>`).join('')}
-      <h2>Mes savoirs</h2><div class="points">${savoirsDe(e.niveau).filter(v => propose(e.groupe, v, e.niveau) && qDe(v, e.niveau).length).map(v => { const p = C.progres(qDe(v, e.niveau), ts.filter(t => t.v === v && t.n === e.niveau));
-        return `<button data-a="bloc" data-v="${v}"><span class="titre">${tuileSavoir(v)}<b>${SAVOIRS[v].nom}</b></span><span class="ex">${SAVOIRS[v].n[e.niveau].ex || SAVOIRS[v].ex}</span><span class="barre"><i style="width:${p.p}%"></i></span><span class="doux">${avancement(p)}</span></button>`; }).join('') || '<p>Aucun savoir pour le moment. Demandez de l’aide en classe.</p>'}</div>`;
+      <h2>Choisissez un thème</h2><div class="points themes">${savoirsDe(e.niveau).filter(v => propose(e.groupe, v, e.niveau) && qDe(v, e.niveau).length).map(v =>
+        `<button data-a="bloc" data-v="${v}"><span class="titre">${tuileSavoir(v)}<b>${SAVOIRS[v].nom}</b></span><span class="ex">${SAVOIRS[v].n[e.niveau].ex || SAVOIRS[v].ex}</span></button>`).join('') || '<p>Aucun thème pour le moment. Demandez de l’aide en classe.</p>'}</div>`;
     },
 
+    /* Un thème : où j'en suis, quoi retenir, puis deux façons bien séparées de pratiquer (tout, ou une seule partie). */
     bloc: () => {
       const e = moi(), v = S.bloc, sv = SAVOIRS[v], ts = B.tentatives.filter(t => t.e === e.id && t.v === v && t.n === e.niveau), qs = qDe(v, e.niveau), p = C.progres(qs, ts), pts = pointsDe(v, e.niveau).filter(s => qs.some(q => q.s === s));
-      return `<div class="serie"><p><button data-a="accueil">${ic('retour')}Mes savoirs</button></p><h1>${tuileSavoir(v)}${sv.nom}</h1><p style="margin:6px 0 16px"><span class="niveau">Niveau ${e.niveau}</span></p>
-      <section class="carte grand"><h2>Ma progression</h2><p class="score">${p.p} %</p><div class="barre"><i style="width:${p.p}%"></i></div><p style="margin:10px 0 16px">${avancement(p)}</p><button data-a="jouer" data-v="">${ic('jouer')}${p.vu ? 'Continuer' : 'Commencer'}</button></section>
+      return `<div class="serie"><p><button data-a="accueil">${ic('retour')}Tous les thèmes</button></p><div class="tete"><h1>${tuileSavoir(v)}${sv.nom}</h1><span class="niveau">Niveau ${e.niveau}</span></div>
+      <section class="progres"><h2>Ma progression</h2><span>${avancement(p)}</span><div class="barre"><i style="width:${p.p}%"></i></div></section>
       <section class="carte"><h2>${tuile('exemple', 4)}À retenir</h2><ul class="retenir">${sv.n[e.niveau].r.map(r => `<li>${gras(r)}</li>`).join('')}</ul></section>
-      ${pts.length > 1 ? `<h2>S’exercer sur un point</h2><div class="points">${pts.map(s => { const q = C.progres(qs.filter(x => x.s === s), ts.filter(t => t.s === s));
-        return `<button data-a="jouer" data-v="${s}"><b>${POINTS[s].nom}</b><span class="barre"><i style="width:${q.p}%"></i></span><span class="doux">${avancement(q)}</span></button>`; }).join('')}</div>` : ''}</div>`;
+      <section class="carte grand"><h2>${ic('tout')}Pratiquer tout le thème</h2><p>Toutes les questions sont mélangées.</p><button data-a="jouer" data-v="">${ic('jouer')}${p.vu ? 'Continuer' : 'Commencer'}</button></section>
+      ${pts.length > 1 ? `<p class="ou">ou</p><section class="carte partie"><h2>${ic('partie')}Pratiquer une seule partie</h2><p>Choisissez une partie du thème.</p><div class="parties">${pts.map(s =>
+        `<button data-a="jouer" data-v="${s}">${ic('jouer')}<b>${POINTS[s].nom}</b><span class="doux">${avancement(C.progres(qs.filter(x => x.s === s), ts.filter(t => t.s === s)))}</span></button>`).join('')}</div></section>` : ''}</div>`;
     },
 
     serie: () => {
@@ -106,7 +108,7 @@
       const s = S.serie, r = s.res;
       return `<div class="serie"><h1>Série terminée</h1>${s.nb ? `<p class="score">${s.ok1} / ${s.nb}</p><p>bonnes réponses du premier coup</p>` : '<p>✓ Cartes terminées</p>'}
       <ul class="liste">${Object.keys(r).map(p => `<li>${r[p][0] === r[p][1] ? '✓' : '↻'} <b>${POINTS[p].nom}</b> : ${r[p][0]} / ${r[p][1]}</li>`).join('')}</ul>
-      <div class="rang" style="margin-top:18px">${s.savoir ? `<button class="p" data-a="retour">${ic('points')}Voir ma progression</button>` : ''}<button data-a="accueil">${ic('maison')}Mes savoirs</button></div></div>`;
+      <div class="rang" style="margin-top:18px">${s.savoir ? `<button class="p" data-a="retour">${ic('points')}Voir ma progression</button>` : ''}<button data-a="accueil">${ic('retour')}Tous les thèmes</button></div></div>`;
     },
 
     prof: () => `<div class="tete"><div class="rang"><h1>Espace enseignant</h1>${VERSION}</div><button data-a="sortir">${ic('quitter')}Quitter</button></div>${DEMO}

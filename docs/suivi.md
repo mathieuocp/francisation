@@ -4,6 +4,7 @@ Mis à jour le 21 décembre 2026.
 
 ## Versions
 
+- **0.14** (21 décembre 2026) : accueil de l'élève sans progression ; dans un thème, « Pratiquer tout le thème » et « Pratiquer une seule partie » séparés.
 - **0.13** (21 décembre 2026) : programme de 2015 au dépôt ; questions comparées avec le programme (35 textes corrigés, pages, intentions et types d'erreurs) ; 25 savoirs oubliés ajoutés à la liste à créer ; défauts trouvés par le testeur corrigés (essai de l'enseignante non enregistré, envoi en double, associations, moyennes, confirmations, clavier).
 - **0.12** (21 décembre 2026) : textes revus selon l'OQLF et le Système de design gouvernemental ; règles dans `docs/langue.md`.
 - **0.11** (21 décembre 2026) : accueil de l'enseignant par étapes, version à côté du titre avec les 10 dernières modifications, date de mise à jour en bas, boutons d'aide « i », icônes et couleurs.
@@ -12,7 +13,7 @@ Mis à jour le 21 décembre 2026.
 ## État
 
 - Prototype fonctionnel, données fictives dans le navigateur : 18 savoirs différents, 215 questions, non validées par les enseignants.
-- Élève : un bloc par savoir de son niveau, progression, « À retenir », séries, missions.
+- Élève : un thème par savoir de son niveau ; dans le thème : progression, « À retenir », séries, missions.
 - Enseignant : élèves, points difficiles (réussite par savoir, erreurs), missions, programme, banque, groupes.
 - Page d'essai privée du propriétaire : https://claude.ai/artifact/WBTqseKwMfvpa5qF98CbCF
 - `main` est la version en ligne : elle est mise à jour à chaque livraison. Branche de travail : `claude/festive-planck-wsn08i`.
@@ -27,6 +28,8 @@ Mis à jour le 21 décembre 2026.
 - PostgreSQL et serveur officiel plus tard ; méthode de remplacement d'ici là.
 - Interface inspirée de Wooflash et de Plume (espace enseignant).
 - À la connexion, l'élève voit les blocs de ses savoirs, entre dans un bloc, voit sa progression, puis s'exerce.
+- L'état d'achèvement se voit à l'intérieur du thème, jamais à l'accueil de l'élève. Les deux façons de pratiquer (tout, une partie) doivent être clairement séparées.
+- À l'écran, l'élève lit « thème » et « partie » ; l'enseignante lit « savoir » et « point », comme dans le programme.
 - Une interface permet de voir toute la matière et de choisir ce qui est proposé (onglet Programme).
 
 - Numéro de version : départ à 0.01, +0.01 pour une modification mineure, +0.1 pour une majeure.
