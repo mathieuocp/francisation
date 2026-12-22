@@ -4,6 +4,7 @@ Mis à jour le 22 décembre 2026.
 
 ## Versions
 
+- **0.66** (22 décembre 2026) : pratique du jour terminée : thème gris « Révisé aujourd'hui », puis « Thème suivant » ou « Pratiquer de nouveau » (accueil, liste des thèmes, thème, fin de série).
 - **0.56** (22 décembre 2026) : « À propos » : raison d'être réécrite sur un ton plus chaleureux, à la demande du propriétaire.
 - **0.55** (22 décembre 2026) : page « Guide » en bas de chaque écran : quatre étapes pour l'élève, une phrase par onglet pour l'enseignante, imprimable.
 - **0.45** (22 décembre 2026) : niveau 1 complet (sauf la phonétique), huit savoirs et 68 questions (alphabet et chiffres ; féminin des professions ; féminin des nationalités ; quoi, qu'est-ce que ; heure, date, abréviations ; moi, toi ; et ; ordre des mots) ; lexique du projet ; « Points difficiles » : un savoir par ligne.
@@ -35,6 +36,7 @@ Mis à jour le 22 décembre 2026.
 - Interface inspirée de Wooflash et de Plume (espace enseignant).
 - **Un seul chemin à l'accueil de l'élève** : trois catégories (« À réviser », « Nouveau », « Au choix ») et des cartes numérotées. Nouveau : missions à faire et prochain thème jamais pratiqué, calculés à partir des réponses. Jamais des missions et une liste de thèmes côte à côte. En entrant : faire le tout en haut ; en bas, choisir un seul thème ou une seule partie.
 - **Dire quoi faire** : chaque écran et chaque section porte une consigne en peu de mots. Une icône ou une couleur ne remplace pas la consigne.
+- **Pratique du jour terminée** (22 décembre 2026) : le dire en gris avec un crochet et des mots, puis proposer deux choix : passer à un autre thème ou pratiquer de nouveau. Rien n'est bloqué. Règle : pratiqué aujourd'hui et aucune question à revoir (`revu` dans `js/app.js`) ; remis à zéro chaque jour.
 - L'état d'achèvement se voit à l'intérieur du thème, jamais à l'accueil de l'élève. Les deux façons de pratiquer (tout, une partie) doivent être clairement séparées.
 - À l'écran, l'élève lit « thème » et « partie » ; l'enseignante lit « savoir » et « point », comme dans le programme.
 - Une interface permet de voir toute la matière et de choisir ce qui est proposé (onglet Programme).

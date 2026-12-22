@@ -14,7 +14,7 @@ const AIDE = {
   ajout: ['Ajouter un élève', 'Choisissez un code à 4 chiffres et donnez-le à l’élève. Un numéro s’ajoute aux initiales : ML1, ML2. Donnez aussi ce numéro et le code du groupe.'],
   groupe: ['Créer un groupe', 'Les élèves écrivent le code du groupe pour se connecter. Choisissez un code court, par exemple FRAN-2.'],
   fiche: ['Savoirs de l’élève', 'Ouvrez un savoir pour voir ses points. « Réussi » : 80 % ou plus du premier coup, avec au moins 3 réponses.'],
-  revision: ['Dates de révision', 'Une question réussie revient après 1 jour, puis 3, 7, 14, 30 et 60 jours. Une question ratée revient le lendemain. Une réussite avant la date prévue ne change pas la date. Le savoir porte la date de sa première question à revoir. L’élève voit cette date à la fin de chaque série.']
+  revision: ['Dates de révision', 'Une question réussie revient après 1 jour, puis 3, 7, 14, 30 et 60 jours. Une question ratée revient le lendemain. Une réussite avant la date prévue ne change pas la date. Le savoir porte la date de sa première question à revoir. L’élève voit cette date à la fin de chaque série. Un thème terminé est gris pour la journée. L’élève peut encore le pratiquer.']
 };
 /* Lexique du projet, source unique : [groupe, [[mot, sens, exemple]]]. Employer ces mots partout, à l'écran comme dans les échanges. */
 const LEXIQUE = [
@@ -63,6 +63,7 @@ const ETAPES = [
 ];
 /* Modifications du projet, la plus récente en premier : [version, date, texte]. La première donne la version et la date affichées ; l'écran montre les 10 premières. */
 const MODIFS = [
+  ['0.66', '2026-12-22', 'Élève : un thème terminé devient gris avec « Révisé aujourd’hui ». L’élève passe au thème suivant ou pratique de nouveau.'],
   ['0.56', '2026-12-22', 'Page « À propos » : raison d’être réécrite sur un ton plus chaleureux.'],
   ['0.55', '2026-12-22', 'Page « Guide », en bas de chaque écran : le trajet de l’élève en quatre étapes et le rôle de chaque onglet. Elle peut s’imprimer.'],
   ['0.45', '2026-12-22', 'Niveau 1 : huit nouveaux savoirs, dont l’alphabet, l’heure et la date, les professions et les nationalités.'],
