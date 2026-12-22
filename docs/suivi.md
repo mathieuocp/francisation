@@ -4,6 +4,7 @@ Mis à jour le 22 décembre 2026.
 
 ## Versions
 
+- **0.67** (22 décembre 2026) : « À propos » : raison d'être formulée de manière positive, à la demande du propriétaire : pratiquer, se rappeler, s'améliorer (plutôt qu'oublier).
 - **0.66** (22 décembre 2026) : pratique du jour terminée : thème gris « Révisé aujourd'hui », puis « Thème suivant » ou « Pratiquer de nouveau » (accueil, liste des thèmes, thème, fin de série).
 - **0.56** (22 décembre 2026) : « À propos » : raison d'être réécrite sur un ton plus chaleureux, à la demande du propriétaire.
 - **0.55** (22 décembre 2026) : page « Guide » en bas de chaque écran : quatre étapes pour l'élève, une phrase par onglet pour l'enseignante, imprimable.

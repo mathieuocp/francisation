@@ -63,6 +63,7 @@ const ETAPES = [
 ];
 /* Modifications du projet, la plus récente en premier : [version, date, texte]. La première donne la version et la date affichées ; l'écran montre les 10 premières. */
 const MODIFS = [
+  ['0.67', '2026-12-22', 'Page « À propos » : raison d’être formulée de manière positive. Accueil de l’élève : même ton.'],
   ['0.66', '2026-12-22', 'Élève : un thème terminé devient gris avec « Révisé aujourd’hui ». L’élève passe au thème suivant ou pratique de nouveau.'],
   ['0.56', '2026-12-22', 'Page « À propos » : raison d’être réécrite sur un ton plus chaleureux.'],
   ['0.55', '2026-12-22', 'Page « Guide », en bas de chaque écran : le trajet de l’élève en quatre étapes et le rôle de chaque onglet. Elle peut s’imprimer.'],
