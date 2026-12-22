@@ -33,8 +33,8 @@
   const aller = o => { Object.assign(S, o); return dessiner(); };
   const moi = () => B.eleves.find(x => x.id === S.eleve), qDe = (v, n) => actives().filter(q => q.v === v && q.n === n);
   /* Progression : une quantité en mots et une barre. « plus » : questions réussies gagnées pendant la série. */
-  const barreProg = (titre, p, plus = 0, bas = '') => `<section class="progres"><h2>${titre}</h2><span>${p.n && p.n === p.total ? ic('ok') + ' ' : ''}<b>${p.n}</b> question${p.n > 1 ? 's' : ''} réussie${p.n > 1 ? 's' : ''} sur ${p.total}</span><div class="barre"><i style="width:${p.p}%"></i></div>${plus > 0 ? `<p class="plus">${ic('ok')}<b>+ ${plus}</b> question${plus > 1 ? 's' : ''} réussie${plus > 1 ? 's' : ''} avec cette série</p>` : ''}${bas}</section>`;
-  const progresDe = (e, v) => C.progres(v ? qDe(v, e.niveau) : matiere(e).qs, B.tentatives.filter(t => t.e === e.id && t.n === e.niveau));
+  const barreProg = (titre, p, plus = 0, bas = '') => `<section class="progres"><h2>${titre}</h2><span>${p.n && p.n === p.total ? ic('ok') + ' ' : ''}<b>${p.n}</b> question${p.n > 1 ? 's' : ''} réussie${p.n > 1 ? 's' : ''} sur ${p.total}</span><div class="barre"><i style="width:${p.p}%"></i></div>${plus > 0 ? `<p class="plus">${ic('ok')}<b>+ ${plus}</b> ${plus > 1 ? 'nouvelles questions réussies' : 'nouvelle question réussie'}</p>` : ''}${bas}</section>`;
+  const progresDe = (e, v, pts = []) => C.progres(v ? qDe(v, e.niveau).filter(q => !pts.length || pts.includes(q.s)) : matiere(e).qs, B.tentatives.filter(t => t.e === e.id && t.n === e.niveau));
   const avancement = p => !p.total ? '' : !p.vu ? `${ic('jouer')} À commencer` : p.total && p.n === p.total ? `${ic('ok')} Tout est réussi` : `${ic('verifier')} <span aria-label="${p.n} réussies sur ${p.total}">${p.n} / ${p.total}</span>`;
   /* Répétition espacée : dates en toutes lettres (« demain, mardi 22 décembre »). */
   const enLettres = t => new Date(t).toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ');
@@ -172,10 +172,10 @@
 
     bilan: () => {
       const s = S.serie, e = moi(), r = s.res, { qs, ts } = matiere(e), rdv = C.rendezVous(s.savoir ? qs.filter(q => q.v === s.savoir && (!s.points.length || s.points.includes(q.s))) : qs, ts);
-      const fini = rdv && !rdv.nb && (!s.savoir || s.mission || revu(e, s.savoir)), apres = fini ? suite1(e, s.savoir) : '', prog = s.savoir ? `<button class="${fini ? 'lien' : 'p'}" data-a="retour">${ic('points')}Voir ma progression</button>` : '';
-      const pr = progresDe(e, s.savoir), plus = pr.n - s.avant;
+      const fini = rdv && !rdv.nb && (!s.savoir || s.mission || revu(e, s.savoir)), apres = fini ? suite1(e, s.savoir) : '', prog = s.savoir ? `<button class="${fini ? 'lien' : 'p'}" data-a="retour">${ic('points')}${s.mission ? 'Voir la mission' : fini ? 'Voir le thème' : 'Continuer le thème'}</button>` : '';
+      const pr = progresDe(e, s.savoir, s.mission ? s.points : []), plus = e.niveau === s.niveau ? s.plus : 0;
       return `<div class="serie"><h1>Série terminée</h1>${fini ? `<p><span class="neuf vu">${ic('ok')} Révisé aujourd’hui</span></p>` : ''}${s.nb ? `<p class="score">${s.ok1} / ${s.nb}</p><p>bonnes réponses du premier coup</p>` : '<p>✓ Cartes terminées</p>'}
-      ${pr.n ? barreProg(s.savoir ? `Ma progression : ${SAVOIRS[s.savoir].nom}` : `Ma progression, niveau ${e.niveau}`, pr, plus) : ''}
+      ${pr.n ? barreProg(s.mission ? 'Ma progression : mission' : s.savoir ? `Ma progression : ${SAVOIRS[s.savoir].nom}` : `Ma progression, niveau ${e.niveau}`, pr, plus) : ''}
       <ul class="liste">${Object.keys(r).map(p => `<li>${r[p][0] === r[p][1] ? '✓' : '↻'} <b>${POINTS[p].nom}</b> : ${r[p][0]} / ${r[p][1]}${r[p][0] === r[p][1] ? '' : rdv && !rdv.nb ? ', à revoir demain' : ', à pratiquer encore'}</li>`).join('')}</ul>
       ${rdv ? `<section class="carte mission rdv">${tuile('agenda', 1)}<div><h2>${rdv.nb ? 'Encore à réviser aujourd’hui' : 'Votre prochaine révision'}</h2>${rdv.nb ? '<p>Continuez maintenant ou plus tard.</p>' : `<p class="jour">${jourRdv(rdv.du)}</p><p>Notez cette date. Revenez ce jour-là.</p>`}</div>${rdv.nb ? `<button data-a="${s.savoir ? 'encore' : 'reviser'}" data-v="">${ic('jouer')}Continuer</button>` : ''}</section>` : ''}
       ${fini ? `<p class="guide" style="margin-top:18px">${quoiFaire(apres)}</p>` : ''}<div class="rang" style="margin-top:18px">${fini ? `${apres}<button data-a="${s.savoir ? 'encore' : 'reprendre'}">${ic('revoir')}Pratiquer de nouveau</button>` : prog}<button ${(fini ? apres : s.savoir) ? '' : 'class="p"'} data-a="accueil">${ic('maison')}Accueil</button>${fini ? prog : ''}</div></div>`;
@@ -297,7 +297,7 @@
     await lire(); const e = B.eleves.find(x => x.id === S.eleve);
     const { qs, ts } = matiere(e), file = revoir === 'jour' ? C.serie(qs.filter(q => ts.some(t => t.q === q.id && auj(t.d))), ts, { niveau: e.niveau }) : revoir ? C.revision(qs, ts) : C.serie(savoir ? actives() : matiere(e).qs, B.tentatives.filter(t => t.e === e.id), { niveau: e.niveau, savoir, points, nb });
     if (!file.length) { annoncer('Aucune question disponible.'); return aller({ vue: 'eleve', avis: 'Cet exercice n’est plus disponible.' }); }
-    if (savoir) S.bloc = savoir; S.serie = { avant: progresDe(e, savoir).n, file, savoir, points, ici: S.vue, k: 0, niveau: e.niveau, mission, nb: 0, ok1: 0, res: {}, reprises: {} }; preparer(); aller({ vue: 'serie' });
+    if (savoir) S.bloc = savoir; S.serie = { plus: 0, file, savoir, points, ici: S.vue, k: 0, niveau: e.niveau, mission, nb: 0, ok1: 0, res: {}, reprises: {} }; preparer(); aller({ vue: 'serie' });
   }
   function preparer() {
     const s = S.serie, q = s.file[s.k]; Object.assign(s, { rep: null, verso: false, exemple: false, t0: Date.now(), fini: false });
@@ -309,6 +309,7 @@
     const s = S.serie, q = s.file[s.k]; if (s.rep) return; s.rep = { texte, ok };
     if (q.id in s.reprises) { if (ok) await ecrire.reprise(s.reprises[q.id]); }
     else {
+      if (ok && !B.tentatives.some(t => t.e === S.eleve && t.q === q.id && t.ok1)) s.plus++;
       const id = await ecrire.tentative({ e: S.eleve, q: q.id, n: q.n, v: q.v, s: q.s, dur: duree(), ok1: ok, ok: ok || q.t === 'assoc', ...(err ? { err } : {}) });
       s.nb++; if (ok) s.ok1++; const r = s.res[q.s] ||= [0, 0]; r[1]++; if (ok) r[0]++;
       if (!ok && q.t !== 'assoc') { s.reprises[q.id] = id; s.file.push(q); }

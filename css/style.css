@@ -145,3 +145,4 @@ dialog>.tete{align-items:center;flex-wrap:nowrap}#apropos h1{font-size:24px;line
 .neuf.vu{display:inline-block;margin:8px 0 4px;font-size:16px}
 /* Progression : ce que la série vient d'ajouter */
 .progres .plus{grid-column:1/-1;margin:0;color:var(--acc)}.progres .plus .ic{margin-right:8px}.score+p+.progres{margin-top:18px}@media(max-width:520px){.progres{grid-template-columns:1fr}}
+.liste+.rdv{margin-top:18px}
