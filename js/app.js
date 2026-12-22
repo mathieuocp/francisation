@@ -32,6 +32,9 @@
   }
   const aller = o => { Object.assign(S, o); return dessiner(); };
   const moi = () => B.eleves.find(x => x.id === S.eleve), qDe = (v, n) => actives().filter(q => q.v === v && q.n === n);
+  /* Progression : une quantité en mots et une barre. « plus » : questions réussies gagnées pendant la série. */
+  const barreProg = (titre, p, plus = 0, bas = '') => `<section class="progres"><h2>${titre}</h2><span>${p.n && p.n === p.total ? ic('ok') + ' ' : ''}<b>${p.n}</b> question${p.n > 1 ? 's' : ''} réussie${p.n > 1 ? 's' : ''} sur ${p.total}</span><div class="barre"><i style="width:${p.p}%"></i></div>${plus > 0 ? `<p class="plus">${ic('ok')}<b>+ ${plus}</b> question${plus > 1 ? 's' : ''} réussie${plus > 1 ? 's' : ''} avec cette série</p>` : ''}${bas}</section>`;
+  const progresDe = (e, v) => C.progres(v ? qDe(v, e.niveau) : matiere(e).qs, B.tentatives.filter(t => t.e === e.id && t.n === e.niveau));
   const avancement = p => !p.total ? '' : !p.vu ? `${ic('jouer')} À commencer` : p.total && p.n === p.total ? `${ic('ok')} Tout est réussi` : `${ic('verifier')} <span aria-label="${p.n} réussies sur ${p.total}">${p.n} / ${p.total}</span>`;
   /* Répétition espacée : dates en toutes lettres (« demain, mardi 22 décembre »). */
   const enLettres = t => new Date(t).toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ');
@@ -115,12 +118,13 @@
 
     /* Accueil : un seul chemin, des cartes numérotées à faire dans l'ordre. Les thèmes sont à l'intérieur (vue « niveau »). */
     eleve: () => {
-      const e = moi(), { qs, ts } = matiere(e), rdv = C.rendezVous(qs, ts), nbRev = C.revision(qs, ts).length, n = nbThemes(e), neufs = themesDe(e).filter(v => estNeuf(e, v)), fini = rdv && !rdv.nb && seriesAuj(e).length > 0;
+      const e = moi(), { qs, ts } = matiere(e), rdv = C.rendezVous(qs, ts), nbRev = C.revision(qs, ts).length, n = nbThemes(e), neufs = themesDe(e).filter(v => estNeuf(e, v)), fini = rdv && !rdv.nb && seriesAuj(e).length > 0, pn = progresDe(e);
       const ms = missionsDe(e);
       /* Trois catégories, dans l'ordre : réviser, découvrir, pratiquer librement. Les numéros se suivent. */
       const groupes = [['agenda', fini ? 'Révision' : 'À réviser', rdv?.nb ? [['agenda', 1, 'Questions à revoir', `${nbRev} question${nbRev > 1 ? 's' : ''} pour vous améliorer.`, `data-a="reviser"`, 'Réviser']] : fini ? [['ok', 0, 'C’est fait pour aujourd’hui', 'Continuez avec le numéro 1 ou pratiquez de nouveau.', `data-a="reprendre"`, 'Pratiquer de nouveau', true]] : []], ['nouveau', 'Nouveau', [...ms.map(m => ['mission', 2, `Mission : ${esc(m.titre)}`, `${m.msg ? esc(m.msg) + '<br>' : ''}${m.echeance ? echeance(m) : 'Votre enseignante ou enseignant vous donne cet exercice.'}`, `data-a="ouvrirMission" data-v="${m.id}"`, 'Ouvrir la mission']),
         ...neufs.slice(0, 1).map(v => [v, FAMILLE[v], `Nouveau thème : ${SAVOIRS[v].nom}`, SAVOIRS[v].n[e.niveau].ex || SAVOIRS[v].ex, `data-a="bloc" data-v="${v}"`, 'Ouvrir le thème'])]], ['partie', 'Au choix', n ? [['tout', 0, `Pratiquer le niveau ${e.niveau}`, `Il y a ${n} thème${n > 1 ? 's' : ''}. Choisissez un thème.`, `data-a="niveau"`, 'Voir les thèmes']] : []]].filter(g => g[2].length); let k = 0;
       return `<div class="tete"><div><h1>Bonjour ${esc(e.ini)}</h1><p style="margin:6px 0 0"><span class="niveau">Niveau ${e.niveau}</span></p></div><button data-a="sortir">${S.prof ? ic('retour') + 'Espace enseignant' : ic('quitter') + 'Quitter'}</button></div>${S.prof ? '<p class="demo">Essai : vos réponses ne sont pas enregistrées.</p>' : ''}${S.avis ? `<p class="retour" role="status">${esc(S.avis)}</p>` : ''}
+      ${pn.n ? barreProg(`Ma progression, niveau ${e.niveau}`, pn) : ''}
       ${groupes.length ? `${!fini && groupes.flatMap(g => g[2]).length > 1 ? '<p class="guide">Commencez par le numéro 1.</p>' : ''}${groupes.map(([gi, titre, cartes]) => `<section class="cat"><h2>${ic(gi)}${titre}</h2><ol class="afaire">${cartes.map(([i, c, t, d, a, b, fait]) => `<li class="carte ${fait ? 'fait' : k ? '' : 'un'}"><span class="no">${fait ? '' : k + 1}</span>${tuile(i, c)}<div class="quoi"><h3>${t}</h3><p>${d}</p></div><button class="${fait || k++ ? '' : 'p'}" ${a}>${ic(fait ? 'revoir' : 'jouer')}${b}</button></li>`).join('')}</ol></section>`).join('')}` : '<p>Aucun exercice pour le moment. Demandez de l’aide en classe.</p>'}
       ${rdv ? `<section class="dates-bas"><p>${ic('agenda')}${rdv.nb ? 'Quand réviser? Regardez vos dates.' : `<b>Prochaine révision : ${jourRdv(rdv.du).replace(/^./, c => c.toLowerCase())}</b>`}</p><button data-a="agenda">${ic('agenda')}Mes dates</button></section>` : ''}`;
     },
@@ -142,7 +146,7 @@
     bloc: () => {
       const e = moi(), v = S.bloc, sv = SAVOIRS[v], m = B.missions.find(x => x.id === S.mi), dans = s => !m?.points.length || m.points.includes(s), ts = B.tentatives.filter(t => t.e === e.id && t.v === v && t.n === e.niveau && dans(t.s)), qs = qDe(v, e.niveau).filter(q => dans(q.s)), fait = m && B.series.some(s => s.e === e.id && s.m === m.id), nb = C.serie(qs, ts, { niveau: e.niveau, nb: m ? m.nb : 10 }).length, p = C.progres(qs, ts), rdv = propose(e.groupe, v, e.niveau) && C.rendezVous(qs, ts), pts = pointsDe(v, e.niveau).filter(s => qs.some(q => q.s === s)), termine = m ? fait : revu(e, v), apres = termine ? suite1(e, v) : '';
       return `<div class="serie"><p>${m ? `<button data-a="accueil">${ic('maison')}Accueil</button>` : `<button data-a="niveau">${ic('retour')}Tous les thèmes</button>`}</p><div class="tete"><h1>${m ? tuile('mission', 2) + 'Mission : ' + esc(m.titre) : tuileSavoir(v) + sv.nom}</h1><span class="niveau">Niveau ${e.niveau}</span></div>${m && !fait && (m.msg || m.echeance) ? `<p>${esc(m.msg)} ${m.echeance ? echeance(m) + '.' : ''}</p>` : ''}
-      <section class="progres"><h2>Ma progression</h2><span>${avancement(p)}</span><div class="barre"><i style="width:${p.p}%"></i></div>${rdv ? `<p class="prochain">${ic('agenda')}<span>Dernière fois : ${enLettres(rdv.der)}<br><b>${rdv.nb ? 'À réviser aujourd’hui' : `Prochaine fois : ${enLettres(rdv.du)}`}</b></span></p>` : ''}</section>
+      ${barreProg('Ma progression', p, 0, rdv ? `<p class="prochain">${ic('agenda')}<span>Dernière fois : ${enLettres(rdv.der)}<br><b>${rdv.nb ? 'À réviser aujourd’hui' : `Prochaine fois : ${enLettres(rdv.du)}`}</b></span></p>` : '')}
       <section class="carte"><h2>${tuile('exemple', 4)}À retenir</h2><p>Lisez d’abord.</p><ul class="retenir">${sv.n[e.niveau].r.map(r => `<li>${gras(r)}</li>`).join('')}</ul></section>
       ${termine ? `<section class="carte fait"><h2>${tuile('ok', 0)}${m ? 'Mission terminée' : 'Révisé aujourd’hui'}</h2><p>${quoiFaire(apres)}</p><div class="rang">${apres}<button data-a="jouer" data-v="">${ic('revoir')}${m ? 'Refaire la mission' : 'Pratiquer de nouveau'}</button></div></section>` : `<section class="carte grand"><h2>${ic('tout')}${m ? 'Faire toute la mission' : 'Pratiquer tout le thème'}</h2><p>Répondez à ${nb} question${nb > 1 ? 's mélangées' : ''}.</p><button data-a="jouer" data-v="">${ic('jouer')}${p.vu && !m ? 'Continuer' : 'Commencer'}</button></section>`}
       ${pts.length > 1 ? `<p class="ou">ou</p><section class="carte partie"><h2>${ic('partie')}Pratiquer une seule partie</h2><p>${m ? 'Voici les parties de la mission.' : 'Voici les parties du thème.'} Choisissez une partie.</p><div class="parties">${pts.map(s =>
@@ -169,7 +173,9 @@
     bilan: () => {
       const s = S.serie, e = moi(), r = s.res, { qs, ts } = matiere(e), rdv = C.rendezVous(s.savoir ? qs.filter(q => q.v === s.savoir && (!s.points.length || s.points.includes(q.s))) : qs, ts);
       const fini = rdv && !rdv.nb && (!s.savoir || s.mission || revu(e, s.savoir)), apres = fini ? suite1(e, s.savoir) : '', prog = s.savoir ? `<button class="${fini ? 'lien' : 'p'}" data-a="retour">${ic('points')}Voir ma progression</button>` : '';
+      const pr = progresDe(e, s.savoir), plus = pr.n - s.avant;
       return `<div class="serie"><h1>Série terminée</h1>${fini ? `<p><span class="neuf vu">${ic('ok')} Révisé aujourd’hui</span></p>` : ''}${s.nb ? `<p class="score">${s.ok1} / ${s.nb}</p><p>bonnes réponses du premier coup</p>` : '<p>✓ Cartes terminées</p>'}
+      ${pr.n ? barreProg(s.savoir ? `Ma progression : ${SAVOIRS[s.savoir].nom}` : `Ma progression, niveau ${e.niveau}`, pr, plus) : ''}
       <ul class="liste">${Object.keys(r).map(p => `<li>${r[p][0] === r[p][1] ? '✓' : '↻'} <b>${POINTS[p].nom}</b> : ${r[p][0]} / ${r[p][1]}${r[p][0] === r[p][1] ? '' : rdv && !rdv.nb ? ', à revoir demain' : ', à pratiquer encore'}</li>`).join('')}</ul>
       ${rdv ? `<section class="carte mission rdv">${tuile('agenda', 1)}<div><h2>${rdv.nb ? 'Encore à réviser aujourd’hui' : 'Votre prochaine révision'}</h2>${rdv.nb ? '<p>Continuez maintenant ou plus tard.</p>' : `<p class="jour">${jourRdv(rdv.du)}</p><p>Notez cette date. Revenez ce jour-là.</p>`}</div>${rdv.nb ? `<button data-a="${s.savoir ? 'encore' : 'reviser'}" data-v="">${ic('jouer')}Continuer</button>` : ''}</section>` : ''}
       ${fini ? `<p class="guide" style="margin-top:18px">${quoiFaire(apres)}</p>` : ''}<div class="rang" style="margin-top:18px">${fini ? `${apres}<button data-a="${s.savoir ? 'encore' : 'reprendre'}">${ic('revoir')}Pratiquer de nouveau</button>` : prog}<button ${(fini ? apres : s.savoir) ? '' : 'class="p"'} data-a="accueil">${ic('maison')}Accueil</button>${fini ? prog : ''}</div></div>`;
@@ -291,7 +297,7 @@
     await lire(); const e = B.eleves.find(x => x.id === S.eleve);
     const { qs, ts } = matiere(e), file = revoir === 'jour' ? C.serie(qs.filter(q => ts.some(t => t.q === q.id && auj(t.d))), ts, { niveau: e.niveau }) : revoir ? C.revision(qs, ts) : C.serie(savoir ? actives() : matiere(e).qs, B.tentatives.filter(t => t.e === e.id), { niveau: e.niveau, savoir, points, nb });
     if (!file.length) { annoncer('Aucune question disponible.'); return aller({ vue: 'eleve', avis: 'Cet exercice n’est plus disponible.' }); }
-    if (savoir) S.bloc = savoir; S.serie = { file, savoir, points, ici: S.vue, k: 0, niveau: e.niveau, mission, nb: 0, ok1: 0, res: {}, reprises: {} }; preparer(); aller({ vue: 'serie' });
+    if (savoir) S.bloc = savoir; S.serie = { avant: progresDe(e, savoir).n, file, savoir, points, ici: S.vue, k: 0, niveau: e.niveau, mission, nb: 0, ok1: 0, res: {}, reprises: {} }; preparer(); aller({ vue: 'serie' });
   }
   function preparer() {
     const s = S.serie, q = s.file[s.k]; Object.assign(s, { rep: null, verso: false, exemple: false, t0: Date.now(), fini: false });

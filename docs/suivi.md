@@ -4,6 +4,7 @@ Mis à jour le 22 décembre 2026.
 
 ## Versions
 
+- **0.77** (22 décembre 2026) : progression pour encourager l'élève, à la demande du propriétaire : questions réussies sur le total, à l'accueil (tout le niveau) et à la fin d'une série (thème ou niveau, avec le gain). Quantité plutôt que pourcentage, plus facile à comprendre. Une question réussie du premier coup une fois reste comptée : la barre ne recule jamais. Remplace la décision de la version 0.14 pour l'accueil ; la liste des thèmes reste sans progression.
 - **0.67** (22 décembre 2026) : « À propos » : raison d'être formulée de manière positive, à la demande du propriétaire : pratiquer, se rappeler, s'améliorer (plutôt qu'oublier).
 - **0.66** (22 décembre 2026) : pratique du jour terminée : thème gris « Révisé aujourd'hui », puis « Thème suivant » ou « Pratiquer de nouveau » (accueil, liste des thèmes, thème, fin de série).
 - **0.56** (22 décembre 2026) : « À propos » : raison d'être réécrite sur un ton plus chaleureux, à la demande du propriétaire.

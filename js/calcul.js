@@ -65,8 +65,8 @@ const C = (() => {
   }
   /* Progression de l'élève : questions dont la dernière réponse est bonne du premier coup (cartes exclues). */
   function progres(questions, ts) {
-    const der = {}; for (const t of ts) if (!der[t.q] || der[t.q].d < t.d) der[t.q] = t;
-    const l = questions.filter(q => q.t !== 'carte'), n = l.filter(q => der[q.id]?.ok1).length;
+    /* Une question réussie une fois reste comptée : la progression ne recule jamais. Les erreurs reviennent par les dates de révision. */
+    const ok = new Set(ts.filter(t => t.ok1).map(t => t.q)), l = questions.filter(q => q.t !== 'carte'), n = l.filter(q => ok.has(q.id)).length;
     return { n, total: l.length, p: pct(n, l.length) ?? 0, vu: ts.length > 0 };
   }
   function erreurs(ts) {
