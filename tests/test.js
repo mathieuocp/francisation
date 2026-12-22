@@ -23,6 +23,10 @@ assert(C.corriger({ r: ['lave-toi'], er: {} }, ' Lave‑toi! ').ok);
 assert.equal(C.maitrise([{ ok1: true, d: 1 }]).etat, 'peu');
 for (const n of [1, 2, 3, 4]) { const s = C.serie(QUESTIONS, [], { niveau: n }); assert(s.length === 10 && s.every(q => q.n === n)); }
 
+/* Association : colonnes complètes, jamais une réponse en face de son mot. */
+for (const q of QUESTIONS.filter(q => q.p)) for (let i = 0; i < 100; i++) { const { g, dr } = C.colonnes(q.p.length), tri = x => x.slice().sort((a, b) => a - b), tous = q.p.map((_, k) => k); assert.deepEqual([tri(g), tri(dr)], [tous, tous]); assert(g.every((x, k) => x !== dr[k]), 'réponse en face : ' + q.id); }
+assert(new Set(Array.from({ length: 200 }, () => C.colonnes(4).dr.join())).size > 12, 'ordre varié');
+
 /* Répétition espacée : 1, 3, 7… jours ; une erreur ramène au lendemain ; trop tôt, la date ne bouge pas. */
 {
   const J = n => new Date(2026, 11, 20 + n, 14).getTime(), r = (...l) => { const x = C.rappels(l.map(([n, ok1]) => ({ q: 'a', d: J(n), ok1 }))).a; return Math.round((x.du - C.jour(J(0))) / 864e5); };

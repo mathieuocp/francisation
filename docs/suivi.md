@@ -1,9 +1,10 @@
 # Suivi du projet
 
-Mis à jour le 21 décembre 2026.
+Mis à jour le 22 décembre 2026.
 
 ## Versions
 
+- **0.35** (22 décembre 2026) : associations : la réponse n'est jamais en face de son mot (signalé par le propriétaire sur iPhone, Safari).
 - **0.34** (21 décembre 2026) : répétition espacée : date de retour de chaque question, « À réviser aujourd'hui », « Mes dates », prochaine date à la fin de chaque série, retards visibles pour l'enseignante ; page « À propos » ; accueil de l'élève en cartes numérotées, thèmes et parties à l'intérieur, consigne courte dans chaque section.
 - **0.24** (21 décembre 2026) : niveau 1, cinq savoirs et 42 questions (poser une question ; où, d'où, comment, combien ; c'est ; les nombres ; je, tu, il, elle, vous) ; pays d'origine des élèves ; impératif du niveau 3 simplifié ; écoute des réponses à l'imparfait, niveau 3.
 - **0.14** (21 décembre 2026) : accueil de l'élève sans progression ; dans un thème, « Pratiquer tout le thème » et « Pratiquer une seule partie » séparés.

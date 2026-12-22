@@ -25,6 +25,7 @@ const ETAPES = [
 ];
 /* Modifications du projet, la plus récente en premier : [version, date, texte]. La première donne la version et la date affichées ; l'écran montre les 10 premières. */
 const MODIFS = [
+  ['0.35', '2026-12-22', 'Associations : la bonne réponse n’est plus jamais placée en face du mot.'],
   ['0.34', '2026-12-21', 'Accueil de l’élève refait : « À réviser », « Nouveau » et « Au choix », avec des cartes numérotées à faire dans l’ordre.'],
   ['0.34', '2026-12-21', 'Mission : toute la mission en haut, ses parties en dessous. Une courte consigne dans chaque section.'],
   ['0.34', '2026-12-21', 'Page « À propos », en bas de l’écran : raison d’être, programme, principes, vérification humaine, limites et références.'],

@@ -15,6 +15,12 @@ const C = (() => {
   }
   const errAssoc = q => q.e || (q.s === 'tuvous' ? 'tuvous' : 'sens');
   const melange = (t, h = Math.random) => { t = t.slice(); for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(h() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; };
+  /* Association : deux colonnes mélangées, sans jamais placer une réponse en face de son mot. */
+  function colonnes(n) {
+    const g = melange([...Array(n).keys()]); let dr;
+    do dr = melange(g); while (n > 1 && dr.some((x, i) => x === g[i]));
+    return { g, dr };
+  }
   /* Répétition espacée (docs/memorisation.md). Chaque question a sa date de retour, calculée à partir des réponses déjà enregistrées.
      Réussie à la date prévue ou après : délai suivant. Ratée : retour au premier délai. Réussie avant la date : rien ne change. */
   const DELAIS = [1, 3, 7, 14, 30, 60]; /* jours */
@@ -67,6 +73,6 @@ const C = (() => {
     const o = {}; for (const t of ts) if (t.err) { const k = o[t.err] ||= { code: t.err, nb: 0, el: new Set() }; k.nb++; k.el.add(t.e); }
     return Object.values(o).sort((a, b) => b.nb - a.nb).map(k => ({ ...k, el: [...k.el] }));
   }
-  return { DELAIS, jour, plus, rappels, rendezVous, revision, errAssoc, SEUIL, MIN, FENETRE, corriger, melange, serie, stat, maitrise, progres, erreurs, pct };
+  return { colonnes, DELAIS, jour, plus, rappels, rendezVous, revision, errAssoc, SEUIL, MIN, FENETRE, corriger, melange, serie, stat, maitrise, progres, erreurs, pct };
 })();
 if (typeof module !== 'undefined') module.exports = C;

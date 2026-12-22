@@ -268,7 +268,7 @@
   }
   function preparer() {
     const s = S.serie, q = s.file[s.k]; Object.assign(s, { rep: null, verso: false, exemple: false, t0: Date.now(), fini: false });
-    if (q.t === 'assoc') Object.assign(s, { g: C.melange(q.p.map((_, i) => i)), dr: C.melange(q.p.map((_, i) => i)), faits: [], sel: null, selD: null, rate: null, fautes: 0 });
+    if (q.t === 'assoc') Object.assign(s, { ...C.colonnes(q.p.length), faits: [], sel: null, selD: null, rate: null, fautes: 0 });
     else if (q.m) s.opts = C.melange([q.b, ...q.m.map(m => m[0])]);
   }
   const duree = () => Math.min(300, Math.round((Date.now() - S.serie.t0) / 1000));
