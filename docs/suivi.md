@@ -4,6 +4,7 @@ Mis à jour le 22 décembre 2026.
 
 ## Versions
 
+- **0.56** (22 décembre 2026) : « À propos » : raison d'être réécrite sur un ton plus chaleureux, à la demande du propriétaire.
 - **0.55** (22 décembre 2026) : page « Guide » en bas de chaque écran : quatre étapes pour l'élève, une phrase par onglet pour l'enseignante, imprimable.
 - **0.45** (22 décembre 2026) : niveau 1 complet (sauf la phonétique), huit savoirs et 68 questions (alphabet et chiffres ; féminin des professions ; féminin des nationalités ; quoi, qu'est-ce que ; heure, date, abréviations ; moi, toi ; et ; ordre des mots) ; lexique du projet ; « Points difficiles » : un savoir par ligne.
 - **0.35** (22 décembre 2026) : associations : la réponse n'est jamais en face de son mot (signalé par le propriétaire sur iPhone, Safari).

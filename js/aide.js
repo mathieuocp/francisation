@@ -63,6 +63,7 @@ const ETAPES = [
 ];
 /* Modifications du projet, la plus récente en premier : [version, date, texte]. La première donne la version et la date affichées ; l'écran montre les 10 premières. */
 const MODIFS = [
+  ['0.56', '2026-12-22', 'Page « À propos » : raison d’être réécrite sur un ton plus chaleureux.'],
   ['0.55', '2026-12-22', 'Page « Guide », en bas de chaque écran : le trajet de l’élève en quatre étapes et le rôle de chaque onglet. Elle peut s’imprimer.'],
   ['0.45', '2026-12-22', 'Niveau 1 : huit nouveaux savoirs, dont l’alphabet, l’heure et la date, les professions et les nationalités.'],
   ['0.45', '2026-12-22', 'Lexique, en bas de l’accueil enseignant : le sens de chaque mot de la plateforme.'],
