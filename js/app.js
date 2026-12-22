@@ -41,12 +41,20 @@
   const etatRdv = r => !r ? '—' : C.jour(r.du) < C.jour(Date.now()) ? `À réviser depuis le ${date(r.du)}` : r.nb ? 'Aujourd’hui' : date(r.du);
   const echeance = m => !m.echeance ? '' : m.echeance < D.jourLocal(Date.now()) ? `À faire maintenant. Date prévue : ${enLettres(m.echeance + 'T12:00')}` : `À faire avant le ${enLettres(m.echeance + 'T12:00')}`;
   const themesDe = e => savoirsDe(e.niveau).filter(v => propose(e.groupe, v, e.niveau) && qDe(v, e.niveau).length), nbThemes = e => themesDe(e).length, estNeuf = (e, v) => !B.tentatives.some(t => t.e === e.id && t.n === e.niveau && t.v === v);
-  /* Fait aujourd'hui : pratiqué aujourd'hui et plus rien à revoir. Un nouveau thème arrêté en chemin ne compte pas. */
-  const auj = t => C.jour(t) === C.jour(Date.now()), serieAuj = (e, v) => B.series.some(s => s.e === e.id && auj(s.d) && (!v || s.v === v));
-  const revu = (e, v) => { const { qs, ts } = matiere(e), l = ts.filter(t => t.v === v), r = C.rendezVous(qs.filter(q => q.v === v), l); return !!r && !r.nb && auj(r.der) && (serieAuj(e, v) || l.some(t => !auj(t.d))); };
-  /* Thème à proposer ensuite : à revoir, sinon jamais pratiqué, sinon le premier qui n'est pas fait aujourd'hui. */
-  const suivant = (e, v) => { const l = themesDe(e).filter(x => x !== v && !revu(e, x)), { qs, ts } = matiere(e); return l.find(x => C.rendezVous(qs.filter(q => q.v === x), ts)?.nb) || l.find(x => estNeuf(e, x)) || l[0]; };
-  const btSuivant = (e, v) => { const x = suivant(e, v); return x ? `<button class="p" data-a="bloc" data-v="${x}">${ic('jouer')}Thème suivant : ${SAVOIRS[x].nom}</button>` : ''; };
+  /* Fait aujourd'hui : plus rien à revoir, et soit toutes les parties terminées aujourd'hui, soit des questions qui étaient dues aujourd'hui. Une série arrêtée ou une seule partie ne suffit pas. */
+  const auj = t => C.jour(t) === C.jour(Date.now()), seriesAuj = e => B.series.filter(s => s.e === e.id && auj(s.d));
+  const revu = (e, v) => {
+    const { qs, ts } = matiere(e), q = qs.filter(x => x.v === v), r = C.rendezVous(q, ts); if (!r || r.nb || !auj(r.der)) return false;
+    const tous = [...new Set(q.map(x => x.s))], faits = seriesAuj(e).filter(s => s.v === v).flatMap(s => s.p?.length ? s.p : tous);
+    return tous.every(p => faits.includes(p)) || C.rendezVous(q, ts.filter(t => !auj(t.d)))?.nb > 0;
+  };
+  const missionsDe = e => B.missions.filter(m => m.groupe === e.groupe && (!m.eleves.length || m.eleves.includes(e.id)) && possible(m, e.niveau) && !B.series.some(s => s.e === e.id && s.m === m.id)).sort((a, b) => (a.echeance || '9').localeCompare(b.echeance || '9'));
+  /* La suite, dans le même ordre que l'accueil : thème à revoir, mission, thème jamais pratiqué, puis un thème pas encore fait aujourd'hui. */
+  const suite1 = (e, v) => {
+    const l = themesDe(e).filter(x => x !== v && !revu(e, x)), { qs, ts } = matiere(e), du = l.find(x => C.rendezVous(qs.filter(q => q.v === x), ts)?.nb), m = missionsDe(e)[0], x = du || l.find(y => estNeuf(e, y)) || l[0];
+    return m && !du ? `<button class="p" data-a="ouvrirMission" data-v="${m.id}">${ic('mission')}Mission : ${esc(m.titre)}</button>` : x ? `<button class="p" data-a="bloc" data-v="${x}">${ic('jouer')}Thème suivant : ${SAVOIRS[x].nom}</button>` : '';
+  };
+  const quoiFaire = bt => bt ? 'Continuez ou pratiquez de nouveau.' : 'Tous les thèmes sont faits. Revenez à la prochaine date.';
   const propose = (g, v, n) => !B.masques.includes([g, v, n].join('|'));
   /* Une mission reste possible s'il reste au moins une question active à ce niveau. */
   const possible = (m, n) => !m.savoir || qDe(m.savoir, n).some(q => !m.points.length || m.points.includes(q.s));
@@ -107,10 +115,10 @@
 
     /* Accueil : un seul chemin, des cartes numérotées à faire dans l'ordre. Les thèmes sont à l'intérieur (vue « niveau »). */
     eleve: () => {
-      const e = moi(), { qs, ts } = matiere(e), rdv = C.rendezVous(qs, ts), nbRev = C.revision(qs, ts).length, n = nbThemes(e), neufs = themesDe(e).filter(v => estNeuf(e, v)), fini = rdv && !rdv.nb && serieAuj(e);
-      const ms = B.missions.filter(m => m.groupe === e.groupe && (!m.eleves.length || m.eleves.includes(e.id)) && possible(m, e.niveau) && !B.series.some(s => s.e === e.id && s.m === m.id)).sort((a, b) => (a.echeance || '9').localeCompare(b.echeance || '9'));
+      const e = moi(), { qs, ts } = matiere(e), rdv = C.rendezVous(qs, ts), nbRev = C.revision(qs, ts).length, n = nbThemes(e), neufs = themesDe(e).filter(v => estNeuf(e, v)), fini = rdv && !rdv.nb && seriesAuj(e).length > 0;
+      const ms = missionsDe(e);
       /* Trois catégories, dans l'ordre : réviser, découvrir, pratiquer librement. Les numéros se suivent. */
-      const groupes = [['agenda', 'À réviser', rdv?.nb ? [['agenda', 1, 'Questions à revoir', `${nbRev} question${nbRev > 1 ? 's' : ''} pour ne pas oublier.`, `data-a="reviser"`, 'Réviser']] : fini ? [['ok', 0, 'C’est fait pour aujourd’hui', 'Continuez avec le numéro 1 ou pratiquez de nouveau.', `data-a="reprendre"`, 'Pratiquer de nouveau', true]] : []], ['nouveau', 'Nouveau', [...ms.map(m => ['mission', 2, `Mission : ${esc(m.titre)}`, `${m.msg ? esc(m.msg) + '<br>' : ''}${m.echeance ? echeance(m) : 'Votre enseignante ou enseignant vous donne cet exercice.'}`, `data-a="ouvrirMission" data-v="${m.id}"`, 'Ouvrir la mission']),
+      const groupes = [['agenda', fini ? 'Révision' : 'À réviser', rdv?.nb ? [['agenda', 1, 'Questions à revoir', `${nbRev} question${nbRev > 1 ? 's' : ''} pour ne pas oublier.`, `data-a="reviser"`, 'Réviser']] : fini ? [['ok', 0, 'C’est fait pour aujourd’hui', 'Continuez avec le numéro 1 ou pratiquez de nouveau.', `data-a="reprendre"`, 'Pratiquer de nouveau', true]] : []], ['nouveau', 'Nouveau', [...ms.map(m => ['mission', 2, `Mission : ${esc(m.titre)}`, `${m.msg ? esc(m.msg) + '<br>' : ''}${m.echeance ? echeance(m) : 'Votre enseignante ou enseignant vous donne cet exercice.'}`, `data-a="ouvrirMission" data-v="${m.id}"`, 'Ouvrir la mission']),
         ...neufs.slice(0, 1).map(v => [v, FAMILLE[v], `Nouveau thème : ${SAVOIRS[v].nom}`, SAVOIRS[v].n[e.niveau].ex || SAVOIRS[v].ex, `data-a="bloc" data-v="${v}"`, 'Ouvrir le thème'])]], ['partie', 'Au choix', n ? [['tout', 0, `Pratiquer le niveau ${e.niveau}`, `Il y a ${n} thème${n > 1 ? 's' : ''}. Choisissez un thème.`, `data-a="niveau"`, 'Voir les thèmes']] : []]].filter(g => g[2].length); let k = 0;
       return `<div class="tete"><div><h1>Bonjour ${esc(e.ini)}</h1><p style="margin:6px 0 0"><span class="niveau">Niveau ${e.niveau}</span></p></div><button data-a="sortir">${S.prof ? ic('retour') + 'Espace enseignant' : ic('quitter') + 'Quitter'}</button></div>${S.prof ? '<p class="demo">Essai : vos réponses ne sont pas enregistrées.</p>' : ''}${S.avis ? `<p class="retour" role="status">${esc(S.avis)}</p>` : ''}
       ${groupes.length ? `${!fini && groupes.flatMap(g => g[2]).length > 1 ? '<p class="guide">Commencez par le numéro 1.</p>' : ''}${groupes.map(([gi, titre, cartes]) => `<section class="cat"><h2>${ic(gi)}${titre}</h2><ol class="afaire">${cartes.map(([i, c, t, d, a, b, fait]) => `<li class="carte ${fait ? 'fait' : k ? '' : 'un'}"><span class="no">${fait ? '' : k + 1}</span>${tuile(i, c)}<div class="quoi"><h3>${t}</h3><p>${d}</p></div><button class="${fait || k++ ? '' : 'p'}" ${a}>${ic(fait ? 'revoir' : 'jouer')}${b}</button></li>`).join('')}</ol></section>`).join('')}` : '<p>Aucun exercice pour le moment. Demandez de l’aide en classe.</p>'}
@@ -132,11 +140,11 @@
 
     /* Un thème ou une mission : où j'en suis, quoi retenir, tout faire, puis (en bas) une seule partie au choix. */
     bloc: () => {
-      const e = moi(), v = S.bloc, sv = SAVOIRS[v], m = B.missions.find(x => x.id === S.mi), dans = s => !m?.points.length || m.points.includes(s), ts = B.tentatives.filter(t => t.e === e.id && t.v === v && t.n === e.niveau && dans(t.s)), qs = qDe(v, e.niveau).filter(q => dans(q.s)), fait = m && B.series.some(s => s.e === e.id && s.m === m.id), nb = C.serie(qs, ts, { niveau: e.niveau, nb: m ? m.nb : 10 }).length, p = C.progres(qs, ts), rdv = propose(e.groupe, v, e.niveau) && C.rendezVous(qs, ts), pts = pointsDe(v, e.niveau).filter(s => qs.some(q => q.s === s));
-      return `<div class="serie"><p>${m ? `<button data-a="accueil">${ic('maison')}Accueil</button>` : `<button data-a="niveau">${ic('retour')}Tous les thèmes</button>`}</p><div class="tete"><h1>${m ? tuile('mission', 2) + 'Mission : ' + esc(m.titre) : tuileSavoir(v) + sv.nom}</h1><span class="niveau">Niveau ${e.niveau}</span></div>${m && (m.msg || m.echeance || fait) ? `<p>${fait ? `<b>${ic('ok')} Mission terminée</b>` : `${esc(m.msg)} ${m.echeance ? echeance(m) + '.' : ''}`}</p>` : ''}
+      const e = moi(), v = S.bloc, sv = SAVOIRS[v], m = B.missions.find(x => x.id === S.mi), dans = s => !m?.points.length || m.points.includes(s), ts = B.tentatives.filter(t => t.e === e.id && t.v === v && t.n === e.niveau && dans(t.s)), qs = qDe(v, e.niveau).filter(q => dans(q.s)), fait = m && B.series.some(s => s.e === e.id && s.m === m.id), nb = C.serie(qs, ts, { niveau: e.niveau, nb: m ? m.nb : 10 }).length, p = C.progres(qs, ts), rdv = propose(e.groupe, v, e.niveau) && C.rendezVous(qs, ts), pts = pointsDe(v, e.niveau).filter(s => qs.some(q => q.s === s)), termine = m ? fait : revu(e, v), apres = termine ? suite1(e, v) : '';
+      return `<div class="serie"><p>${m ? `<button data-a="accueil">${ic('maison')}Accueil</button>` : `<button data-a="niveau">${ic('retour')}Tous les thèmes</button>`}</p><div class="tete"><h1>${m ? tuile('mission', 2) + 'Mission : ' + esc(m.titre) : tuileSavoir(v) + sv.nom}</h1><span class="niveau">Niveau ${e.niveau}</span></div>${m && !fait && (m.msg || m.echeance) ? `<p>${esc(m.msg)} ${m.echeance ? echeance(m) + '.' : ''}</p>` : ''}
       <section class="progres"><h2>Ma progression</h2><span>${avancement(p)}</span><div class="barre"><i style="width:${p.p}%"></i></div>${rdv ? `<p class="prochain">${ic('agenda')}<span>Dernière fois : ${enLettres(rdv.der)}<br><b>${rdv.nb ? 'À réviser aujourd’hui' : `Prochaine fois : ${enLettres(rdv.du)}`}</b></span></p>` : ''}</section>
       <section class="carte"><h2>${tuile('exemple', 4)}À retenir</h2><p>Lisez d’abord.</p><ul class="retenir">${sv.n[e.niveau].r.map(r => `<li>${gras(r)}</li>`).join('')}</ul></section>
-      ${!m && revu(e, v) ? `<section class="carte fait"><h2>${tuile('ok', 0)}Révisé aujourd’hui</h2><p>Passez à un autre thème ou pratiquez de nouveau.</p><div class="rang">${btSuivant(e, v)}<button data-a="jouer" data-v="">${ic('revoir')}Pratiquer de nouveau</button></div></section>` : `<section class="carte grand"><h2>${ic('tout')}${m ? 'Faire toute la mission' : 'Pratiquer tout le thème'}</h2><p>Répondez à ${nb} question${nb > 1 ? 's mélangées' : ''}.</p><button data-a="jouer" data-v="">${ic('jouer')}${fait ? 'Refaire la mission' : p.vu && !m ? 'Continuer' : 'Commencer'}</button></section>`}
+      ${termine ? `<section class="carte fait"><h2>${tuile('ok', 0)}${m ? 'Mission terminée' : 'Révisé aujourd’hui'}</h2><p>${quoiFaire(apres)}</p><div class="rang">${apres}<button data-a="jouer" data-v="">${ic('revoir')}${m ? 'Refaire la mission' : 'Pratiquer de nouveau'}</button></div></section>` : `<section class="carte grand"><h2>${ic('tout')}${m ? 'Faire toute la mission' : 'Pratiquer tout le thème'}</h2><p>Répondez à ${nb} question${nb > 1 ? 's mélangées' : ''}.</p><button data-a="jouer" data-v="">${ic('jouer')}${p.vu && !m ? 'Continuer' : 'Commencer'}</button></section>`}
       ${pts.length > 1 ? `<p class="ou">ou</p><section class="carte partie"><h2>${ic('partie')}Pratiquer une seule partie</h2><p>${m ? 'Voici les parties de la mission.' : 'Voici les parties du thème.'} Choisissez une partie.</p><div class="parties">${pts.map(s =>
         `<button data-a="jouer" data-v="${s}">${ic('jouer')}<b>${POINTS[s].nom}</b><span class="doux">${avancement(C.progres(qs.filter(x => x.s === s), ts.filter(t => t.s === s)))}</span></button>`).join('')}</div></section>` : ''}</div>`;
     },
@@ -160,11 +168,11 @@
 
     bilan: () => {
       const s = S.serie, e = moi(), r = s.res, { qs, ts } = matiere(e), rdv = C.rendezVous(s.savoir ? qs.filter(q => q.v === s.savoir && (!s.points.length || s.points.includes(q.s))) : qs, ts);
-      const fini = rdv && !rdv.nb, prog = s.savoir ? `<button class="${fini ? 'lien' : 'p'}" data-a="retour">${ic('points')}Voir ma progression</button>` : '';
+      const fini = rdv && !rdv.nb && (!s.savoir || s.mission || revu(e, s.savoir)), apres = fini ? suite1(e, s.savoir) : '', prog = s.savoir ? `<button class="${fini ? 'lien' : 'p'}" data-a="retour">${ic('points')}Voir ma progression</button>` : '';
       return `<div class="serie"><h1>Série terminée</h1>${fini ? `<p><span class="neuf vu">${ic('ok')} Révisé aujourd’hui</span></p>` : ''}${s.nb ? `<p class="score">${s.ok1} / ${s.nb}</p><p>bonnes réponses du premier coup</p>` : '<p>✓ Cartes terminées</p>'}
-      <ul class="liste">${Object.keys(r).map(p => `<li>${r[p][0] === r[p][1] ? '✓' : '↻'} <b>${POINTS[p].nom}</b> : ${r[p][0]} / ${r[p][1]}${r[p][0] === r[p][1] ? '' : ', à pratiquer encore'}</li>`).join('')}</ul>
+      <ul class="liste">${Object.keys(r).map(p => `<li>${r[p][0] === r[p][1] ? '✓' : '↻'} <b>${POINTS[p].nom}</b> : ${r[p][0]} / ${r[p][1]}${r[p][0] === r[p][1] ? '' : rdv && !rdv.nb ? ', à revoir demain' : ', à pratiquer encore'}</li>`).join('')}</ul>
       ${rdv ? `<section class="carte mission rdv">${tuile('agenda', 1)}<div><h2>${rdv.nb ? 'Encore à réviser aujourd’hui' : 'Votre prochaine révision'}</h2>${rdv.nb ? '<p>Continuez maintenant ou plus tard.</p>' : `<p class="jour">${jourRdv(rdv.du)}</p><p>Notez cette date. Revenez ce jour-là.</p>`}</div>${rdv.nb ? `<button data-a="${s.savoir ? 'encore' : 'reviser'}" data-v="">${ic('jouer')}Continuer</button>` : ''}</section>` : ''}
-      ${fini ? '<p class="guide" style="margin-top:18px">Passez à un autre thème ou pratiquez de nouveau.</p>' : ''}<div class="rang" style="margin-top:18px">${fini ? `${btSuivant(e, s.savoir)}<button data-a="${s.savoir ? 'encore' : 'reprendre'}">${ic('revoir')}Pratiquer de nouveau</button>` : prog}<button ${s.savoir || fini ? '' : 'class="p"'} data-a="accueil">${ic('maison')}Accueil</button>${fini ? prog : ''}</div></div>`;
+      ${fini ? `<p class="guide" style="margin-top:18px">${quoiFaire(apres)}</p>` : ''}<div class="rang" style="margin-top:18px">${fini ? `${apres}<button data-a="${s.savoir ? 'encore' : 'reprendre'}">${ic('revoir')}Pratiquer de nouveau</button>` : prog}<button ${(fini ? apres : s.savoir) ? '' : 'class="p"'} data-a="accueil">${ic('maison')}Accueil</button>${fini ? prog : ''}</div></div>`;
     },
 
     prof: () => `<div class="tete"><div class="rang"><h1>Espace enseignant</h1>${VERSION}</div><button data-a="sortir">${ic('quitter')}Quitter</button></div>${DEMO}
@@ -304,7 +312,7 @@
   async function suite() {
     const s = S.serie; if (s.fini) return; s.fini = true;
     if (++s.k < s.file.length) { preparer(); return dessiner(); }
-    await ecrire.fin({ e: S.eleve, nb: s.nb, ok1: s.ok1, v: s.savoir, m: s.mission || null }); aller({ vue: 'bilan' });
+    await ecrire.fin({ e: S.eleve, nb: s.nb, ok1: s.ok1, v: s.savoir, p: s.points, m: s.mission || null }); aller({ vue: 'bilan' });
   }
   function annoncer(t) { $('#annonce').textContent = ''; setTimeout(() => { $('#annonce').textContent = t; }, 30); }
   const erreur = (id, t) => { const p = $(id); p.textContent = t; p.hidden = false; };

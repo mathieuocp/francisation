@@ -142,3 +142,4 @@ dialog>.tete{align-items:center;flex-wrap:nowrap}#apropos h1{font-size:24px;line
 @media print{body:has(#apropos[open]){overflow:visible}body:has(#apropos[open])>:not(#apropos){display:none!important}#apropos[open]{position:static;width:100%;max-width:none;max-height:none;overflow:visible;border:0;padding:0;margin:0}#apropos .tete{position:static;margin:0;padding:0 0 8px}#apropos button{display:none}#apropos .carte{box-shadow:none;break-inside:avoid;padding:10px 14px;margin-bottom:10px}}
 /* Fait aujourd'hui : gris, avec un crochet et des mots */
 .carte.fait,.points button.fait{background:var(--creux);box-shadow:none}.fait .tuile{--c:var(--doux)}.fait .quoi h3,.fait .titre b,.fait h2{color:var(--doux)}.fait .neuf,.neuf.vu{color:var(--acc);background:var(--acc-pale)}.fait .rang{margin-top:12px}.themes button.fait:has(.neuf){grid-template-rows:auto auto 1fr}
+.neuf.vu{display:inline-block;margin:8px 0 4px;font-size:16px}
