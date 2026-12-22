@@ -15,6 +15,7 @@ Autres repères : la compétence `redaction-formation-fr` du propriétaire, pour
 - Sujet, verbe, complément. Voix active, forme affirmative. Une idée par phrase.
 - Pour les élèves : 10 mots ou moins si possible. Pour l'enseignant : 20 mots au plus (le gouvernement vise de 10 à 20 mots en moyenne).
 - Mots courants. Pas de jargon, de jeu de mots, de slogan ni de métaphore.
+- Lexique du projet : `LEXIQUE` dans `js/aide.js`, à suivre partout.
 - Même mot pour la même chose : mission, série, niveau, élève. « Thème » et « partie » pour l’élève ; « savoir » et « point » pour l’enseignante.
 - « Vous » et l'impératif : « Choisissez un niveau », pas « Vous pouvez choisir un niveau ».
 - Ton neutre et bienveillant : « Bonne réponse », « À revoir ». Jamais de reproche ni d'alarme.
@@ -29,7 +30,7 @@ Autres repères : la compétence `redaction-formation-fr` du propriétaire, pour
 
 - Aucune espace devant « ? », « ! » et « ; ». Espace insécable devant « : », « % », « $ » et à l'intérieur des guillemets « ».
 - La fonction `insecables` (`js/app.js`) pose les espaces insécables à l'affichage : dans les fichiers, taper une espace ordinaire.
-- Apostrophe courbe (’) dans les textes affichés. Heure : 9 h, 13 h 30. Milliers : 1 200.
+- Apostrophe courbe (’) dans les textes affichés. Heure : 9 h, 13 h 30 ([OQLF](https://vitrinelinguistique.oqlf.gouv.qc.ca/21516/la-typographie/nombres/ecriture-des-heures)). Date en chiffres : 2026-12-22 ([OQLF](https://vitrinelinguistique.oqlf.gouv.qc.ca/21241/la-typographie/nombres/ecriture-des-dates-et-des-heures-dans-certains-contextes-techniques)). Nationalité après « être » : minuscule, je suis mexicaine ([OQLF](https://vitrinelinguistique.oqlf.gouv.qc.ca/21361/la-typographie/majuscules/emploi-de-la-majuscule-pour-des-types-de-denominations/majuscule-aux-noms-de-peuples-et-dhabitants)). Milliers : 1 200.
 
 ## Femmes et hommes ([OQLF](https://vitrinelinguistique.oqlf.gouv.qc.ca/23983/la-redaction-et-la-communication/feminisation-et-redaction-epicene/aide-memoire-sur-la-feminisation-lexicale-et-la-redaction-epicene))
 

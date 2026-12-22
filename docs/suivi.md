@@ -4,6 +4,7 @@ Mis à jour le 22 décembre 2026.
 
 ## Versions
 
+- **0.45** (22 décembre 2026) : niveau 1 complet (sauf la phonétique), huit savoirs et 68 questions (alphabet et chiffres ; féminin des professions ; féminin des nationalités ; quoi, qu'est-ce que ; heure, date, abréviations ; moi, toi ; et ; ordre des mots) ; lexique du projet ; « Points difficiles » : un savoir par ligne.
 - **0.35** (22 décembre 2026) : associations : la réponse n'est jamais en face de son mot (signalé par le propriétaire sur iPhone, Safari).
 - **0.34** (21 décembre 2026) : répétition espacée : date de retour de chaque question, « À réviser aujourd'hui », « Mes dates », prochaine date à la fin de chaque série, retards visibles pour l'enseignante ; page « À propos » ; accueil de l'élève en cartes numérotées, thèmes et parties à l'intérieur, consigne courte dans chaque section.
 - **0.24** (21 décembre 2026) : niveau 1, cinq savoirs et 42 questions (poser une question ; où, d'où, comment, combien ; c'est ; les nombres ; je, tu, il, elle, vous) ; pays d'origine des élèves ; impératif du niveau 3 simplifié ; écoute des réponses à l'imparfait, niveau 3.
@@ -15,7 +16,7 @@ Mis à jour le 22 décembre 2026.
 
 ## État
 
-- Prototype fonctionnel, données fictives dans le navigateur : 23 savoirs différents, 257 questions, non validées par les enseignants.
+- Prototype fonctionnel, données fictives dans le navigateur : 31 savoirs différents, 325 questions, non validées par les enseignants.
 - Élève : un thème par savoir de son niveau ; dans le thème : progression, « À retenir », séries, missions.
 - Enseignant : élèves, points difficiles (réussite par savoir, erreurs), missions, programme, banque, groupes.
 - Page d'essai privée du propriétaire : https://claude.ai/artifact/WBTqseKwMfvpa5qF98CbCF
@@ -37,6 +38,8 @@ Mis à jour le 22 décembre 2026.
 - Une interface permet de voir toute la matière et de choisir ce qui est proposé (onglet Programme).
 
 - Numéro de version : départ à 0.01, +0.01 pour une modification mineure, +0.1 pour une majeure.
+- **Lexique** (22 décembre 2026) : les mots sont fixés dans `LEXIQUE` (`js/aide.js`), affichés à l'accueil enseignant. Parcours = suite de missions dans un ordre choisi ; pas encore créé.
+- **Mode construction** (22 décembre 2026) : bâtir d'abord la matière (savoirs, points, questions). Ne pas développer les missions ni les parcours pour l'instant.
 - La discussion « Projet de francisation » est la discussion principale du projet.
 
 - Élèves faibles en lecture : interface simple, fonctions claires, icônes et couleurs partout. Ordinateur d'abord, mais tout doit marcher au téléphone.
@@ -61,7 +64,7 @@ Mis à jour le 22 décembre 2026.
 ## Prochaines étapes
 
 1. Les enseignants essaient quelques blocs et commentent le style des questions.
-2. Créer les exercices des 102 savoirs restants (`js/programme.js`), par lots : niveau 1 (8), 2 (20), 3 (37), 4 (37). Après les commentaires de l'enseignante sur le lot du niveau 1 : premier lot du niveau 2 (il y a, indicatif présent, prépositions de lieu, poser une question).
+2. Créer les exercices des 94 savoirs restants (`js/programme.js`), par lots : niveau 2 (20), 3 (37), 4 (37). Le niveau 1 est complet, sauf la phonétique. Prochain lot, niveau 2 : il y a, indicatif présent, prépositions de lieu, poser une question.
 3. Mission réunissant plusieurs savoirs (une mission porte sur un seul savoir pour l'instant).
 4. Ajout de questions par l'enseignant et importation CSV, comme dans Plume.
 5. Serveur et PostgreSQL, quand ils seront disponibles. Un rappel envoyé à l'élève (courriel, téléphone) exigerait un renseignement personnel : à décider avec le centre.
@@ -78,7 +81,7 @@ Mis à jour le 22 décembre 2026.
 
 - Mission arrêtée puis bloc terminé avec « Continuer » : la mission reste à faire.
 - Recharger la page pendant une série : les réponses sont gardées, mais il faut se reconnecter.
-- Points difficiles : 10 savoirs entrent dans la largeur à l'ordinateur. Au-delà (niveau 1 complet : 18), il faudra une autre présentation.
+- Points difficiles : un élève par colonne. Au-delà d'environ 10 élèves du même niveau, le tableau défile vers le côté ; le nom du savoir reste visible.
 - Le bouton Retour du navigateur quitte le site.
 - Mission refaite : l'enseignante voit le premier résultat seulement.
 - Au téléphone, les longues options des listes sont coupées.
@@ -96,6 +99,7 @@ Demande du 21 décembre 2026, **pas essentielle maintenant**, mais à garder en 
 
 ## Questions ouvertes
 
+- Abréviations du formulaire (n°, C.P., QC, F, H, M, NAS ; programme, p. 44) : pas encore travaillées ; à ajouter si l'enseignante le souhaite.
 - Les approbations restent dans le navigateur de l'enseignante, sans date ni initiales. Pour prouver la vérification, il faudra le serveur.
 - Un « programme-cadre adapté, français langue commune » (2026, ministère de l'Immigration) est apparu dans une recherche. Vérifier avec l'enseignante s'il touche le centre.
 - La fin des règles de gestion du propriétaire (message coupé à « Ce que je… »).

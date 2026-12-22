@@ -1,7 +1,7 @@
 /* Calculs purs : correction, choix des questions, réussite. Aucun accès à la page ni aux données. */
 const C = (() => {
   const SEUIL = 80, MIN = 3, FENETRE = 10;
-  const norme = s => s.toLowerCase().replace(/[’‘`]/g, '\'').replace(/[‐‑–]/g, '-').replace(/\s+/g, ' ').replace(/\s*-\s*/g, '-').replace(/[\s.!«»"]+$|^[\s«»"]+/g, '');
+  const norme = s => s.toLowerCase().replace(/[’‘`´]/g, '\'').replace(/' +/g, '\'').replace(/[‐‑–]/g, '-').replace(/\s+/g, ' ').replace(/\s*-\s*/g, '-').replace(/[\s.!«»"]+$|^[\s«»"]+/g, '');
   /* Corrige une réponse. Renvoie { ok, err }. */
   function corriger(q, rep) {
     if (q.r) {

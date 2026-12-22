@@ -1,5 +1,5 @@
 /* Suite de la banque : les savoirs autres que l'impératif. Mêmes règles que questions.js.
-   o = savoir prescrit à l'oral : « Écouter » lit aussi les réponses proposées.
+   o : true = « Écouter » lit aussi les réponses proposées (savoir prescrit à l'oral) ; false = pas d'écoute, la voix donnerait la réponse.
    T = mots manquants (choix), E = réponse écrite, K = choix de réponse, L = association, F = carte recto verso. */
 {
   const T = (s, q, b, m, x) => ({ s, t: 'trou', c: 'Choisissez le mot.', q, b, m, x });
@@ -106,6 +106,92 @@
     F('persemp', 'Présentez-vous à la classe.', 'Je m’appelle… Je viens de… Je parle…', 'Je m’appelle Ana. Je viens de Colombie. Je parle espagnol.')
   ]);
 
+  const FORM = 'Lire un formulaire d’inscription et y transcrire des renseignements', IDENT = 'Comprendre et donner des renseignements concernant l’identité';
+  bloc('alpha', 1, FORM, [
+    L('alphmaj', 'lettre', 'Associez la majuscule et la minuscule.', [['A', 'a'], ['B', 'b'], ['G', 'g'], ['R', 'r']], 'Majuscule : A. Minuscule : a.'),
+    L('alphmaj', 'lettre', 'Associez la majuscule et la minuscule.', [['D', 'd'], ['E', 'e'], ['H', 'h'], ['Q', 'q']], 'Majuscule : D. Minuscule : d.'),
+    K('alphmaj', 'Choisissez la minuscule.', 'M', 'm', [['n', 'lettre'], ['w', 'lettre']], 'Majuscule : M. Minuscule : m.'),
+    K('alphmaj', 'Quel prénom est bien écrit?', '', 'Ana', [['ana', 'majus'], ['aNa', 'majus']], 'Un prénom commence par une majuscule : Ana.'),
+    { ...T('alphordre', 'A, B, ___, D', 'C', [['E', 'lettre'], ['S', 'lettre']], 'A, B, C, D.'), c: 'Choisissez la lettre.' },
+    { ...T('alphordre', 'P, Q, R, ___', 'S', [['T', 'lettre'], ['C', 'lettre']], 'P, Q, R, S.'), c: 'Choisissez la lettre.' },
+    K('alphchif', 'Quel est le numéro de téléphone?', 'Ana Silva, 12, rue Principale, 418 555-0199', '418 555-0199', [['12, rue Principale', 'sens'], ['Ana Silva', 'sens']], 'Un numéro de téléphone a 10 chiffres.'),
+    K('alphchif', 'Où sont les chiffres?', '', '4, 1, 8', [['A, B, C', 'lettre'], ['d, e, f', 'lettre']], '4, 1, 8 : des chiffres. A, B, C : des lettres.'),
+    F('alphordre', 'Épelez votre nom.', 'Une lettre à la fois : A, B, C…', 'Silva : S, I, L, V, A.')
+  ]);
+  bloc('fprof', 1, IDENT, [
+    K('profsens', 'Qui parle?', '« Je suis infirmière. »', '👩 Une femme', [['👨 Un homme', 'feminin']], 'Une femme : infirmière. Un homme : infirmier.'),
+    K('profsens', 'Qui parle?', '« Je suis cuisinier. »', '👨 Un homme', [['👩 Une femme', 'feminin']], 'Un homme : cuisinier. Une femme : cuisinière.'),
+    L('profsens', 'sens', 'Associez les mots de la même profession.', [['👨 enseignant', '👩 enseignante'], ['👨 directeur', '👩 directrice'], ['👨 mécanicien', '👩 mécanicienne'], ['👨 cuisinier', '👩 cuisinière']], 'La fin du mot change : enseignant, enseignante.'),
+    T('profemp', '👩 Je suis ___.', 'enseignante', [['enseignant', 'feminin']], 'Une femme : enseignante. On entend le « t ».'),
+    T('profemp', '👩 Tu es ___?', 'directrice', [['directeur', 'feminin']], 'Une femme : directrice.'),
+    T('profemp', '👩 Elle est ___.', 'mécanicienne', [['mécanicien', 'feminin']], 'Une femme : mécanicienne.'),
+    K('profemp', 'Ana parle d’elle. Que dit-elle?', '👩 Ana est vendeuse.', '« Je suis vendeuse. »', [['« Je suis vendeur. »', 'feminin'], ['« Tu es vendeuse. »', 'personne']], 'Ana est une femme : vendeuse.'),
+    F('profemp', 'Quelle est votre profession, ici ou dans votre pays?', 'Je suis…', 'Ana : « Je suis enseignante. » Luis : « Je suis enseignant. »')
+  ].map(q => ({ ...q, o: true })));
+  bloc('fnat', 1, IDENT, [
+    K('natsens', 'Qui parle?', '« Je suis mexicaine. »', '👩 Une femme', [['👨 Un homme', 'feminin']], 'Une femme : mexicaine. Un homme : mexicain.'),
+    K('natsens', 'Qui parle?', '« Je suis colombien. »', '👨 Un homme', [['👩 Une femme', 'feminin']], 'Un homme : colombien. Une femme : colombienne.'),
+    L('natsens', 'sens', 'Associez les mots de la même nationalité.', [['👨 marocain', '👩 marocaine'], ['👨 philippin', '👩 philippine'], ['👨 mauricien', '👩 mauricienne'], ['👨 chinois', '👩 chinoise']], 'La fin du mot change : marocain, marocaine.'),
+    L('natsens', 'sens', 'Associez le pays et la nationalité.', [['Le Guatemala', '👩 guatémaltèque'], ['Le Maroc', '👩 marocaine'], ['La Colombie', '👩 colombienne'], ['Les Philippines', '👩 philippine']], 'Le Maroc : marocaine. La Colombie : colombienne.'),
+    T('natemp', '👩 Je suis ___.', 'marocaine', [['marocain', 'feminin'], ['Maroc', 'sens']], 'Une femme : marocaine. On entend le « n ».'),
+    T('natemp', '👩 Tu es ___?', 'chinoise', [['chinois', 'feminin'], ['Chine', 'sens']], 'Une femme : chinoise.'),
+    K('natemp', 'Ana parle d’elle. Que dit-elle?', '👩 Ana vient de Colombie.', '« Je suis colombienne. »', [['« Je suis colombien. »', 'feminin'], ['« Je suis Colombie. »', 'sens']], 'Ana est une femme : colombienne.'),
+    F('natemp', 'Quelle est votre nationalité?', 'Je suis…', 'Ana : « Je suis colombienne. » Luis : « Je suis colombien. »')
+  ].map(q => ({ ...q, o: true })));
+  bloc('quoi', 1, IDENT, [
+    L('quoisens', 'motint', 'Associez la question et la réponse.', [['C’est quoi, ton nom?', 'Luis Silva.'], ['C’est quoi, ton adresse?', '12, rue Principale.'], ['C’est quoi, ton numéro?', '418 555-0199.'], ['Qu’est-ce que c’est? 📖', 'C’est un livre.']], 'Le mot après « quoi » vous aide : nom, adresse, numéro.'),
+    K('quoisens', 'Choisissez la réponse.', '✏️ Qu’est-ce que c’est?', 'C’est un crayon.', [['C’est Carlos.', 'sens'], ['C’est à Québec.', 'sens']], 'Qu’est-ce que c’est? Un objet.'),
+    K('quoisens', 'Choisissez la réponse.', 'C’est quoi, ta profession?', 'Je suis cuisinier.', [['J’habite à Lévis.', 'motint'], ['Je m’appelle Luis.', 'motint']], 'Profession : je suis cuisinier.'),
+    K('quoisens', 'Quelle question posez-vous?', 'Vous voulez savoir le nom d’un objet.', 'Qu’est-ce que c’est?', [['Où est-ce?', 'motint'], ['Comment t’appelles-tu?', 'motint']], 'Un objet : qu’est-ce que c’est?'),
+    { ...T('quoiemp', 'C’est ___, ton nom?', 'quoi', [['que', 'motint'], ['combien', 'motint']], 'À un ami : c’est quoi, ton nom?'), o: true },
+    { ...T('quoiemp', 'C’est ___, ton adresse?', 'quoi', [['que', 'motint'], ['qui', 'motint']], 'À un ami : c’est quoi, ton adresse?'), o: true },
+    { ...K('quoiemp', 'Que dites-vous?', 'Vous voulez le numéro de téléphone de votre amie.', 'C’est quoi, ton numéro?', [['C’est quoi, mon numéro?', 'poss'], ['C’est que, ton numéro?', 'motint']], 'À une amie : c’est quoi, ton numéro?'), o: true },
+    F('quoiemp', 'Montrez un objet à un ami. Posez une question.', 'C’est quoi…?', 'C’est quoi, ça? C’est un cahier.')
+  ]);
+  bloc('hda', 1, FORM, [
+    L('hheure', 'heure', 'Associez l’heure et les mots.', [['8 h', 'huit heures'], ['8 h 30', 'huit heures trente'], ['12 h', 'midi'], ['0 h', 'minuit']], '12 h : midi. 0 h : minuit.'),
+    K('hheure', 'Quelle heure est-il?', '🕘', '9 h', [['12 h', 'heure'], ['6 h', 'heure']], 'La petite aiguille montre l’heure : 9.'),
+    K('hheure', 'Choisissez la même heure.', '13 h', '1 h de l’après-midi', [['3 h de l’après-midi', 'heure'], ['1 h du matin', 'heure']], 'Midi : 12 h. Une heure après : 13 h.'),
+    K('hheure', 'À quelle heure commence le cours?', 'Cours : de 8 h 30 à 15 h 30', '8 h 30', [['15 h 30', 'heure'], ['8 h', 'heure']], 'Le cours commence à 8 h 30 et finit à 15 h 30.'),
+    L('hdate', 'date', 'Associez les deux dates.', [['2026-01-08', '8 janvier 2026'], ['2026-08-01', '1er août 2026'], ['2026-06-09', '9 juin 2026'], ['2026-09-06', '6 septembre 2026']], 'En chiffres : année, mois, jour.'),
+    K('hdate', 'Choisissez la même date.', '2026-03-05', '5 mars 2026', [['3 mai 2026', 'date'], ['5 mai 2026', 'date']], 'Année 2026, mois 03, jour 05 : 5 mars 2026.'),
+    K('hdate', 'Quelle est la date de naissance d’Ana?', 'Ana est née le 7 avril 1990.', '1990-04-07', [['1990-07-04', 'date'], ['1990-04-17', 'date']], 'Année 1990, mois 04, jour 07.'),
+    L('habrev', 'abrev', 'Associez l’abréviation et le mot.', [['app.', 'appartement'], ['av.', 'avenue'], ['boul.', 'boulevard'], ['tél.', 'téléphone']], 'Une abréviation est une façon courte d’écrire un mot.'),
+    { ...K('habrev', 'Que veut dire « app. »?', '12, rue Principale, app. 4', 'appartement', [['appelez', 'abrev'], ['après-midi', 'abrev']], 'Dans une adresse, app. : appartement.'), o: false },
+    { ...K('habrev', 'Que veut dire « h »?', 'Cours : 9 h', 'heure', [['homme', 'abrev'], ['hiver', 'abrev']], '9 h : neuf heures.'), o: false }
+  ]);
+  bloc('moitoi', 1, 'Se présenter', [
+    K('moitoisens', 'Qui est Jacques?', '« Moi, c’est Jacques. »', 'La personne qui parle', [['La personne qui écoute', 'personne']], 'Moi : la personne qui parle.'),
+    K('moitoisens', 'À qui parlez-vous?', '« Et toi, comment tu t’appelles? »', 'À un enfant', [['À un monsieur que vous ne connaissez pas', 'tuvous'], ['À deux personnes', 'nombre']], 'Toi : une seule personne. On dit « tu ».'),
+    K('moitoisens', 'Que répondez-vous?', 'Votre directrice dit : « Bonjour. Comment allez-vous? »', 'Bien, et vous?', [['Bien, et toi?', 'tuvous'], ['Bien, et moi?', 'moitoi']], 'Elle dit « vous ». Répondez : et vous?'),
+    T('moitoiemp', 'Je m’appelle Luis. Et ___?', 'toi', [['tu', 'moitoi'], ['moi', 'moitoi']], 'Une question à un ami : et toi?'),
+    T('moitoiemp', '___, je suis mexicain.', 'Moi', [['Toi', 'moitoi'], ['Il', 'moitoi']], 'Moi, je…'),
+    T('moitoiemp', '___, tu parles français?', 'Toi', [['Moi', 'moitoi'], ['Te', 'moitoi']], 'Toi, tu…'),
+    K('moitoiemp', 'Que dites-vous à un ami?', 'Vous venez du Maroc. Vous posez aussi une question.', 'Moi, je viens du Maroc. Et toi?', [['Toi, je viens du Maroc. Et moi?', 'moitoi'], ['Moi, je viens du Maroc. Et tu?', 'moitoi']], 'Vous : moi, je. Votre ami : et toi?'),
+    F('moitoiemp', 'Présentez-vous à une personne de la classe. Posez-lui une question.', 'Moi, c’est… Et toi?', 'Moi, c’est Ana. Je viens du Guatemala. Et toi?')
+  ]);
+  bloc('et', 1, IDENT, [
+    T('etemp', 'J’ai une fille ___ un garçon.', 'et', [['est', 'etest'], ['ai', 'etest']], 'Une fille + un garçon : et.'),
+    T('etemp', 'Ana parle espagnol ___ français.', 'et', [['est', 'etest'], ['ai', 'etest']], 'Espagnol + français : et.'),
+    T('etemp', 'Je m’appelle Luis ___ je viens du Guatemala.', 'et', [['est', 'etest'], ['ai', 'etest']], 'Et relie aussi deux phrases.'),
+    K('etemp', BIEN, '', 'J’ai un cahier et un crayon.', [['J’ai un cahier est un crayon.', 'etest'], ['J’ai et un cahier un crayon.', 'ordre']], 'Et va entre les deux mots.'),
+    K('etemp', 'Choisissez la phrase.', '👧👦', 'J’ai une fille et un garçon.', [['J’ai deux filles.', 'sens'], ['J’ai deux garçons.', 'sens']], 'Une fille + un garçon.'),
+    { ...K('etoral', 'Que veut dire la phrase?', '🗣️ « J’ai un gars pis une fille. »', 'J’ai un garçon et une fille.', [['J’ai un garçon seulement.', 'sens'], ['J’ai deux filles.', 'sens']], 'Avec des amis, on dit souvent « pis ». On écrit : et.'), o: true },
+    { ...K('etoral', 'Que veut dire la phrase?', '🗣️ « Je parle arabe pis français. »', 'Je parle arabe et français.', [['Je parle arabe seulement.', 'sens'], ['Je ne parle pas arabe.', 'negation']], 'Avec des amis, on dit souvent « pis ». On écrit : et.'), o: true },
+    F('etemp', 'Qu’avez-vous dans votre sac? Nommez deux objets.', 'J’ai… et…', 'J’ai un cahier et un crayon.')
+  ]);
+  bloc('ordre', 1, IDENT, [
+    K('ordresuj', BIEN, '', 'Je suis mexicain.', [['Mexicain suis je.', 'ordre'], ['Je mexicain suis.', 'ordre']], 'Je + suis + mexicain.'),
+    K('ordresuj', 'Qui parle?', '« Ana parle à Luis. »', 'Ana', [['Luis', 'ordre']], 'La personne devant le verbe parle : Ana.'),
+    T('ordresuj', '___ parle français.', 'Carlos', [['Habite', 'ordre'], ['À Québec', 'ordre']], 'La personne va devant le verbe : Carlos parle.'),
+    E('ordresuj', 'Mettez les mots dans l’ordre. Commencez par la personne.', 'suis / mexicain / je : ___', 'Je suis mexicain', { 'mexicain je suis': 'ordre', 'suis je mexicain': 'ordre', 'suis-je mexicain': 'ordre', 'suis-je mexicain?': 'ordre', 'je mexicain suis': 'ordre' }, 'Je + suis + mexicain.'),
+    L('ordrecomp', 'ordre', 'Associez le début et la fin.', [['Je m’appelle', 'Ana.'], ['J’ai', 'deux enfants.'], ['J’habite', 'à Québec.']], 'La suite va après le verbe.'),
+    K('ordrecomp', BIEN, '', 'J’ai des enfants.', [['J’ai enfants des.', 'ordre'], ['J’enfants des ai.', 'ordre']], 'J’ai + des enfants.'),
+    K('ordrecomp', BIEN, '', 'Fermez la fenêtre.', [['La fenêtre fermez.', 'ordre'], ['Fermez fenêtre la.', 'ordre']], 'Fermez + la fenêtre.'),
+    E('ordrecomp', 'Mettez les mots dans l’ordre.', 'enfants / deux / j’ai : ___', 'J’ai deux enfants', { 'deux enfants j’ai': 'ordre', 'j’ai enfants deux': 'ordre' }, 'J’ai + deux enfants.'),
+    F('ordrecomp', 'Dites trois phrases sur vous.', 'Je suis… J’ai… J’habite…', 'Je suis cuisinier. J’ai un vélo. J’habite à Laval.')
+  ]);
+
   /* ───────── Niveau 2 ───────── */
   bloc('def', 2, 'Se renseigner sur la localisation', [
     T('defgenre', '___ cafétéria est au premier étage.', 'La', [['Le', 'genre'], ['Les', 'nombre']], 'Une cafétéria : féminin. La cafétéria.'),
@@ -131,7 +217,7 @@
     T('ala', 'Le bureau est ___ rez-de-chaussée.', 'au', [['à le', 'contraction'], ['à la', 'genre']], 'à + le = au.'),
     T('ala', 'Je vais ___ pharmacie.', 'à la', [['au', 'genre'], ['à le', 'contraction']], 'La pharmacie : à la pharmacie.'),
     T('ala', 'Il va ___ hôpital.', 'à l’', [['au', 'elision'], ['à la', 'elision']], 'L’hôpital : à l’hôpital.'),
-    L('ala', 'contraction', 'Associez le lieu et la réponse.', [['le cinéma', 'Je vais au cinéma.'], ['la banque', 'Je vais à la banque.'], ['l’école', 'Je vais à l’école.'], ['les toilettes', 'Je vais aux toilettes.']], 'à + le = au ; à + les = aux.'),
+    L('ala', 'contraction', 'Associez le lieu et la réponse.', [['le cinéma', 'Je vais au cinéma.'], ['la banque', 'Je vais à la banque.'], ['l’école', 'Je vais à l’école.'], ['les toilettes', 'Je vais aux toilettes.']], 'à + le = au; à + les = aux.'),
     T('dela', 'C’est à gauche ___ bureau de poste.', 'du', [['de le', 'contraction'], ['de la', 'genre']], 'de + le = du.'),
     T('dela', 'La banque est en face ___ école.', 'de l’', [['du', 'elision'], ['de la', 'elision']], 'L’école : en face de l’école.'),
     T('dela', 'La cafétéria est à côté ___ bibliothèque.', 'de la', [['du', 'genre'], ['de le', 'contraction']], 'La bibliothèque : à côté de la bibliothèque.'),
@@ -270,6 +356,8 @@
 
   /* Intention propre à une question, quand celle du bloc ne convient pas. */
   const INTENTIONS = {
+    'Comprendre de l’information sur le fonctionnement de la classe': ['hda1-1', 'hda1-2', 'hda1-3', 'hda1-4', 'hda1-10'],
+    'Comprendre une consigne': ['ordre1-7'],
     'Demander et comprendre de l’information sur la localisation': ['ponct2-1', 'ponct2-2'],
     'Comprendre de l’information sur le fonctionnement de l’établissement de formation': ['ponct2-4', 'ponct2-5'],
     'Comprendre une demande d’aide': ['ponct2-6'],

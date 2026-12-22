@@ -12,6 +12,8 @@ const NIVEAUX = {
 /* Savoirs (un bloc chacun à l'accueil de l'élève). Pour chaque niveau où le programme le prescrit :
    p = points travaillés et page imprimée du programme (ou liste de pages) ; r = à retenir. Un savoir absent d'un niveau n'y est jamais proposé. */
 const SAVOIRS = {
+  alpha: { nom: 'L’alphabet et les chiffres', ex: 'A, a. B, b. 1, 2, 3.', n: {
+    1: { p: { alphmaj: 45, alphordre: 45, alphchif: 45 }, r: ['Grande lettre : **A** est une **majuscule**. Petite lettre : **a** est une **minuscule**.', 'Un prénom commence par une majuscule : **A**na.', 'Les lettres : A, B, C. Les chiffres : 1, 2, 3.'] } } },
   imp: { nom: 'Impératif présent', ex: 'Écoutez. Tourne à gauche.', n: {
     1: { p: { sens: 42, phrase: 40, tuvous: 42, neg: 40 }, r: ['Un ami : **écoute**.', 'Un groupe ou une personne inconnue : **écoutez**.'] },
     2: { p: { sens: 64, phrase: 61, tuvous: 64, forme: 64 }, r: ['La consigne commence par le verbe : **tournez** à gauche.', 'Avec « vous », le verbe finit souvent par **-ez**.'] },
@@ -19,6 +21,10 @@ const SAVOIRS = {
     4: { p: { sens: 116, phrase: 116, tuvous: 120, forme: 120, pronom: 118, neg: 116 }, r: ['Le pronom va après le verbe : repose-**toi**, reposez-**vous**.', 'Pour interdire : **ne** touchez **pas**.'] } } },
   etre: { nom: 'Être et avoir', ex: 'Je suis mexicain. J’ai deux enfants.', n: {
     1: { p: { etreavoir: 42, conjea: 42 }, r: ['**Être** : je suis, tu es, il est, elle est, vous êtes.', '**Avoir** : j’ai, tu as, il a, elle a, vous avez.'] } } },
+  fprof: { nom: 'Professions : homme, femme', ex: 'Je suis enseignante.', n: {
+    1: { p: { profsens: 40, profemp: 40 }, r: ['Un homme : enseignant. Une femme : enseignant**e**.', 'cuisinier, cuisini**ère**; vendeur, vend**euse**', 'directeur, direc**trice**; mécanicien, mécanici**enne**'] } } },
+  fnat: { nom: 'Nationalités : homme, femme', ex: 'Je suis mexicaine.', n: {
+    1: { p: { natsens: 41, natemp: 41 }, r: ['Un homme : mexicain. Une femme : mexicain**e**.', 'colombien, colombi**enne**; mauricien, maurici**enne**', 'Un homme ou une femme : guatémaltèque, russe.'] } } },
   poss: { nom: 'Mon, ma, ton, ta', ex: 'Mon nom, c’est Luis.', n: {
     1: { p: { possgenre: 40, posspers: 40 }, r: ['Masculin : **mon** fils, **ton** fils.', 'Féminin : **ma** fille, **ta** fille.', 'Devant une voyelle : **mon** adresse, **ton** adresse.', 'Carlos : **son** fils, **sa** fille. Une personne inconnue : **votre** adresse.'] } } },
   lieu: { nom: 'J’habite à…, je viens de…', ex: 'J’habite à Québec. Je viens du Mexique.', n: {
@@ -27,14 +33,24 @@ const SAVOIRS = {
     1: { p: { nepas1: 40, nepas2: 40 }, r: ['**Ne** + verbe + **pas** : je **ne** parle **pas**.', 'Devant une voyelle : je **n’**ai **pas**.'] } } },
   quest: { nom: 'Poser une question', ex: 'Est-ce que tu as des enfants?', n: {
     1: { p: { questsens: 39, questemp: 39 }, r: ['**Est-ce que** + la phrase : **est-ce que** tu as des enfants?', 'Le verbe devant « vous » ou « tu » : **avez-vous** des enfants? **As-tu** des enfants?', 'Une question finit par **?**'] } } },
+  quoi: { nom: 'Quoi, qu’est-ce que', ex: 'C’est quoi, ton nom?', n: {
+    1: { p: { quoisens: 41, quoiemp: 41 }, r: ['Un objet : **qu’est-ce que** c’est? C’est un livre.', 'À un ami, à l’oral : c’est **quoi**, ton nom?', 'À une personne inconnue : quel est votre nom?'] } } },
   inter: { nom: 'Où, d’où, comment, combien', ex: 'D’où venez-vous?', n: {
     1: { p: { intlieu: 42, intautre: 42 }, r: ['**Où** habitez-vous? À Québec.', '**D’où** venez-vous? Du Guatemala.', '**Comment** vous appelez-vous? Luis.', '**Combien** d’enfants avez-vous? Deux.'] } } },
   cest: { nom: 'C’est', ex: 'C’est mon frère.', n: {
     1: { p: { cestsens: 40, cestemp: 40 }, r: ['Une personne : **c’est** mon frère.', 'Un objet : **c’est** un livre.', 'Une réponse : mon nom, **c’est** Ana.'] } } },
   nb: { nom: 'Les nombres', ex: 'J’ai deux enfants.', n: {
     1: { p: { nbsens: [40, 44, 45], nbemp: [40, 44, 45] }, r: ['0 **zéro**, 1 **un**, 2 **deux**, 3 **trois**, 4 **quatre**', '5 **cinq**, 6 **six**, 7 **sept**, 8 **huit**, 9 **neuf**'] } } },
+  hda: { nom: 'L’heure, la date, les abréviations', ex: '13 h 30, 2026-12-21, app.', n: {
+    1: { p: { hheure: 45, hdate: 45, habrev: 45 }, r: ['**13 h** : 1 h de l’après-midi. **0 h** : minuit.', 'La date en chiffres : année, mois, jour. **2026-03-05** : 5 mars 2026.', '**app.** : appartement. **tél.** : téléphone.'] } } },
   pers: { nom: 'Je, tu, il, elle, vous', ex: 'Je suis mexicain.', n: {
     1: { p: { perssens: 41, persemp: 41 }, r: ['Moi : **je** parle. Devant une voyelle : **j’**habite.', 'Toi : **tu** parles. Un homme : **il** parle. Une femme : **elle** parle.', 'Un groupe ou une personne inconnue : **vous** parlez.', 'Toute la classe : **on** parle français.'] } } },
+  moitoi: { nom: 'Moi, toi', ex: 'Moi, c’est Jacques. Et toi?', n: {
+    1: { p: { moitoisens: 41, moitoiemp: 41 }, r: ['Je parle de moi : **moi**, je parle espagnol.', 'À un ami : et **toi**?', 'À une personne inconnue ou à un groupe : et **vous**?'] } } },
+  et: { nom: 'Et', ex: 'J’ai une fille et un garçon.', n: {
+    1: { p: { etemp: 42, etoral: 42 }, r: ['**Et** ajoute un mot : une fille **et** un garçon.', '**Est** : le verbe être. Il **est** mexicain.', 'À l’oral, on entend souvent **pis** : un gars **pis** une fille.'] } } },
+  ordre: { nom: 'L’ordre des mots', ex: 'Je suis mexicain. J’ai des enfants.', n: {
+    1: { p: { ordresuj: 39, ordrecomp: [39, 41] }, r: ['D’abord la personne, puis le verbe : **Ana** parle.', 'Après le verbe, la suite : Ana parle **espagnol**.', 'Une consigne commence par le verbe : **fermez** la fenêtre.'] } } },
   def: { nom: 'Le, la, l’, les', ex: 'La feuille, les feuilles.', n: {
     2: { p: { defgenre: 62, defl: 62, defnb: 62 }, r: ['Masculin : **le** livre. Féminin : **la** feuille.', 'Devant une voyelle ou un « h » muet : **l’**autobus, **l’**hiver.', 'Plusieurs : **les** livres.'] } } },
   indef: { nom: 'Un, une, des, pas de', ex: 'Je cherche une banque.', n: {
@@ -67,6 +83,14 @@ const SAVOIRS = {
 };
 
 const POINTS = {
+  alphmaj: { nom: 'Majuscule et minuscule' }, alphordre: { nom: 'Suivre l’alphabet' }, alphchif: { nom: 'Lettres ou chiffres' },
+  profsens: { nom: 'Comprendre : homme ou femme' }, profemp: { nom: 'Dire la profession d’une femme' },
+  natsens: { nom: 'Comprendre la nationalité' }, natemp: { nom: 'Dire la nationalité d’une femme' },
+  quoisens: { nom: 'Comprendre « quoi » et « qu’est-ce que »' }, quoiemp: { nom: 'Employer « quoi » à l’oral' },
+  hheure: { nom: 'Lire l’heure' }, hdate: { nom: 'Lire la date' }, habrev: { nom: 'Lire les abréviations' },
+  moitoisens: { nom: 'Comprendre « moi », « toi », « vous »' }, moitoiemp: { nom: 'Employer « moi » et « toi »' },
+  etemp: { nom: 'Employer « et »' }, etoral: { nom: 'Comprendre « pis » à l’oral' },
+  ordresuj: { nom: 'La personne avant le verbe' }, ordrecomp: { nom: 'La suite après le verbe' },
   sens: { nom: 'Comprendre la consigne' }, phrase: { nom: 'Reconnaître une consigne' }, tuvous: { nom: 'Choisir « tu » ou « vous »' },
   forme: { nom: 'Écrire le verbe' }, pronom: { nom: 'Placer le pronom' }, neg: { nom: 'Dire de ne pas faire' },
   etreavoir: { nom: 'Choisir être ou avoir' }, conjea: { nom: 'Accorder avec je, tu, il, vous' },
@@ -94,6 +118,14 @@ const POINTS = {
 };
 
 const ERREURS = {
+  lettre: { nom: 'Lettres ou chiffres confondus', regle: 'Montrer la majuscule et la minuscule ensemble : A, a. Dire l’alphabet dans l’ordre.' },
+  heure: { nom: 'Heure mal lue', regle: 'Après midi, on continue de compter : 13 h, c’est 1 h de l’après-midi.' },
+  date: { nom: 'Date mal lue', regle: 'En chiffres : année, mois, jour. 2026-03-05, c’est le 5 mars 2026.' },
+  abrev: { nom: 'Abréviation non reconnue', regle: 'app. : appartement. boul. : boulevard. av. : avenue. tél. : téléphone.' },
+  moitoi: { nom: 'Moi, toi, je, tu confondus', regle: 'Moi, je parle français. Toi, tu parles français. Et toi?' },
+  feminin: { nom: 'Féminin oublié ou non reconnu', regle: 'Un homme : enseignant, mexicain. Une femme : enseignante, mexicaine.' },
+  etest: { nom: 'Et, est, ai confondus', regle: 'Et ajoute : une fille et un garçon. Est : il est mexicain. Ai : j’ai deux enfants.' },
+  ordre: { nom: 'Ordre des mots', regle: 'La personne, le verbe, puis la suite : Ana parle espagnol.' },
   sens: { nom: 'Sens mal compris', regle: 'Revoir le sens avec un geste, une image ou un exemple.' },
   futurproche: { nom: 'Futur proche non reconnu', regle: 'Aller + infinitif : il va pleuvoir.' },
   senscomp: { nom: 'Sens de la comparaison', regle: 'Plus cher : le prix est plus haut. Moins cher : le prix est plus bas.' },
@@ -112,14 +144,14 @@ const ERREURS = {
   genre: { nom: 'Masculin et féminin confondus', regle: 'Apprendre le nom avec son déterminant : une banque, un bureau.' },
   nombre: { nom: 'Singulier et pluriel confondus', regle: 'Une personne ou une chose, ou plusieurs?' },
   elision: { nom: 'Forme devant une voyelle ou un « h » muet', regle: 'L’école, cet hiver, mon adresse, je n’ai pas.' },
-  contraction: { nom: 'Contraction oubliée ou fautive', regle: 'à + le = au ; à + les = aux ; de + le = du ; de + les = des.' },
+  contraction: { nom: 'Contraction oubliée ou fautive', regle: 'à + le = au; à + les = aux; de + le = du; de + les = des.' },
   poss: { nom: 'Possessif : mauvaise personne', regle: 'Je : mon. Tu : ton. Il ou elle : son.' },
   prep: { nom: 'Mauvaise préposition', regle: 'Habiter à + ville : j’habite à Québec. Venir de + pays : je viens du Japon.' },
   pasde: { nom: '« De » oublié après « pas » ou une quantité', regle: 'Pas de crayon, un peu de lait, beaucoup de cousins.' },
   apres: { nom: 'Infinitif oublié après aller ou pouvoir', regle: 'Je vais travailler. Vous pouvez prendre le cahier.' },
   conj: { nom: 'Verbe à l’infinitif au lieu de la bonne forme', regle: 'Tu vas inviter. On a pris.' },
   question: { nom: 'Question mal formée ou non reconnue', regle: 'Est-ce que + la phrase : est-ce que tu as des enfants?' },
-  motint: { nom: 'Mot de question confondu', regle: 'Où : un lieu. D’où : l’origine. Comment : le nom. Combien : un nombre.' },
+  motint: { nom: 'Mot de question confondu', regle: 'Où : un lieu. D’où : l’origine. Comment : le nom. Combien : un nombre. Quoi : une chose.' },
   cest: { nom: '« C’est » oublié ou remplacé', regle: 'Pour présenter : c’est mon frère, c’est un livre.' },
   nb: { nom: 'Nombres confondus', regle: 'Dire le nombre et le montrer avec les doigts ou en chiffres.' },
   homophone: { nom: 'Homophones', regle: 'Ces bottes (je les montre). Ses bottes (à lui, à elle). C’est ma botte (je présente).' },

@@ -2,16 +2,7 @@
    Sont exclus : les éléments de phonétique (oral), la présentation matérielle et les textes entiers.
    Quand un savoir reçoit ses exercices, l'ajouter à SAVOIRS (questions.js) et le retirer d'ici. */
 const A_CREER = {
-  1: [
-    ['Féminin des professions', 'Je suis enseignante.', 40, 'à l’oral seulement'],
-    ['Moi, toi', 'Moi, c’est Jacques. Et toi?', 41],
-    ['Quoi, qu’est-ce que', 'C’est quoi, ton nom?', 41, 'employer « quoi » à l’oral seulement'],
-    ['Féminin des nationalités', 'Je suis mexicaine.', 41, 'à l’oral seulement'],
-    ['Et', 'J’ai une fille et un garçon.', 42],
-    ['L’heure, la date, les abréviations', '13 h 30, 2026-12-21, app.', 45],
-    ['Ordre des mots', 'Je suis mexicain. J’ai des enfants.', '39, 41'],
-    ['Alphabet, majuscules, chiffres', 'A, a. B, b. 0 à 9.', 45]
-  ],
+  1: [], /* tout le niveau 1 a ses exercices */
   2: [
     ['Le lundi, lundi, ce matin', 'Le lundi, vous mettez vos chaises sur vos bureaux.', 60],
     ['Ordre des mots', 'À 10 heures, on fait une pause.', 60],

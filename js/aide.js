@@ -3,8 +3,9 @@ const AIDE = {
   essai: ['Essayer sans code', 'Ces boutons ouvrent la plateforme avec des élèves fictifs. Vous pouvez tout essayer sans rien briser.'],
   etapes: ['Par où commencer', 'Suivez les étapes dans l’ordre la première fois. Ensuite, passez par les onglets du haut. Le bouton « i » explique chaque partie.'],
   resultats: ['Résultats par élève', '« Réussite » compte aussi les erreurs corrigées à la fin de la série. « 1er coup » compte seulement les bonnes réponses du premier essai. Pour changer le niveau d’un élève, choisissez le nouveau niveau dans la liste. « À réviser depuis » : la date prévue est passée.'],
-  chaleur: ['Réussite par savoir', 'Orange : à travailler. Vert : réussi. Le chiffre est la réussite du premier coup sur les 10 dernières réponses. « Ensemble » est la moyenne des élèves. Choisissez le titre d’une colonne pour voir les élèves et leur créer une mission.'],
+  chaleur: ['Réussite par savoir', 'Orange : à travailler. Vert : réussi. Le chiffre est la réussite du premier coup sur les 10 dernières réponses. « Ensemble » est la moyenne des élèves. Choisissez le nom d’un savoir pour voir les élèves et leur créer une mission.'],
   erreurs: ['Erreurs fréquentes', 'La plateforme reconnaît le type d’erreur à partir de la réponse choisie ou écrite. La phrase en gris est un rappel à donner aux élèves.'],
+  lexique: ['Lexique', 'La plateforme emploie toujours le même mot pour la même chose. Ouvrez la liste au besoin.'],
   mission: ['Nouvelle mission', 'Une mission est une série de questions que vous envoyez aux élèves. Elle apparaît à leur accueil. L’élève peut faire toute la mission, ou pratiquer une seule partie. Chacun reçoit les questions de son niveau. La série est plus courte s’il y a moins de questions. Seuls les élèves qui ont ce savoir au programme sont proposés.'],
   envoyees: ['Missions envoyées', 'Le signe ✓ indique que l’élève a terminé. Le chiffre donne ses bonnes réponses du premier coup. Un élève disparaît de la liste si la mission ne convient plus à son niveau.'],
   programme: ['Savoirs avec exercices', 'Une case cochée : le groupe voit ce savoir dans la liste des thèmes. Une case vide : il ne le voit pas, mais vous pouvez encore l’utiliser dans une mission.'],
@@ -15,6 +16,25 @@ const AIDE = {
   fiche: ['Savoirs de l’élève', 'Ouvrez un savoir pour voir ses points. « Réussi » : 80 % ou plus du premier coup, avec au moins 3 réponses.'],
   revision: ['Dates de révision', 'Une question réussie revient après 1 jour, puis 3, 7, 14, 30 et 60 jours. Une question ratée revient le lendemain. Une réussite avant la date prévue ne change pas la date. Le savoir porte la date de sa première question à revoir. L’élève voit cette date à la fin de chaque série.']
 };
+/* Lexique du projet, source unique : [groupe, [[mot, sens, exemple]]]. Employer ces mots partout, à l'écran comme dans les échanges. */
+const LEXIQUE = [
+  ['La matière', [
+    ['Niveau', 'Un des quatre cours du programme de 2015.', 'niveau 1.'],
+    ['Savoir', 'Une notion du programme. L’élève lit « thème ».', 'les nombres.'],
+    ['Point', 'Une habileté dans un savoir. L’élève lit « partie ».', 'reconnaître un nombre.'],
+    ['Question', 'Un seul exercice : association, mots manquants, choix de réponse ou carte.', 'associez le mot et le chiffre.']]],
+  ['Les personnes', [
+    ['Groupe', 'Une classe. Elle peut réunir plusieurs niveaux.'],
+    ['Élève', 'Une personne d’un groupe. Chaque élève a son niveau.']]],
+  ['Le travail de l’élève', [
+    ['Série', 'Les questions faites en une seule fois.'],
+    ['Révision', 'Une série de questions déjà vues, quand leur date de retour est arrivée.'],
+    ['Mission', 'Une série que vous envoyez à un groupe ou à des élèves. Elle porte sur un seul savoir.'],
+    ['Parcours', 'Une suite de missions dans un ordre choisi. Cette fonction n’existe pas encore.']]],
+  ['Vos outils', [
+    ['Programme', 'Les savoirs que votre groupe voit.'],
+    ['Banque', 'Toutes les questions, à approuver ou à retirer.']]]
+];
 /* Première visite : [icône, couleur, titre, phrase, bouton, onglet]. Sans onglet : essai par niveau. */
 const ETAPES = [
   ['essai', 1, 'Essayez comme un élève', 'Choisissez un niveau. Vos réponses ne sont pas enregistrées.'],
@@ -25,6 +45,9 @@ const ETAPES = [
 ];
 /* Modifications du projet, la plus récente en premier : [version, date, texte]. La première donne la version et la date affichées ; l'écran montre les 10 premières. */
 const MODIFS = [
+  ['0.45', '2026-12-22', 'Niveau 1 : huit nouveaux savoirs, dont l’alphabet, l’heure et la date, les professions et les nationalités.'],
+  ['0.45', '2026-12-22', 'Lexique, en bas de l’accueil enseignant : le sens de chaque mot de la plateforme.'],
+  ['0.45', '2026-12-22', 'Points difficiles : un savoir par ligne, un élève par colonne. Le nom du savoir reste visible quand le tableau défile.'],
   ['0.35', '2026-12-22', 'Associations : la bonne réponse n’est plus jamais placée en face du mot.'],
   ['0.34', '2026-12-21', 'Accueil de l’élève refait : « À réviser », « Nouveau » et « Au choix », avec des cartes numérotées à faire dans l’ordre.'],
   ['0.34', '2026-12-21', 'Mission : toute la mission en haut, ses parties en dessous. Une courte consigne dans chaque section.'],

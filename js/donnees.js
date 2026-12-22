@@ -33,7 +33,7 @@ const D = (() => {
     for (const e of eleves) {
       const blocs = Object.keys(SAVOIRS).filter(v => SAVOIRS[v].n[e.niveau]);
       /* Le dernier bloc reste à commencer ; les autres ont deux séries, l'impératif trois. */
-      blocs.slice(0, -1).forEach((v, b) => { for (let j = 0; j < (b ? 2 : 3); j++) {
+      blocs.slice(0, -1).forEach((v, b) => { for (let j = 0; j < (v === 'imp' ? 3 : 2); j++) {
         const d = now - (1 + j * 6 + b + Math.floor(h() * 3)) * JOUR, qs = QUESTIONS.filter(q => q.n === e.niveau && q.v === v).sort(() => h() - .5).slice(0, 9), biais = (h() - .5) * .3;
         let ok1 = 0, nb = 0;
         qs.forEach((q, k) => {

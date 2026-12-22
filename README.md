@@ -1,7 +1,7 @@
 # Révision en francisation
 
 Plateforme de révision des savoirs grammaticaux pour les élèves adultes en francisation, niveaux 1 à 4.
-Prototype : 23 savoirs répartis selon le niveau, 257 questions, espace élève (révision espacée, missions, un thème par savoir) et espace enseignant (onglet Programme : 102 savoirs restent à créer).
+Prototype : 31 savoirs répartis selon le niveau, 325 questions, espace élève (révision espacée, missions, un thème par savoir) et espace enseignant (onglet Programme : 94 savoirs restent à créer).
 
 **Essayer** : ouvrir `index.html` dans un navigateur. Rien à installer.
 Élève : groupe `FRAN-1`, initiales `AB1` (niv. 1), `ML1` (2), `ML2` (3) ou `YT1` (4), code `1234`. Enseignant : code `0000`.

@@ -24,8 +24,8 @@
     await lire(); fermerAide();
     /* Élève supprimé ou exercice retiré dans un autre onglet : revenir à un écran utile, avec une explication. */
     if (['eleve', 'niveau', 'bloc', 'agenda', 'serie', 'bilan'].includes(S.vue) && !moi()) S = { vue: 'entree' };
-    if (S.vue === 'bloc' && (S.mi && !B.missions.some(m => m.id === S.mi) || !possible({ savoir: S.bloc, points: B.missions.find(m => m.id === S.mi)?.points || [] }, moi().niveau))) Object.assign(S, { vue: 'eleve', mi: null, avis: 'Cet exercice n’est plus disponible.' }); const y = scrollY, a = document.activeElement, f = a?.id ? '#' + a.id : a?.dataset?.a ? `[data-a="${a.dataset.a}"]${a.dataset.v === undefined ? '' : `[data-v="${CSS.escape(a.dataset.v)}"]`}` : '';
-    app.innerHTML = VUES[S.vue](); insecables(app); scrollTo(0, garderDefil ? y : 0);
+    if (S.vue === 'bloc' && (S.mi && !B.missions.some(m => m.id === S.mi) || !possible({ savoir: S.bloc, points: B.missions.find(m => m.id === S.mi)?.points || [] }, moi().niveau))) Object.assign(S, { vue: 'eleve', mi: null, avis: 'Cet exercice n’est plus disponible.' }); const y = scrollY, defil = garderDefil ? [...app.querySelectorAll('.defile')].map(x => x.scrollLeft) : [], a = document.activeElement, f = a?.id ? '#' + a.id : a?.dataset?.a ? `[data-a="${a.dataset.a}"]${a.dataset.v === undefined ? '' : `[data-v="${CSS.escape(a.dataset.v)}"]`}` : '';
+    app.innerHTML = VUES[S.vue](); insecables(app); scrollTo(0, garderDefil ? y : 0); app.querySelectorAll('.defile').forEach((x, i) => { x.scrollLeft = defil[i] || 0; });
     /* Clavier : garder la place ; si le bouton a disparu, aller à la première réponse possible. */
     if (f) { const c = app.querySelector(f), libre = c && !c.disabled ? c : S.vue === 'serie' ? app.querySelector('.choix button:not(:disabled), .paires button:not(:disabled), [data-a=verso], [data-a=auto]') : null, h = app.querySelector('h1'); if (libre) libre.focus({ preventScroll: true }); else if (h && S.vue !== 'serie') { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
     if (S.vue === 'serie') $('#rep')?.focus();
@@ -44,7 +44,7 @@
   const propose = (g, v, n) => !B.masques.includes([g, v, n].join('|'));
   /* Une mission reste possible s'il reste au moins une question active à ce niveau. */
   const possible = (m, n) => !m.savoir || qDe(m.savoir, n).some(q => !m.points.length || m.points.includes(q.s));
-  const FAMILLE = { imp: 1, etre: 1, mod: 1, futur: 1, pc: 1, impf: 1, def: 2, indef: 2, poss: 2, dem: 2, part: 2, contr: 2, cod: 3, ci: 3, lieu: 4, negp: 4, ponct: 4, comp: 4, quest: 4, inter: 4, cest: 4, nb: 2, pers: 3 }; /* couleur : verbes, déterminants, pronoms, phrase */
+  const FAMILLE = { alpha: 4, fprof: 2, fnat: 2, quoi: 3, hda: 4, moitoi: 3, et: 4, ordre: 4, imp: 1, etre: 1, mod: 1, futur: 1, pc: 1, impf: 1, def: 2, indef: 2, poss: 2, dem: 2, part: 2, contr: 2, cod: 3, ci: 3, lieu: 4, negp: 4, ponct: 4, comp: 4, quest: 4, inter: 4, cest: 4, nb: 2, pers: 3 }; /* couleur : verbes, déterminants, pronoms, phrase */
   const tuile = (k, c) => `<span class="tuile k${c}">${ic(k)}</span>`, tuileSavoir = v => tuile(v, FAMILLE[v]);
   const aide = k => `<button type="button" class="aide" data-a="aide" data-v="${k}" aria-expanded="false" aria-label="Aide : ${AIDE[k][0]}">i</button>`;
   const fermerAide = () => { $('#bulle').hidden = true; $('.aide[aria-expanded=true]')?.setAttribute('aria-expanded', 'false'); };
@@ -68,7 +68,7 @@
   const DEMO = '<p class="demo">Démonstration : élèves et résultats fictifs, gardés dans ce navigateur seulement.</p>';
 
   /* Voix de l'appareil, en français, pour écouter l'énoncé. */
-  function dire(t) {
+  function dire(t) { t = t.replace(/ \/ /g, ', ');
     speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/___/g, '…').replace(/\p{Extended_Pictographic}|[\u200d\uFE0F«»→]/gu, ' '));
     u.lang = 'fr-CA'; u.rate = .85; const v = speechSynthesis.getVoices(); u.voice = v.find(x => x.lang.replace('_', '-') === 'fr-CA') || v.find(x => x.lang.startsWith('fr')) || null; speechSynthesis.speak(u);
   }
@@ -127,17 +127,17 @@
     serie: () => {
       const s = S.serie, q = s.file[s.k], total = s.file.length;
       const tete = `<div class="avance"><button data-a="arreter">${ic('arreter')}Arrêter</button><div class="barre"><i style="width:${100 * s.k / total}%"></i></div><span>${s.k + 1} / ${total}</span></div>`;
-      const ecouter = 'speechSynthesis' in window && (q.o || q.t === 'carte' || /\p{L}/u.test(q.q || '')) ? `<button data-a="ecouter">${ic('ecouter')}Écouter</button>` : '';
-      const enonce = q.q ? `<p class="enonce">${esc(q.q).replace(s.rep && !q.r && q.b.endsWith('’') ? '___ ' : '___', `<span class="trou${s.rep && !q.r && q.b.endsWith('’') ? ' colle' : ''}">${s.rep && !q.r ? esc(q.b) : '&nbsp;'}</span>`)}</p>` : '';
+      const ecouter = 'speechSynthesis' in window && q.o !== false && (q.o || q.t === 'carte' || /\p{L}/u.test(q.q || '')) ? `<button data-a="ecouter">${ic('ecouter')}Écouter</button>` : '';
+      const enonce = q.q ? `<p class="enonce ${image(q.q) ? 'dessin' : ''}">${esc(q.q).replace(s.rep && !q.r && q.b.endsWith('’') ? '___ ' : '___', `<span class="trou${s.rep && !q.r && q.b.endsWith('’') ? ' colle' : ''}">${s.rep && !q.r ? esc(q.b) : '&nbsp;'}</span>`)}</p>` : '';
       let corps;
       if (q.t === 'carte') corps = `<div class="fiche"><p class="enonce">${esc(q.q)}</p>${s.verso ? `<p class="amorce">${esc(q.a)}</p>${s.exemple ? `<p>${esc(q.b)}</p>` : ''}` : ''}</div>
         ${s.verso ? `<div class="rang">${s.exemple ? '' : `<button data-a="exemple">${ic('exemple')}Voir un exemple</button>`}${ecouter}</div><p class="consigne" style="margin-top:18px">Répondre à voix haute, c’était…</p><div class="rang"><button class="p" data-a="auto" data-v="facile">${ic('facile')}Facile</button><button data-a="auto" data-v="revoir">${ic('revoir')}À revoir</button></div>`
           : `<p class="consigne">${ic('carte')}Répondez à voix haute, puis tournez la carte.</p><div class="rang"><button class="p" data-a="verso">${ic('tourner')}Tourner la carte</button>${ecouter}</div>`}`;
-      else if (q.t === 'assoc') corps = `<div class="paires"><div>${s.g.map(i => `<button data-a="gauche" data-v="${i}" id="g${i}" ${s.faits.includes(i) ? 'disabled class="bon"' : s.sel === i ? 'class="sel" aria-pressed="true"' : ''}>${esc(q.p[i][0])}</button>`).join('')}</div>
+      else if (q.t === 'assoc') corps = `<div class="paires" style="--n:${q.p.length}"><div>${s.g.map(i => `<button data-a="gauche" data-v="${i}" id="g${i}" ${s.faits.includes(i) ? 'disabled class="bon"' : s.sel === i ? 'class="sel" aria-pressed="true"' : ''}>${esc(q.p[i][0])}</button>`).join('')}</div>
         <div>${s.dr.map(i => `<button data-a="droite" data-v="${i}" id="d${i}" ${s.faits.includes(i) ? 'disabled' : s.selD === i ? 'aria-pressed="true"' : ''} class="${image(q.p[i][1]) ? 'img' : ''} ${s.faits.includes(i) ? 'bon' : s.rate === i ? 'faux' : s.selD === i ? 'sel' : ''}">${esc(q.p[i][1])}</button>`).join('')}</div></div>`;
       else if (q.r) corps = `<form class="ecrire" data-f="ecrire"><input id="rep" aria-label="Votre réponse" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required value="${esc(s.rep?.texte)}" ${s.rep ? `disabled class="${s.rep.ok ? 'bon' : 'faux'}"` : ''}><button class="p" ${s.rep ? 'hidden' : ''}>${ic('verifier')}Vérifier</button></form>`;
       else corps = `<div class="choix ${q.t === 'trou' ? 'mots' : ''} ${s.opts.every(image) ? 'imgs' : ''}">${s.opts.map((o, i) => `<button data-a="repondre" data-v="${i}" ${s.rep ? 'disabled' : ''} class="${image(o) ? 'img' : ''} ${s.rep ? o === q.b ? 'bon' : o === s.rep.texte ? 'faux' : '' : ''}">${esc(o)}</button>`).join('')}</div>`;
-      return `<div class="serie">${tete}${q.t === 'carte' ? '' : `<div class="tete" style="margin:0"><p class="consigne">${ic(q.r ? 'ecrit' : q.t)}${esc(q.c)}</p>${ecouter}</div>${enonce}${q.t === 'assoc' ? '<p class="doux">Choisissez à gauche, puis à droite.</p>' : ''}`}${corps}
+      return `<div class="serie">${tete}${q.t === 'carte' ? '' : `<div class="tete" style="margin:0 0 8px"><p class="consigne">${ic(q.r ? 'ecrit' : q.t)}${esc(q.c)}</p>${ecouter}</div>${enonce}${q.t === 'assoc' ? '<p class="doux">Choisissez à gauche, puis à droite.</p>' : ''}`}${corps}
         ${s.rep ? `<div class="retour ${s.rep.ok ? '' : 'non'}"><p><b>${s.rep.ok ? '✓ Bonne réponse' : '✗ ' + (q.t === 'assoc' ? 'À revoir' : `La bonne réponse : ${esc(q.r ? q.r[0] : q.b)}`)}</b></p><p>${esc(q.x)}</p><button class="p" id="suite" data-a="suite">${ic('jouer')}Continuer</button></div>` : ''}</div>`;
     },
 
@@ -163,7 +163,7 @@
     <label>Savoir<select id="f-savoir" data-c="savoir">${opt([['', 'Tous']], F.savoir)}${optSav(F.savoir, F.niveau)}</select></label>
     <label>Période<select id="f-jours" data-c="jours">${opt([['', 'Toute la période'], [7, '7 derniers jours'], [30, '30 derniers jours']], F.jours)}</select></label></div>`;
   function donnees() {
-    const el = B.eleves.filter(e => (!F.groupe || e.groupe === F.groupe) && (!F.niveau || e.niveau === +F.niveau)).sort((a, b) => a.niveau - b.niveau || a.ini.localeCompare(b.ini));
+    const el = B.eleves.filter(e => (!F.groupe || e.groupe === F.groupe) && (!F.niveau || e.niveau === +F.niveau)).sort((a, b) => a.niveau - b.niveau || a.ini.localeCompare(b.ini, 'fr', { numeric: true }));
     const niv = Object.fromEntries(el.map(e => [e.id, e.niveau])), min = F.jours ? Date.now() - F.jours * 864e5 : 0;
     return { el, ts: B.tentatives.filter(t => niv[t.e] === t.n && t.d >= min && (!F.savoir || t.v === F.savoir)) };
   }
@@ -176,7 +176,8 @@
   const prochain = e => { const { qs, ts } = matiere(e); return C.rendezVous(F.savoir ? qs.filter(q => q.v === F.savoir) : qs, ts); };
   const ONGLETS = {
     accueil: ['Accueil', () => `<section class="carte"><h2>Par où commencer${aide('etapes')}</h2><ol class="etapes">${ETAPES.map(([i, c, t, d, b, o]) => `<li>${tuile(i, c)}<div><b>${t}</b><br><span class="doux">${d}</span></div>
-      <div class="rang">${o ? `<button data-a="onglet" data-v="${o}">${ic(i)}${b}</button>` : [1, 2, 3, 4].filter(n => B.eleves.some(e => e.niveau === n)).map(n => `<button data-a="apercu" data-v="${n}" aria-label="Essayer le niveau ${n}">${ic('eleve')}Niveau ${n}</button>`).join('')}</div></li>`).join('')}</ol></section>`, 'maison', 0],
+      <div class="rang">${o ? `<button data-a="onglet" data-v="${o}">${ic(i)}${b}</button>` : [1, 2, 3, 4].filter(n => B.eleves.some(e => e.niveau === n)).map(n => `<button data-a="apercu" data-v="${n}" aria-label="Essayer le niveau ${n}">${ic('eleve')}Niveau ${n}</button>`).join('')}</div></li>`).join('')}</ol></section>
+      <section class="carte"><h2>Lexique${aide('lexique')}</h2><details class="lexique"><summary>${ic('lexique')}Voir le sens des mots</summary>${LEXIQUE.map(([t, l]) => `<h3>${t}</h3><dl>${l.map(([mot, sens, ex]) => `<div><dt>${mot}</dt><dd>${sens}${ex ? ` <span class="doux">Exemple : ${ex}</span>` : ''}</dd></div>`).join('')}</dl>`).join('')}</details></section>`, 'maison', 0],
     eleves: ['Élèves', () => {
       if (S.fiche) return fiche(B.eleves.find(e => e.id === S.fiche));
       const { el, ts } = donnees(), st = C.stat(ts);
@@ -199,13 +200,13 @@
         <div class="rang" style="margin-top:14px">${g.travail.length && F.groupe ? `<button class="p" data-a="cibler" data-v="${g.travail.map(e => e.id).join(',')}" data-k="${k}">${ic('mission')}Créer une mission pour ${g.travail.length > 1 ? `ces ${g.travail.length} élèves` : 'cet élève'}</button>` : ''}${F.savoir ? '' : `<button data-a="details" data-v="${k}">${ic('points')}Voir les points de ce savoir</button>`}</div></div>`;
       };
       return `${filtres()}<section class="carte"><h2>Réussite par savoir${F.savoir ? ' : ' + SAVOIRS[F.savoir].nom : ''}${aide('chaleur')}</h2>
-      ${niveaux.map(n => { const l = el.filter(e => e.niveau === n), c = cols(n); return `<h3>Niveau ${n}</h3><div class="defile"><table class="chaleur" style="min-width:${90 + c.length * 91}px"><thead><tr><th>Élève${c.map(k => `<th><button data-a="point" data-v="${n}:${k}" ${S.point === n + ':' + k ? 'aria-pressed="true"' : ''}>${nom(k)}</button>`).join('')}</tr></thead><tbody>${l.map(e => `<tr><th>${btEleve(e)}${c.map(k => { const x = m(e, k); return `<td class="${classe(x)}" title="${esc(e.ini)}, ${nom(k)} : ${x.n} réponse${x.n > 1 ? 's' : ''}">${x.etat === 'peu' ? '—' : x.p + ' %'}`; }).join('')}</tr>`).join('')}
-      <tr class="tot"><th>Ensemble${c.map(k => { const x = l.map(e => m(e, k)).filter(y => y.etat !== 'peu'); return `<td>${P(x.length ? Math.round(x.reduce((s, y) => s + y.p, 0) / x.length) : null)}`; }).join('')}</tr></tbody></table></div>${detail(n)}`; }).join('') || '<p>Aucun élève pour ces filtres.</p>'}
+      ${niveaux.map(n => { const l = el.filter(e => e.niveau === n); return `<h3>Niveau ${n}</h3><div class="defile"><table class="chaleur"><thead><tr><th>${F.savoir ? 'Point' : 'Savoir'}<th>Ensemble${l.map(e => `<th>${btEleve(e)}`).join('')}</tr></thead><tbody>${cols(n).map(k => { const xs = l.map(e => m(e, k)), vus = xs.filter(y => y.etat !== 'peu');
+        return `<tr><th><button data-a="point" data-v="${n}:${k}" ${S.point === n + ':' + k ? 'aria-pressed="true"' : ''}>${nom(k)}</button><td class="tot">${P(vus.length ? Math.round(vus.reduce((s, y) => s + y.p, 0) / vus.length) : null)}${xs.map((x, i) => `<td class="${classe(x)}" title="${esc(l[i].ini)}, ${nom(k)} : ${x.n} réponse${x.n > 1 ? 's' : ''}">${x.etat === 'peu' ? '—' : x.p + ' %'}`).join('')}</tr>`; }).join('')}</tbody></table></div>${detail(n)}`; }).join('') || '<p>Aucun élève pour ces filtres.</p>'}
       <div class="legende"><span><i class="c1"></i>Moins de 50 %</span><span><i class="c2"></i>50 à 79 %</span><span><i class="c3"></i>80 à 89 %</span><span><i class="c4"></i>90 % et plus</span><span>— Moins de ${C.MIN} réponses</span></div></section>
       <section class="carte"><h2>Erreurs fréquentes${aide('erreurs')}</h2>${er.length ? `<ul class="liste">${er.map(x => `<li><b>${ERREURS[x.code].nom}</b> : ${x.nb} fois, ${x.el.length} élève${x.el.length > 1 ? 's' : ''}<br><span class="doux">${ERREURS[x.code].regle}</span></li>`).join('')}</ul>` : '<p>Aucune erreur reconnue pour ces filtres.</p>'}</section>`;
     }, 'points', 5],
     missions: ['Missions', () => {
-      const M = S.mission ||= { groupe: F.groupe || B.groupes[0].id, savoir: 'imp', points: [], eleves: [] }, el = B.eleves.filter(e => e.groupe === M.groupe && possible({ savoir: M.savoir, points: [] }, e.niveau)).sort((a, b) => a.niveau - b.niveau || a.ini.localeCompare(b.ini));
+      const M = S.mission ||= { groupe: F.groupe || B.groupes[0].id, savoir: 'imp', points: [], eleves: [] }, el = B.eleves.filter(e => e.groupe === M.groupe && possible({ savoir: M.savoir, points: [] }, e.niveau)).sort((a, b) => a.niveau - b.niveau || a.ini.localeCompare(b.ini, 'fr', { numeric: true }));
       return `${S.avis ? `<p class="retour" role="status">${esc(S.avis)}</p>` : ''}<form class="carte" data-f="mission"><h2>Nouvelle mission${aide('mission')}</h2>
       <div class="champs"><label>Titre<input id="m-titre" required ${PLEIN} maxlength="60" value="${esc(M.titre ?? SAVOIRS[M.savoir].nom)}"></label><label>Savoir<select id="m-savoir" data-c="msavoir">${optSav(M.savoir)}</select></label><label>Groupe<select id="m-groupe" data-c="mgroupe">${optGroupes(M.groupe)}</select></label>
       <label>Nombre de questions<select id="m-nb">${opt([5, 8, 10, 12].map(n => [n, n]), M.nb ?? 8)}</select></label><label>Échéance (facultatif)<input id="m-date" type="date" min="${D.jourLocal(Date.now())}" value="${esc(M.echeance)}"></label></div>
@@ -222,7 +223,7 @@
       <p class="doux" style="margin:12px 0 0">Niveaux 1 à 4 : ${tot(k => savoirsDe(k).length)} savoirs avec exercices, ${tot(k => A_CREER[k].length)} à créer.</p></div>
       <section class="carte"><h2>Avec exercices (${faits.length})${aide('programme')}</h2><p class="doux">Cochez les savoirs que ce groupe voit.</p><ul class="liste">${faits.map(v => `<li class="prog"><label><input type="checkbox" id="pv-${v}" data-c="propose" data-v="${v}" ${propose(g, v, n) ? 'checked' : ''}>${tuileSavoir(v)}<span><b>${SAVOIRS[v].nom}</b><br><span class="doux">${SAVOIRS[v].n[n].ex || SAVOIRS[v].ex} Programme, p. ${[...new Set(Object.values(SAVOIRS[v].n[n].p).flat())].sort((a, b) => a - b).join(', ')}</span></span></label>
         <button data-a="questions" data-v="${v}">${ic('banque')}Voir les ${QUESTIONS.filter(q => q.v === v && q.n === n).length} questions</button></li>`).join('')}</ul></section>
-      <section class="carte"><h2>À créer (${reste.length})${aide('creer')}</h2><ul class="liste">${reste.map(([nom, ex, p, limite]) => `<li><b>${nom}</b><br><span class="doux">${ex} Programme, p. ${p}${limite ? `<br>Limite : ${limite}.` : ''}</span></li>`).join('')}</ul></section>`;
+      <section class="carte"><h2>À créer (${reste.length})${aide('creer')}</h2>${reste.length ? '' : `<p>Tous les savoirs du niveau ${n} ont des exercices.</p>`}<ul class="liste">${reste.map(([nom, ex, p, limite]) => `<li><b>${nom}</b><br><span class="doux">${ex} Programme, p. ${p}${limite ? `<br>Limite : ${limite}.` : ''}</span></li>`).join('')}</ul></section>`;
     }, 'programme', 3],
     banque: ['Banque', () => {
       const n = S.bn || 1, bv = SAVOIRS[S.bv]?.n[n] ? S.bv : '', l = QUESTIONS.filter(q => q.n === n && (!bv || q.v === bv)), et = q => B.retirees.includes(q.id) ? 'retiree' : B.validees.includes(q.id) ? 'validee' : '';
@@ -316,7 +317,7 @@
     },
     verso: () => { S.serie.verso = true; dessiner(true); }, exemple: () => { S.serie.exemple = true; dessiner(true); },
     auto: async v => { const s = S.serie, q = s.file[s.k]; if (s.fini) return; await ecrire.tentative({ e: S.eleve, q: q.id, n: q.n, v: q.v, s: q.s, dur: duree(), auto: v }); suite(); },
-    ecouter: () => { const s = S.serie, q = s.file[s.k]; dire(q.o ? [q.q, ...(q.t === 'assoc' ? [...s.g.map(i => q.p[i][0]), ...s.dr.map(i => q.p[i][1])] : s.opts)].filter(Boolean).join(' ') : q.t === 'carte' && s.verso ? s.exemple ? q.b : q.a : s.rep && q.q.includes('___') && !q.r ? q.q.replace(q.b.endsWith('’') ? '___ ' : '___', q.b) : q.q); },
+    ecouter: () => { const s = S.serie, q = s.file[s.k]; dire(q.t === 'carte' ? !s.verso ? q.q : s.exemple ? q.b : q.a : q.o ? [q.q, ...(q.t === 'assoc' ? [...s.g.map(i => q.p[i][0]), ...s.dr.map(i => q.p[i][1])] : s.opts)].filter(Boolean).join(' ') : s.rep && q.q.includes('___') && !q.r ? q.q.replace(q.b.endsWith('’') ? '___ ' : '___', q.b) : q.q); },
     onglet: v => aller({ onglet: v, fiche: null, point: null, avis: null, nip: null, sup: null, mission: null }), fiche: v => aller({ onglet: 'eleves', fiche: v }), fermer: () => aller({ fiche: null }),
     point: async v => { S.point = S.point === v ? null : v; await dessiner(true); $('#detail')?.scrollIntoView({ block: 'nearest' }); },
     questions: v => aller({ onglet: 'banque', bn: S.pn || 1, bv: v }),

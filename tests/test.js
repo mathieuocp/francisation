@@ -11,7 +11,7 @@ for (const q of QUESTIONS) {
   if (q.t === 'trou') assert(q.q.includes('___'), q.id);
 }
 /* Langue (docs/langue.md) : pas d'espace devant ? ! ; et apostrophe courbe. */
-for (const f of ['questions.js', 'questions-savoirs.js', 'programme.js', 'aide.js', 'apropos.js']) for (const [, t] of lireJs(f).replace(/\/\*[^]*?\*\//g, '').matchAll(/'((?:[^'\\\n]|\\.)*)'/g)) { assert(!/\p{L} [?!]/u.test(t), 'espace en trop : ' + t); assert(!/[cdjlmnst]\\'\p{L}{3}/iu.test(t), 'apostrophe droite : ' + t); }
+for (const f of ['questions.js', 'questions-savoirs.js', 'programme.js', 'aide.js', 'apropos.js']) for (const [, t] of lireJs(f).replace(/\/\*[^]*?\*\//g, '').matchAll(/'((?:[^'\\\n]|\\.)*)'/g)) { assert(!/\p{L}\*{0,2} [?!;]/u.test(t), 'espace en trop : ' + t); assert(!/[cdjlmnst]\\'\p{L}{3}/iu.test(t), 'apostrophe droite : ' + t); }
 for (const v in SAVOIRS) for (const n in SAVOIRS[v].n) for (const s in SAVOIRS[v].n[n].p) assert(QUESTIONS.some(q => q.v === v && q.n === +n && q.s === s && q.t !== 'carte'), `${v} niveau ${n} ${s} : aucune question`);
 /* Programme : chaque page citée se trouve dans la partie « savoirs » du bon niveau. */
 const PAGES = { 1: [38, 45], 2: [59, 69], 3: [83, 97], 4: [114, 125] }, { A_CREER } = new Function(lireJs('programme.js') + ';return { A_CREER };')();
@@ -95,7 +95,7 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
     await p.click('[data-a=aide]'); assert(await p.isVisible('#bulle')); await large(p, 'aide-' + nom); await p.keyboard.press('Escape'); assert(!await p.isVisible('#bulle'));
     await p.click('[data-a=aide]'); await p.click('h1'); assert(!await p.isVisible('#bulle')); await p.click('[data-a=aide]'); await p.click('[data-a=aide]'); assert(!await p.isVisible('#bulle'));
     await p.click('[data-a=apercu][data-v="2"]'); await p.click('[data-a=niveau]'); await p.waitForSelector('[data-v=ponct]'); await p.click('[data-a=accueil]'); await p.click('text=Espace enseignant'); await p.waitForSelector('.etapes');
-    await p.click('.etapes [data-v=points]'); await p.waitForSelector('.chaleur'); assert.equal(await p.locator('.chaleur').count(), 4); assert(!/ [:%»]|« /.test(await p.locator('#app').textContent()), 'espace insécable manquante'); await large(p, 'chaleur-' + nom); if (nom === 'ordi') assert(await p.$$eval('.defile', d => d.every(x => x.scrollWidth <= x.clientWidth)), 'tableau coupé à l’ordinateur');
+    await p.click('.lexique summary'); assert(await p.isVisible('.lexique dt >> text=Savoir')); await large(p, 'lexique-' + nom); await p.click('.etapes [data-v=points]'); await p.waitForSelector('.chaleur'); assert.equal(await p.locator('.chaleur').first().locator('tbody tr').count(), Object.keys(SAVOIRS).filter(v => SAVOIRS[v].n[1]).length, 'un savoir par ligne'); assert.equal(await p.locator('.chaleur').count(), 4); assert(!/ [:%»]|« /.test(await p.locator('#app').textContent()), 'espace insécable manquante'); await large(p, 'chaleur-' + nom); if (nom === 'ordi') assert(await p.$$eval('.defile', d => d.every(x => x.scrollWidth <= x.clientWidth)), 'tableau coupé à l’ordinateur');
     await p.click('[data-v="3:cod"]'); await p.waitForSelector('#detail'); await large(p, 'detail-' + nom); await p.click('[data-a=details]'); await p.waitForSelector('[data-v="3:codchoix"]'); assert.equal(await p.locator('.chaleur').count(), 1);
     await p.selectOption('#f-savoir', 'imp'); await p.click('[data-v="4:forme"]'); await p.waitForSelector('#detail'); await large(p, 'points-' + nom);
     await p.click('#detail [data-a=cibler]'); await p.waitForSelector('#m-titre'); assert(await p.$$eval('[name=me]:checked', x => x.length) > 0); await large(p, 'missions-' + nom);
@@ -116,6 +116,15 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
     for (let i = 0; i < 5; i++) { await entrer('0001'); await p.waitForSelector('#e-eleve:not([hidden])'); await p.waitForTimeout(30); }
     await entrer('5678'); await p.waitForFunction(() => /Trop d/.test(document.querySelector('#e-eleve').textContent));
   });
+  /* Écouter une carte : la question, l'amorce, puis l'exemple. Tableau large : le défilement reste en place après un clic. */
+  const ecoute = (async () => {
+    const p = await nouvelle({ viewport: { width: 390, height: 844 } }); await p.evaluate(async () => { for (const q of QUESTIONS) if (q.v === 'fprof' && q.t !== 'carte') await D.etatQuestion(q.id, 'retiree'); window.dit = []; speechSynthesis.speak = u => dit.push(u.text); });
+    await p.click('[data-a=essaiProf]'); await p.click('[data-a=apercu][data-v="1"]'); await p.click('[data-a=niveau]'); await p.click('[data-a=bloc][data-v=fprof]'); await p.click('.grand button');
+    await p.click('[data-a=ecouter]'); await p.click('[data-a=verso]'); await p.click('[data-a=ecouter]'); await p.click('[data-a=exemple]'); await p.click('[data-a=ecouter]');
+    const q = QUESTIONS.find(x => x.id === 'fprof1-8'); const mots = x => x.replace(/[^\p{L}]/gu, ''); assert.deepEqual((await p.evaluate(() => dit)).map(mots), [q.q, q.a, q.b].map(mots));
+    const p2 = await nouvelle({ viewport: { width: 390, height: 844 } }); await p2.evaluate(async () => { for (let i = 0; i < 12; i++) await D.ajouterEleve('g1', 'ZZ', 1, '1234'); });
+    await p2.click('[data-a=essaiProf]'); await p2.click('nav [data-v=points]'); await p2.waitForSelector('.chaleur'); await p2.evaluate(() => { document.querySelector('.defile').scrollLeft = 200; }); await p2.evaluate(() => document.querySelector('[data-v="1:etre"]').click()); await p2.waitForSelector('#detail'); assert.equal(await p2.evaluate(() => document.querySelector('.defile').scrollLeft), 200, 'défilement gardé'); if (cap) await p2.screenshot({ path: `${cap}/chaleur-large.png` });
+  })();
   /* Défauts trouvés par le testeur : ne doivent pas revenir. */
   const corriges = (async () => {
     const p = await nouvelle({ viewport: { width: 1280, height: 800 } }), nb = () => p.evaluate(async () => { const b = await D.lire(); return b.tentatives.length + b.series.length; }), avant = await nb();
@@ -162,11 +171,11 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
       }
       await p.waitForFunction(k => document.querySelector('.avance span')?.textContent !== k, k);
     } };
-    await entrer(); assert.equal(await p.locator('.dates-bas, [data-a=reviser]').count(), 0, 'rien à réviser avant de commencer'); assert.deepEqual((await p.$$eval('.cat h2', h => h.map(x => x.textContent))), ['Nouveau', 'Au choix']); assert.match(await p.textContent('.cat'), /Nouveau thème\s*: Impératif présent/);
+    await entrer(); assert.equal(await p.locator('.dates-bas, [data-a=reviser]').count(), 0, 'rien à réviser avant de commencer'); assert.deepEqual((await p.$$eval('.cat h2', h => h.map(x => x.textContent))), ['Nouveau', 'Au choix']); assert.match(await p.textContent('.cat'), /Nouveau thème\s*: L’alphabet et les chiffres/);
     await p.click('[data-a=niveau]'); await p.click('[data-a=bloc][data-v=cest]'); await p.click('.grand button'); await jouer(); assert.match(await p.textContent('.rdv'), /prochaine révision.*Demain, mardi 5 janvier/i); await large(p, 'rdv-bilan');
     await p.click('[data-a=accueil]'); assert.match(await p.textContent('.dates-bas'), /Prochaine révision\s*: demain, mardi 5 janvier/); await large(p, 'rdv-accueil-attente'); await p.click('[data-a=agenda]'); assert.match(await p.textContent('.dates'), /Dernière fois\s*: lundi 4 janvier.*Prochaine fois\s*: mardi 5 janvier/); await large(p, 'rdv-dates');
     await p.click('.dates [data-a=bloc]'); assert.match(await p.textContent('.prochain'), /mardi 5 janvier/); await large(p, 'rdv-theme');
-    await le('05', '07'); await p.reload(); await entrer(); assert.match(await p.textContent('.afaire li'), /1\s*Questions à revoir\s*7 questions/); assert.deepEqual((await p.$$eval('.cat h2', h => h.map(x => x.textContent))), ['À réviser', 'Nouveau', 'Au choix']); assert.deepEqual(await p.$$eval('.no', x => x.map(y => +y.textContent)), [1, 2, 3, 4]); await p.click('[data-a=niveau]'); assert.equal(await p.locator('.neuf').count(), 9); await p.click('[data-a=accueil]'); await large(p, 'rdv-accueil');
+    await le('05', '07'); await p.reload(); await entrer(); assert.match(await p.textContent('.afaire li'), /1\s*Questions à revoir\s*7 questions/); assert.deepEqual((await p.$$eval('.cat h2', h => h.map(x => x.textContent))), ['À réviser', 'Nouveau', 'Au choix']); assert.deepEqual(await p.$$eval('.no', x => x.map(y => +y.textContent)), [1, 2, 3, 4]); await p.click('[data-a=niveau]'); assert.equal(await p.locator('.neuf').count(), Object.keys(SAVOIRS).filter(v => SAVOIRS[v].n[1]).length - 1); await p.click('[data-a=accueil]'); await large(p, 'rdv-accueil');
     await p.click('[data-a=reviser]'); await p.click('[data-a=arreter]'); await p.waitForSelector('.afaire'); await p.click('[data-a=reviser]'); await jouer(); assert.match(await p.textContent('.rdv'), /Vendredi 8 janvier/); assert.equal(await p.locator('[data-a=retour]').count(), 0);
     /* Mission : le tout en haut, ses parties en dessous ; une partie seule ne termine pas la mission. */
     await p.click('[data-a=accueil]'); await p.click('[data-a=ouvrirMission]'); await p.waitForSelector('.grand >> text=Faire toute la mission'); await p.waitForSelector('text=Voici les parties de la mission.'); await large(p, 'mission');
@@ -179,7 +188,7 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
     /* L'enseignante voit la même date, puis le retard. */
     await le('12', '10'); await p.reload(); await p.click('[data-a=essaiProf]'); await p.click('nav [data-v=eleves]'); const l = p.locator('#t-eleves tr', { hasText: 'ZZ1' }); assert.match(await l.textContent(), /À réviser depuis le 8 janv/); await p.selectOption('#f-savoir', 'nb'); assert.doesNotMatch(await p.locator('#t-eleves tr', { hasText: 'ZZ1' }).textContent(), /depuis/, 'date du savoir choisi'); await p.selectOption('#f-savoir', ''); await l.locator('[data-a=fiche]').click(); await p.waitForSelector('text=Dates de révision'); await large(p, 'rdv-fiche');
   })();
-  await Promise.all([...eleves, ...profs, corriges, espace, ...apropos]);
+  await Promise.all([...eleves, ...profs, corriges, ecoute, espace, ...apropos]);
   assert.deepEqual(faits.sort(), Object.keys(SAVOIRS).flatMap(v => Object.keys(SAVOIRS[v].n).map(n => v + n)).sort(), 'tous les thèmes essayés');
   await nav.close(); assert.deepEqual(errs, []); console.log(`Tout passe : ${QUESTIONS.length} questions, ${Object.keys(SAVOIRS).length} savoirs, 4 niveaux, élève et enseignant.`);
 })().catch(e => { console.error(e); process.exit(1); });
