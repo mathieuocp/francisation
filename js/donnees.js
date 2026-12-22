@@ -18,6 +18,7 @@ const D = (() => {
       db.v = 3; db.validees = (db.validees || []).filter(id => !reecrites.includes(id)); sauver();
     }
     db.masques ||= []; /* savoirs retirés de l'accueil : « groupe|savoir|niveau » */
+    db.exceptions ||= {}; /* choix différent du groupe pour un élève : « élève|savoir|niveau » → vu ou non */
   }
   const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -68,7 +69,7 @@ const D = (() => {
 
   return {
     jourLocal,
-    async reinitialiser() { db = demo(); db.masques = []; sauver(); },
+    async reinitialiser() { db = demo(); db.masques = []; db.exceptions = {}; sauver(); },
     async connexionEleve(code, ini, nip) {
       const g = db.groupes.find(x => x.code.toUpperCase() === code.trim().toUpperCase());
       const e = g && db.eleves.find(x => x.groupe === g.id && cle(x.ini) === cle(ini));
@@ -81,7 +82,7 @@ const D = (() => {
       e.essais = 0; sauver(); return { eleve: sansNip(e) };
     },
     async connexionEnseignant(nip) { return nip === db.enseignant.nip ? { ok: true } : { erreur: 'Vérifiez le code, puis réessayez.' }; },
-    async lire() { return copie({ groupes: db.groupes, eleves: db.eleves.map(sansNip), tentatives: db.tentatives, series: db.series, missions: db.missions, retirees: db.retirees, validees: db.validees, masques: db.masques }); },
+    async lire() { return copie({ groupes: db.groupes, eleves: db.eleves.map(sansNip), tentatives: db.tentatives, series: db.series, missions: db.missions, retirees: db.retirees, validees: db.validees, masques: db.masques, exceptions: db.exceptions }); },
     async ajouterTentative(t) { const x = { id: nid('t'), d: Date.now(), ...t }; db.tentatives.push(x); sauver(); return x.id; },
     async repriseReussie(id) { const t = db.tentatives.find(x => x.id === id); if (t) { t.ok = true; sauver(); } },
     async finSerie(s) { db.series.push({ d: Date.now(), ...s }); sauver(); },
@@ -95,7 +96,7 @@ const D = (() => {
     },
     async nouveauNip(id, nip) { Object.assign(db.eleves.find(e => e.id === id), { nip, essais: 0, bloque: 0 }); sauver(); },
     async supprimerEleve(id) {
-      db.eleves = db.eleves.filter(e => e.id !== id); db.tentatives = db.tentatives.filter(t => t.e !== id); db.series = db.series.filter(s => s.e !== id);
+      db.eleves = db.eleves.filter(e => e.id !== id); db.tentatives = db.tentatives.filter(t => t.e !== id); db.series = db.series.filter(s => s.e !== id); for (const k of Object.keys(db.exceptions)) if (k.startsWith(id + '|')) delete db.exceptions[k];
       /* Une mission qui ne visait que cet élève est retirée : une liste vide voudrait dire « tout le groupe ». */
       db.missions = db.missions.filter(m => { if (!m.eleves.includes(id)) return true; m.eleves = m.eleves.filter(x => x !== id); return m.eleves.length; });
       sauver();
@@ -108,8 +109,16 @@ const D = (() => {
     async ajouterMission(m) { db.missions.push({ id: nid('m'), d: Date.now(), ...m }); sauver(); },
     async supprimerMission(id) { db.missions = db.missions.filter(m => m.id !== id); sauver(); },
     async proposerSavoir(groupe, savoir, niveau, oui) {
-      const k = [groupe, savoir, niveau].join('|'); db.masques = db.masques.filter(x => x !== k); if (!oui) db.masques.push(k); sauver();
+      const k = [groupe, savoir, niveau].join('|'); db.masques = db.masques.filter(x => x !== k); if (!oui) db.masques.push(k);
+      /* Une exception devenue identique au choix du groupe n'en est plus une. */
+      for (const e of db.eleves) if (e.groupe === groupe) { const x = [e.id, savoir, niveau].join('|'); if (db.exceptions[x] === oui) delete db.exceptions[x]; }
+      sauver();
     },
+    async choisirPourEleve(id, savoir, niveau, oui) {
+      const k = [id, savoir, niveau].join('|'), g = db.eleves.find(e => e.id === id).groupe;
+      if (oui === !db.masques.includes([g, savoir, niveau].join('|'))) delete db.exceptions[k]; else db.exceptions[k] = oui; sauver();
+    },
+    async commeGroupe(id, niveau) { for (const k of Object.keys(db.exceptions)) { const [e, , n] = k.split('|'); if (e === id && +n === niveau) delete db.exceptions[k]; } sauver(); },
     async etatQuestion(id, etat) {
       db.retirees = db.retirees.filter(x => x !== id); db.validees = db.validees.filter(x => x !== id);
       if (etat === 'retiree') db.retirees.push(id); if (etat === 'validee') db.validees.push(id); sauver();

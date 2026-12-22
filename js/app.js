@@ -39,11 +39,11 @@
   /* Répétition espacée : dates en toutes lettres (« demain, mardi 22 décembre »). */
   const enLettres = t => new Date(t).toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ');
   const jourRdv = t => { const j = C.jour(t), a = C.jour(Date.now()); return j <= a ? 'Aujourd’hui' : j === C.plus(a, 1) ? 'Demain, ' + enLettres(t) : enLettres(t).replace(/^./, c => c.toUpperCase()); };
-  const matiere = e => ({ qs: actives().filter(q => q.n === e.niveau && propose(e.groupe, q.v, e.niveau)), ts: B.tentatives.filter(t => t.e === e.id && t.n === e.niveau) });
+  const matiere = e => ({ qs: actives().filter(q => q.n === e.niveau && voit(e, q.v)), ts: B.tentatives.filter(t => t.e === e.id && t.n === e.niveau) });
   const rdvThemes = e => { const { qs, ts } = matiere(e); return savoirsDe(e.niveau).map(v => [v, C.rendezVous(qs.filter(q => q.v === v), ts)]).filter(x => x[1]).sort((a, b) => a[1].du - b[1].du); };
   const etatRdv = r => !r ? '—' : C.jour(r.du) < C.jour(Date.now()) ? `À réviser depuis le ${date(r.du)}` : r.nb ? 'Aujourd’hui' : date(r.du);
   const echeance = m => !m.echeance ? '' : m.echeance < D.jourLocal(Date.now()) ? `À faire maintenant. Date prévue : ${enLettres(m.echeance + 'T12:00')}` : `À faire avant le ${enLettres(m.echeance + 'T12:00')}`;
-  const themesDe = e => savoirsDe(e.niveau).filter(v => propose(e.groupe, v, e.niveau) && qDe(v, e.niveau).length), nbThemes = e => themesDe(e).length, estNeuf = (e, v) => !B.tentatives.some(t => t.e === e.id && t.n === e.niveau && t.v === v);
+  const themesDe = e => savoirsDe(e.niveau).filter(v => voit(e, v) && qDe(v, e.niveau).length), nbThemes = e => themesDe(e).length, estNeuf = (e, v) => !B.tentatives.some(t => t.e === e.id && t.n === e.niveau && t.v === v);
   /* Fait aujourd'hui : plus rien à revoir, et soit toutes les parties terminées aujourd'hui, soit des questions qui étaient dues aujourd'hui. Une série arrêtée ou une seule partie ne suffit pas. */
   const auj = t => C.jour(t) === C.jour(Date.now()), seriesAuj = e => B.series.filter(s => s.e === e.id && auj(s.d));
   const revu = (e, v) => {
@@ -59,6 +59,8 @@
   };
   const quoiFaire = bt => bt ? 'Continuez ou pratiquez de nouveau.' : 'Tous les thèmes sont faits. Revenez à la prochaine date.';
   const propose = (g, v, n) => !B.masques.includes([g, v, n].join('|'));
+  /* Choix du groupe, sauf si l'enseignante a fait une exception pour cet élève. */
+  const exception = (e, v, n = e.niveau) => B.exceptions[[e.id, v, n].join('|')], voit = (e, v) => exception(e, v) ?? propose(e.groupe, v, e.niveau);
   /* Une mission reste possible s'il reste au moins une question active à ce niveau. */
   const possible = (m, n) => !m.savoir || qDe(m.savoir, n).some(q => !m.points.length || m.points.includes(q.s));
   const FAMILLE = { alpha: 4, fprof: 2, fnat: 2, quoi: 3, hda: 4, moitoi: 3, et: 4, ordre: 4, imp: 1, etre: 1, mod: 1, futur: 1, pc: 1, impf: 1, def: 2, indef: 2, poss: 2, dem: 2, part: 2, contr: 2, cod: 3, ci: 3, lieu: 4, negp: 4, ponct: 4, comp: 4, quest: 4, inter: 4, cest: 4, nb: 2, pers: 3 }; /* couleur : verbes, déterminants, pronoms, phrase */
@@ -144,7 +146,7 @@
 
     /* Un thème ou une mission : où j'en suis, quoi retenir, tout faire, puis (en bas) une seule partie au choix. */
     bloc: () => {
-      const e = moi(), v = S.bloc, sv = SAVOIRS[v], m = B.missions.find(x => x.id === S.mi), dans = s => !m?.points.length || m.points.includes(s), ts = B.tentatives.filter(t => t.e === e.id && t.v === v && t.n === e.niveau && dans(t.s)), qs = qDe(v, e.niveau).filter(q => dans(q.s)), fait = m && B.series.some(s => s.e === e.id && s.m === m.id), nb = C.serie(qs, ts, { niveau: e.niveau, nb: m ? m.nb : 10 }).length, p = C.progres(qs, ts), rdv = propose(e.groupe, v, e.niveau) && C.rendezVous(qs, ts), pts = pointsDe(v, e.niveau).filter(s => qs.some(q => q.s === s)), termine = m ? fait : revu(e, v), apres = termine ? suite1(e, v) : '';
+      const e = moi(), v = S.bloc, sv = SAVOIRS[v], m = B.missions.find(x => x.id === S.mi), dans = s => !m?.points.length || m.points.includes(s), ts = B.tentatives.filter(t => t.e === e.id && t.v === v && t.n === e.niveau && dans(t.s)), qs = qDe(v, e.niveau).filter(q => dans(q.s)), fait = m && B.series.some(s => s.e === e.id && s.m === m.id), nb = C.serie(qs, ts, { niveau: e.niveau, nb: m ? m.nb : 10 }).length, p = C.progres(qs, ts), rdv = voit(e, v) && C.rendezVous(qs, ts), pts = pointsDe(v, e.niveau).filter(s => qs.some(q => q.s === s)), termine = m ? fait : revu(e, v), apres = termine ? suite1(e, v) : '';
       return `<div class="serie"><p>${m ? `<button data-a="accueil">${ic('maison')}Accueil</button>` : `<button data-a="niveau">${ic('retour')}Tous les thèmes</button>`}</p><div class="tete"><h1>${m ? tuile('mission', 2) + 'Mission : ' + esc(m.titre) : tuileSavoir(v) + sv.nom}</h1><span class="niveau">Niveau ${e.niveau}</span></div>${m && !fait && (m.msg || m.echeance) ? `<p>${esc(m.msg)} ${m.echeance ? echeance(m) + '.' : ''}</p>` : ''}
       ${barreProg('Ma progression', p, 0, rdv ? `<p class="prochain">${ic('agenda')}<span>Dernière fois : ${enLettres(rdv.der)}<br><b>${rdv.nb ? 'À réviser aujourd’hui' : `Prochaine fois : ${enLettres(rdv.du)}`}</b></span></p>` : '')}
       <section class="carte"><h2>${tuile('exemple', 4)}À retenir</h2><p>Lisez d’abord.</p><ul class="retenir">${sv.n[e.niveau].r.map(r => `<li>${gras(r)}</li>`).join('')}</ul></section>
@@ -253,7 +255,7 @@
       const g = S.pg ||= F.groupe || B.groupes[0].id, n = S.pn || 1, faits = savoirsDe(n), reste = A_CREER[n], tot = x => [1, 2, 3, 4].reduce((s, k) => s + x(k), 0);
       return `<div class="carte"><div class="champs"><label>Niveau<select id="p-niv" data-c="pn">${optNiv(n)}</select></label><label>Groupe<select id="p-groupe" data-c="pg">${optGroupes(g)}</select></label></div>
       <p class="doux" style="margin:12px 0 0">Niveaux 1 à 4 : ${tot(k => savoirsDe(k).length)} savoirs avec exercices, ${tot(k => A_CREER[k].length)} à créer.</p></div>
-      <section class="carte"><h2>Avec exercices (${faits.length})${aide('programme')}</h2><p class="doux">Cochez les savoirs que ce groupe voit.</p><ul class="liste">${faits.map(v => `<li class="prog"><label><input type="checkbox" id="pv-${v}" data-c="propose" data-v="${v}" ${propose(g, v, n) ? 'checked' : ''}>${tuileSavoir(v)}<span><b>${SAVOIRS[v].nom}</b><br><span class="doux">${SAVOIRS[v].n[n].ex || SAVOIRS[v].ex} Programme, p. ${[...new Set(Object.values(SAVOIRS[v].n[n].p).flat())].sort((a, b) => a - b).join(', ')}</span></span></label>
+      <section class="carte"><h2>Avec exercices (${faits.length})${aide('programme')}</h2><p class="doux">Cochez les savoirs que ce groupe voit.</p><ul class="liste">${faits.map(v => `<li class="prog"><label><input type="checkbox" id="pv-${v}" data-c="propose" data-v="${v}" ${propose(g, v, n) ? 'checked' : ''}>${tuileSavoir(v)}<span><b>${SAVOIRS[v].nom}</b><br><span class="doux">${SAVOIRS[v].n[n].ex || SAVOIRS[v].ex} Programme, p. ${[...new Set(Object.values(SAVOIRS[v].n[n].p).flat())].sort((a, b) => a - b).join(', ')}</span>${[[true, 'Ajouté'], [false, 'Retiré']].map(([x, mot]) => { const d = B.eleves.filter(e => e.groupe === g && e.niveau === n && exception(e, v) === x); return d.length ? `<br><span class="differe">${ic(x ? 'ok' : 'arreter')} ${mot} pour ${d.map(e => esc(e.ini)).join(', ')}</span>` : ''; }).join('')}</span></label>
         <button data-a="questions" data-v="${v}">${ic('banque')}Voir les ${QUESTIONS.filter(q => q.v === v && q.n === n).length} questions</button></li>`).join('')}</ul></section>
       <section class="carte"><h2>À créer (${reste.length})${aide('creer')}</h2>${reste.length ? '' : `<p>Tous les savoirs du niveau ${n} ont des exercices.</p>`}<ul class="liste">${reste.map(([nom, ex, p, limite]) => `<li><b>${nom}</b><br><span class="doux">${ex} Programme, p. ${p}${limite ? `<br>Limite : ${limite}.` : ''}</span></li>`).join('')}</ul></section>`;
     }, 'programme', 3],
@@ -277,6 +279,12 @@
       <section class="carte"><h2>Démonstration</h2>${S.sup === 'raz' ? `<span class="rang">Effacer tous les essais?<button data-a="raz">${ic('supprimer')}Effacer les essais</button><button data-a="supNon">${ic('arreter')}Annuler</button></span>` : `<button data-a="sup" data-v="raz">${ic('revoir')}Remettre les données de départ</button>`}</section>`, 'groupes', 1]
   };
 
+  function choixSavoirs(e) {
+    const l = savoirsDe(e.niveau), nb = l.filter(v => exception(e, v) !== undefined).length;
+    return `<section class="carte"><h2>Savoirs que ${esc(e.ini)} voit${aide('choix')}</h2><p>${nb ? `${nb} savoir${nb > 1 ? 's' : ''} différent${nb > 1 ? 's' : ''} du groupe.` : 'Les mêmes que le groupe.'}</p>
+      <div class="rang"><button id="choisir-savoirs" data-a="choisirSavoirs" aria-expanded="${!!S.choix}">${ic(S.choix ? 'arreter' : 'tout')}${S.choix ? 'Fermer la liste' : 'Choisir les savoirs'}</button>${nb ? `<button data-a="commeGroupe" data-v="${e.id}">${ic('retour')}Revenir aux choix du groupe</button>` : ''}</div>
+      ${S.choix ? `<ul class="liste" style="margin-top:14px">${l.map(v => `<li class="prog"><label><input type="checkbox" id="ve-${v}" data-c="voitEleve" data-v="${v}" ${voit(e, v) ? 'checked' : ''}>${tuileSavoir(v)}<span><b>${SAVOIRS[v].nom}</b>${exception(e, v) === undefined ? '' : `<br><span class="differe">${ic(voit(e, v) ? 'ok' : 'arreter')} ${voit(e, v) ? 'Ajouté' : 'Retiré'} pour ${esc(e.ini)}</span>`}</span></label></li>`).join('')}</ul>` : ''}</section>`;
+  }
   function fiche(e) {
     const tous = B.tentatives.filter(t => t.e === e.id), ts = tous.filter(t => t.n === e.niveau), st = C.stat(ts), er = C.erreurs(ts), rdvs = rdvThemes(e);
     const cartes = ts.filter(t => t.auto), passes = [1, 2, 3, 4].filter(n => n !== e.niveau && tous.some(t => t.n === n));
@@ -284,6 +292,7 @@
     return `<p><button data-a="fermer">${ic('retour')}Tous les élèves</button></p>
     <section class="carte"><div class="tete"><h2 style="margin:0;font-size:26px">${esc(e.ini)}</h2><label>Niveau<select id="n-${e.id}" data-c="niv" data-v="${e.id}">${optNiv(e.niveau)}</select></label></div>
     <div class="kpi" style="margin:0">${[[st.nb, 'exercices faits'], [P(st.ok), 'réussite'], [P(st.ok1), 'réussis du premier coup'], [st.dur === null ? '—' : st.dur + ' s', 'temps moyen par question']].map(([a, b]) => `<div><b>${a}</b>${b}</div>`).join('')}</div></section>
+    ${choixSavoirs(e)}
     <section class="carte"><h2>Savoirs du niveau ${e.niveau}${aide('fiche')}</h2>${lignesSavoirs(e.niveau, ts)}<p style="margin:14px 0 0"><button class="p" data-a="cibler" data-v="${e.id}">${ic('mission')}Créer une mission pour ${esc(e.ini)}</button></p></section>
     <section class="carte"><h2>Dates de révision${aide('revision')}</h2>${rdvs.length ? `<div class="defile"><table><thead><tr><th>Savoir<th>Dernière fois<th>Prochaine révision</tr></thead><tbody>${rdvs.map(([v, r]) => `<tr><td>${SAVOIRS[v].nom}<td>${date(r.der)}<td>${etatRdv(r)}</tr>`).join('')}</tbody></table></div>` : '<p>Aucun exercice fait à ce niveau.</p>'}</section>
     <section class="carte"><h2>Erreurs fréquentes${aide('erreurs')}</h2>${er.length ? `<ul class="liste">${er.map(x => `<li><b>${ERREURS[x.code].nom}</b> : ${x.nb} fois<br><span class="doux">${ERREURS[x.code].regle}</span></li>`).join('')}</ul>` : '<p>Aucune erreur reconnue.</p>'}</section>
@@ -351,7 +360,7 @@
     verso: () => { S.serie.verso = true; dessiner(true); }, exemple: () => { S.serie.exemple = true; dessiner(true); },
     auto: async v => { const s = S.serie, q = s.file[s.k]; if (s.fini) return; await ecrire.tentative({ e: S.eleve, q: q.id, n: q.n, v: q.v, s: q.s, dur: duree(), auto: v }); suite(); },
     ecouter: () => { const s = S.serie, q = s.file[s.k]; dire(q.t === 'carte' ? !s.verso ? q.q : s.exemple ? q.b : q.a : q.o ? [q.q, ...(q.t === 'assoc' ? [...s.g.map(i => q.p[i][0]), ...s.dr.map(i => q.p[i][1])] : s.opts)].filter(Boolean).join(' ') : s.rep && q.q.includes('___') && !q.r ? q.q.replace(q.b.endsWith('’') ? '___ ' : '___', q.b) : q.q); },
-    onglet: v => aller({ onglet: v, fiche: null, point: null, avis: null, nip: null, sup: null, mission: null }), fiche: v => aller({ onglet: 'eleves', fiche: v }), fermer: () => aller({ fiche: null }),
+    onglet: v => aller({ onglet: v, fiche: null, point: null, avis: null, nip: null, sup: null, mission: null }), fiche: v => aller({ onglet: 'eleves', fiche: v, choix: false }), choisirSavoirs: () => { S.choix = !S.choix; return dessiner(true); }, commeGroupe: async id => { await D.commeGroupe(id, B.eleves.find(e => e.id === id).niveau); annoncer('Choix du groupe'); await dessiner(true); $('#choisir-savoirs')?.focus(); }, fermer: () => aller({ fiche: null }),
     point: async v => { S.point = S.point === v ? null : v; await dessiner(true); $('#detail')?.scrollIntoView({ block: 'nearest' }); },
     questions: v => aller({ onglet: 'banque', bn: S.pn || 1, bv: v }),
     details: v => { F.savoir = v; S.point = null; dessiner(); },
@@ -372,6 +381,7 @@
   const changements = {
     groupe: v => { F.groupe = v; dessiner(true); }, niveau: v => { F.niveau = v; if (v && F.savoir && !SAVOIRS[F.savoir].n[v]) F.savoir = ''; dessiner(true); }, savoir: v => { F.savoir = v; S.point = null; dessiner(true); },
     pn: v => { S.pn = +v; dessiner(true); }, pg: v => { S.pg = v; dessiner(true); }, propose: async (_, v, el) => { await D.proposerSavoir(S.pg, v, S.pn || 1, el.checked); dessiner(true); },
+    voitEleve: async (_, v, el) => { const e = B.eleves.find(x => x.id === S.fiche); await D.choisirPourEleve(e.id, v, e.niveau, el.checked); dessiner(true); },
     bv: v => { S.bv = v; dessiner(); }, msavoir: v => { memMission(); const M = S.mission; if (M.titre === SAVOIRS[M.savoir].nom) M.titre = SAVOIRS[v].nom; M.savoir = v; M.points = []; M.eleves = M.eleves.filter(i => SAVOIRS[v].n[B.eleves.find(e => e.id === i).niveau]); dessiner(true); }, jours: v => { F.jours = v; dessiner(true); },
     niv: async (v, id) => { await D.changerNiveau(id, +v); annoncer('Niveau changé'); dessiner(true); }, bn: v => { S.bn = +v; dessiner(); },
     etat: async (v, id) => { await D.etatQuestion(id, v); dessiner(true); }, mgroupe: v => { memMission(); S.mission.groupe = v; S.mission.eleves = []; dessiner(true); }

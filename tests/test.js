@@ -128,6 +128,15 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
   })();
   /* Imprimé : toujours sur fond blanc, même en thème sombre. */
   const papier = (async () => { const p = await nouvelle({ colorScheme: 'dark' }), fond = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--fond').trim()); assert.equal(await fond(), '#12171f'); await p.emulateMedia({ media: 'print', colorScheme: 'dark' }); assert.equal(await fond(), '#fff'); })();
+  /* Savoirs d'un seul élève : retirer, ajouter malgré le groupe, revenir au groupe ; les autres élèves ne changent pas. */
+  const parEleve = (async () => {
+    const p = await nouvelle({ viewport: { width: 1280, height: 900 } }), themes = async (ini) => { await p.click('text=Quitter'); await p.fill('#c-ini', ini); await p.fill('#c-nip', '1234'); await p.click('[data-f=eleve] button'); await p.waitForSelector('.afaire'); await p.click('[data-a=niveau]'); await p.waitForSelector('.themes'); const l = await p.$$eval('.themes button', b => b.map(x => x.dataset.v)); await p.click('[data-a=accueil]'); await p.click('text=Quitter'); await p.click('[data-a=essaiProf]'); await p.waitForSelector('nav'); return l; };
+    const ouvrir = async () => { await p.click('nav [data-v=eleves]'); await p.click('[data-a=fiche][data-v=e0]'); await p.click('#choisir-savoirs'); await p.waitForSelector('#ve-nb'); };
+    await p.click('[data-a=essaiProf]'); await p.click('nav [data-v=programme]'); await p.uncheck('#pv-cest'); await ouvrir(); assert(!await p.isChecked('#ve-cest'), 'suit le groupe'); await p.uncheck('#ve-nb'); await p.waitForSelector('text=Retiré pour AB1'); await p.check('#ve-cest'); await p.waitForSelector('text=Ajouté pour AB1'); await p.waitForSelector('text=2 savoirs différents du groupe.'); await large(p, 'choix-eleve'); await p.setViewportSize({ width: 390, height: 844 }); await large(p, 'choix-eleve-tel'); await p.setViewportSize({ width: 1280, height: 900 });
+    let l = await themes('AB1'); assert(!l.includes('nb') && l.includes('cest')); l = await themes('LM1'); assert(l.includes('nb') && !l.includes('cest'), 'autre élève inchangé');
+    await p.click('nav [data-v=programme]'); await p.waitForSelector('text=Retiré pour AB1'); await large(p, 'choix-programme'); await p.uncheck('#pv-nb'); await p.waitForSelector('text=Retiré pour AB1', { state: 'detached' }); await p.check('#pv-nb'); assert.equal(await p.locator('text=Retiré pour AB1').count(), 0, 'exception devenue identique au groupe');
+    await ouvrir(); await p.click('[data-a=commeGroupe]'); await p.waitForSelector('text=Les mêmes que le groupe.'); l = await themes('AB1'); assert(l.includes('nb') && !l.includes('cest'));
+  })();
   /* Pratique du jour : une seule partie ou une série arrêtée ne grise pas le thème ; toutes les parties, oui ; tous les thèmes faits : revenir plus tard. */
   const jourFait = (async () => {
     const p = await nouvelle({ viewport: { width: 390, height: 844 } }); await p.evaluate(async () => { for (const m of (await D.lire()).missions) await D.supprimerMission(m.id); await D.ajouterEleve('g1', 'ZZ', 1, '4321'); });
@@ -207,7 +216,7 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
     /* L'enseignante voit la même date, puis le retard. */
     await le('12', '10'); await p.reload(); await p.click('[data-a=essaiProf]'); await p.click('nav [data-v=eleves]'); const l = p.locator('#t-eleves tr', { hasText: 'ZZ1' }); assert.match(await l.textContent(), /À réviser depuis le 8 janv/); await p.selectOption('#f-savoir', 'nb'); assert.doesNotMatch(await p.locator('#t-eleves tr', { hasText: 'ZZ1' }).textContent(), /depuis/, 'date du savoir choisi'); await p.selectOption('#f-savoir', ''); await l.locator('[data-a=fiche]').click(); await p.waitForSelector('text=Dates de révision'); await large(p, 'rdv-fiche');
   })();
-  await Promise.all([...eleves, ...profs, corriges, ecoute, papier, jourFait, espace, ...apropos]);
+  await Promise.all([...eleves, ...profs, corriges, ecoute, papier, jourFait, parEleve, espace, ...apropos]);
   assert.deepEqual(faits.sort(), Object.keys(SAVOIRS).flatMap(v => Object.keys(SAVOIRS[v].n).map(n => v + n)).sort(), 'tous les thèmes essayés');
   await nav.close(); assert.deepEqual(errs, []); console.log(`Tout passe : ${QUESTIONS.length} questions, ${Object.keys(SAVOIRS).length} savoirs, 4 niveaux, élève et enseignant.`);
 })().catch(e => { console.error(e); process.exit(1); });
