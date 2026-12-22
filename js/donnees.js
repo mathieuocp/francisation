@@ -18,7 +18,7 @@ const D = (() => {
       db.v = 3; db.validees = (db.validees || []).filter(id => !reecrites.includes(id)); sauver();
     }
     db.masques ||= []; /* savoirs retirés de l'accueil : « groupe|savoir|niveau » */
-    db.exceptions ||= {}; /* choix différent du groupe pour un élève : « élève|savoir|niveau » → vu ou non */
+    db.exceptions ||= {}; /* choix fait pour un seul élève, gardé même si le groupe change : « élève|savoir|niveau » → vu ou non */
   }
   const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -110,12 +110,10 @@ const D = (() => {
     async supprimerMission(id) { db.missions = db.missions.filter(m => m.id !== id); sauver(); },
     async proposerSavoir(groupe, savoir, niveau, oui) {
       const k = [groupe, savoir, niveau].join('|'); db.masques = db.masques.filter(x => x !== k); if (!oui) db.masques.push(k);
-      /* Une exception devenue identique au choix du groupe n'en est plus une. */
-      for (const e of db.eleves) if (e.groupe === groupe) { const x = [e.id, savoir, niveau].join('|'); if (db.exceptions[x] === oui) delete db.exceptions[x]; }
       sauver();
     },
     async choisirPourEleve(id, savoir, niveau, oui) {
-      const k = [id, savoir, niveau].join('|'), g = db.eleves.find(e => e.id === id).groupe;
+      const k = [id, savoir, niveau].join('|'), g = db.eleves.find(e => e.id === id)?.groupe; if (!g) return; /* élève supprimé dans un autre onglet */
       if (oui === !db.masques.includes([g, savoir, niveau].join('|'))) delete db.exceptions[k]; else db.exceptions[k] = oui; sauver();
     },
     async commeGroupe(id, niveau) { for (const k of Object.keys(db.exceptions)) { const [e, , n] = k.split('|'); if (e === id && +n === niveau) delete db.exceptions[k]; } sauver(); },

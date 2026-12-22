@@ -147,3 +147,5 @@ dialog>.tete{align-items:center;flex-wrap:nowrap}#apropos h1{font-size:24px;line
 .progres .plus{grid-column:1/-1;margin:0;color:var(--acc)}.progres .plus .ic{margin-right:8px}.score+p+.progres{margin-top:18px}@media(max-width:520px){.progres{grid-template-columns:1fr}}
 .liste+.rdv{margin-top:18px}
 .differe{color:var(--acc);font-size:15px;font-weight:600}
+.tous{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:10px;background:var(--creux);font-weight:400;font-size:16px;cursor:pointer}.tous input{flex:none;margin-top:3px}
+.differe.non{color:var(--doux)}.choix-savoirs .prog label{align-items:center}.choix-savoirs .prog input{margin-top:0}.tous+.liste{margin-top:8px}

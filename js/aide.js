@@ -8,13 +8,13 @@ const AIDE = {
   lexique: ['Lexique', 'La plateforme emploie toujours le même mot pour la même chose. Ouvrez la liste au besoin.'],
   mission: ['Nouvelle mission', 'Une mission est une série de questions que vous envoyez aux élèves. Elle apparaît à leur accueil. L’élève peut faire toute la mission, ou pratiquer une seule partie. Chacun reçoit les questions de son niveau. La série est plus courte s’il y a moins de questions. Seuls les élèves qui ont ce savoir au programme sont proposés.'],
   envoyees: ['Missions envoyées', 'Le signe ✓ indique que l’élève a terminé. Le chiffre donne ses bonnes réponses du premier coup. Un élève disparaît de la liste si la mission ne convient plus à son niveau.'],
-  programme: ['Savoirs avec exercices', 'Une case cochée : le groupe voit ce savoir dans la liste des thèmes. Une case vide : il ne le voit pas, mais vous pouvez encore l’utiliser dans une mission. Pour un seul élève, ouvrez sa fiche dans l’onglet Élèves.'],
+  programme: ['Savoirs avec exercices', 'La case du haut choisit ou retire tous les savoirs du niveau. Une case cochée : le groupe voit ce savoir dans la liste des thèmes. Une case vide : il ne le voit pas, mais vous pouvez encore l’utiliser dans une mission. Pour un seul élève, ouvrez sa fiche dans l’onglet Élèves.'],
   creer: ['Savoirs à créer', 'Ces savoirs sont dans le programme, mais ils n’ont pas encore d’exercices. Les élèves ne les voient pas.'],
   banque: ['Vérifier les questions', 'Vérifiez trois choses : une seule bonne réponse, des mots du niveau, une situation réaliste. Choisissez ensuite « Approuvée » ou « Retirée ». Une question à vérifier reste visible pour les élèves. Une question retirée ne l’est plus.'],
   ajout: ['Ajouter un élève', 'Choisissez un code à 4 chiffres et donnez-le à l’élève. Un numéro s’ajoute aux initiales : ML1, ML2. Donnez aussi ce numéro et le code du groupe.'],
   groupe: ['Créer un groupe', 'Les élèves écrivent le code du groupe pour se connecter. Choisissez un code court, par exemple FRAN-2.'],
   fiche: ['Savoirs de l’élève', 'Ouvrez un savoir pour voir ses points. « Réussi » : 80 % ou plus du premier coup, avec au moins 3 réponses.'],
-  choix: ['Savoirs de cet élève', 'L’élève voit les savoirs choisis pour son groupe dans l’onglet Programme. Ici, cochez ou décochez un savoir pour cet élève seulement. Ses résultats sont conservés. Le choix vaut pour son niveau actuel.'],
+  choix: ['Savoirs de cet élève', 'L’élève voit les savoirs choisis pour son groupe dans l’onglet Programme. Ici, cochez ou décochez un savoir pour cet élève seulement. Ce choix reste même si vous changez ceux du groupe. Ses résultats sont conservés. Une mission sur un savoir retiré reste possible. Le choix vaut pour son niveau actuel.'],
   revision: ['Dates de révision', 'Une question réussie revient après 1 jour, puis 3, 7, 14, 30 et 60 jours. Une question ratée revient le lendemain. Une réussite avant la date prévue ne change pas la date. Le savoir porte la date de sa première question à revoir. L’élève voit cette date à la fin de chaque série. Un thème terminé est gris pour la journée. L’élève peut encore le pratiquer. Sa progression compte les questions réussies du premier coup au moins une fois, sans les cartes. Elle ne recule jamais : une erreur revient plutôt dans « À réviser ».']
 };
 /* Lexique du projet, source unique : [groupe, [[mot, sens, exemple]]]. Employer ces mots partout, à l'écran comme dans les échanges. */
@@ -65,6 +65,7 @@ const ETAPES = [
 /* Modifications du projet, la plus récente en premier : [version, date, texte]. La première donne la version et la date affichées ; l'écran montre les 10 premières. */
 const MODIFS = [
   ['0.87', '2026-12-22', 'Fiche de l’élève : choisir les savoirs que cet élève voit, différents de ceux du groupe au besoin.'],
+  ['0.87', '2026-12-22', 'Programme : une case en haut pour choisir ou retirer tous les savoirs du niveau.'],
   ['0.77', '2026-12-22', 'Élève : progression à l’accueil et à la fin de chaque série : questions réussies sur le total, avec ce que la série vient d’ajouter.'],
   ['0.67', '2026-12-22', 'Page « À propos » : raison d’être formulée de manière positive. Accueil de l’élève : même ton.'],
   ['0.66', '2026-12-22', 'Élève : un thème terminé devient gris avec « Révisé aujourd’hui ». L’élève passe au thème suivant ou pratique de nouveau.'],
