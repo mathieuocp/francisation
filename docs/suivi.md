@@ -4,6 +4,7 @@ Mis à jour le 22 décembre 2026.
 
 ## Versions
 
+- **0.55** (22 décembre 2026) : page « Guide » en bas de chaque écran : quatre étapes pour l'élève, une phrase par onglet pour l'enseignante, imprimable.
 - **0.45** (22 décembre 2026) : niveau 1 complet (sauf la phonétique), huit savoirs et 68 questions (alphabet et chiffres ; féminin des professions ; féminin des nationalités ; quoi, qu'est-ce que ; heure, date, abréviations ; moi, toi ; et ; ordre des mots) ; lexique du projet ; « Points difficiles » : un savoir par ligne.
 - **0.35** (22 décembre 2026) : associations : la réponse n'est jamais en face de son mot (signalé par le propriétaire sur iPhone, Safari).
 - **0.34** (21 décembre 2026) : répétition espacée : date de retour de chaque question, « À réviser aujourd'hui », « Mes dates », prochaine date à la fin de chaque série, retards visibles pour l'enseignante ; page « À propos » ; accueil de l'élève en cartes numérotées, thèmes et parties à l'intérieur, consigne courte dans chaque section.
@@ -51,6 +52,7 @@ Mis à jour le 22 décembre 2026.
 - Le programme de 2015 est au dépôt et se consulte à chaque demande qui touche le contenu.
 - Rôles exigés : coordonnateur, programmeur, illustrateur, testeur, réviseur linguistique et pédagogique (voir `CLAUDE.md`).
 
+- Page « Guide » (`GUIDE` dans `js/aide.js`) : courte, sans visite animée. À mettre à jour quand un onglet ou le trajet de l'élève change.
 - Page « À propos » (`js/apropos.js`) : raison d'être, programme et version, principes, vérification humaine, usage de l'IA et limites, références. À tenir à jour quand une règle, une source ou un mécanisme change. Ne jamais y dire qu'une question est vérifiée si elle ne l'est pas.
 
 ## Choix de Claude, à confirmer au besoin

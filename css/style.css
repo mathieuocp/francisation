@@ -1,7 +1,7 @@
 :root{color-scheme:light;--fond:#fff;--creux:#f3f6f6;--encre:#1c2340;--doux:#566077;--trait:#dce2e6;--acc:#0f766e;--acc-encre:#fff;--acc-pale:#e0f2ef;--mal:#b3400e;--mal-pale:#fdebdf;--k1:#2456b8;--k2:#8a3ab9;--k3:#b8256e;--k4:#8a5a00;
 --h1:#f3a877;--h2:#fbdcc6;--h3:#d3ebe7;--h4:#7cc7bd;--h-encre:#1c2340;--ombre:0 1px 3px #1c23401f}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--fond:#12171f;--creux:#1b222d;--encre:#edf1f5;--doux:#a9b4c2;--trait:#313b49;--acc:#5cc9bb;--acc-encre:#0b1f1c;--acc-pale:#173a37;--mal:#ff9f6b;--mal-pale:#452616;--k1:#8db4ff;--k2:#d3a1f5;--k3:#ff94c2;--k4:#f0c04f;--h1:#a4501f;--h2:#5f3a25;--h3:#22504b;--h4:#1b7f74;--h-encre:#fff;--ombre:none}}
-:root[data-theme=dark]{color-scheme:dark;--fond:#12171f;--creux:#1b222d;--encre:#edf1f5;--doux:#a9b4c2;--trait:#313b49;--acc:#5cc9bb;--acc-encre:#0b1f1c;--acc-pale:#173a37;--mal:#ff9f6b;--mal-pale:#452616;--k1:#8db4ff;--k2:#d3a1f5;--k3:#ff94c2;--k4:#f0c04f;--h1:#a4501f;--h2:#5f3a25;--h3:#22504b;--h4:#1b7f74;--h-encre:#fff;--ombre:none}
+@media screen and (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--fond:#12171f;--creux:#1b222d;--encre:#edf1f5;--doux:#a9b4c2;--trait:#313b49;--acc:#5cc9bb;--acc-encre:#0b1f1c;--acc-pale:#173a37;--mal:#ff9f6b;--mal-pale:#452616;--k1:#8db4ff;--k2:#d3a1f5;--k3:#ff94c2;--k4:#f0c04f;--h1:#a4501f;--h2:#5f3a25;--h3:#22504b;--h4:#1b7f74;--h-encre:#fff;--ombre:none}}
+@media screen{:root[data-theme=dark]{color-scheme:dark;--fond:#12171f;--creux:#1b222d;--encre:#edf1f5;--doux:#a9b4c2;--trait:#313b49;--acc:#5cc9bb;--acc-encre:#0b1f1c;--acc-pale:#173a37;--mal:#ff9f6b;--mal-pale:#452616;--k1:#8db4ff;--k2:#d3a1f5;--k3:#ff94c2;--k4:#f0c04f;--h1:#a4501f;--h2:#5f3a25;--h3:#22504b;--h4:#1b7f74;--h-encre:#fff;--ombre:none}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--fond);color:var(--encre);font:17px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
@@ -134,3 +134,9 @@ dialog{overscroll-behavior:contain;padding-top:0}dialog>.tete{position:sticky;to
 @media(max-width:520px){.lexique dl div{grid-template-columns:1fr}}
 .lexique summary::after{content:"▾";margin-left:8px}.lexique[open] summary::after{content:"▴"}
 .enonce.dessin{font-size:72px;line-height:1.2}
+/* Guide */
+dialog>.tete{align-items:center;flex-wrap:nowrap}#apropos h1{font-size:24px;line-height:1.25;overflow-wrap:normal}#apropos h2>.tuile{margin-right:16px}
+#maj .lien+.lien{margin-left:24px}#maj .lien .ic{margin-right:6px}
+.pas{list-style:none;margin:0;padding:0!important}.pas li{display:grid;grid-template-columns:28px 44px 1fr;gap:16px;align-items:center;padding:12px 0;margin:0!important;border-bottom:1px solid var(--trait);font-size:18px}.pas b{font-size:20px}.pas.sans li{grid-template-columns:44px 1fr;padding:8px 0;font-size:16px}.pas.sans b{font-size:17px}.pas .tuile{margin:0}.pas+p{margin-top:12px}.pas:last-child li:last-child{border:0}
+@media(max-width:520px){.pas li{grid-template-columns:18px 44px 1fr;gap:10px}#apropos .carte:has(.pas){padding:14px 12px}}
+@media print{body:has(#apropos[open]){overflow:visible}body:has(#apropos[open])>:not(#apropos){display:none!important}#apropos[open]{position:static;width:100%;max-width:none;max-height:none;overflow:visible;border:0;padding:0;margin:0}#apropos .tete{position:static;margin:0;padding:0 0 8px}#apropos button{display:none}#apropos .carte{box-shadow:none;break-inside:avoid;padding:10px 14px;margin-bottom:10px}}

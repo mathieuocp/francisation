@@ -35,6 +35,24 @@ const LEXIQUE = [
     ['Programme', 'Les savoirs que votre groupe voit.'],
     ['Banque', 'Toutes les questions, à approuver ou à retirer.']]]
 ];
+/* Page « Guide » : le trajet de l'élève [icône, couleur, titre, phrase], puis une phrase par onglet de l'espace enseignant. À tenir à jour avec l'écran. */
+const GUIDE = {
+  eleve: [
+    ['code', 1, 'Entrez', 'Écrivez votre groupe, vos initiales et votre code.'],
+    ['nouveau', 2, 'Choisissez', 'À l’accueil, commencez par la carte numéro 1.'],
+    ['choix', 3, 'Répondez', 'Lisez la question. Choisissez, associez, écrivez ou parlez.'],
+    ['agenda', 4, 'Revenez', 'Regardez « Mes dates » à l’accueil. Revenez à la date écrite.']
+  ],
+  prof: {
+    accueil: 'Commencez ici. Suivez les cinq étapes. Le lexique est en bas.',
+    eleves: 'Voyez les résultats et la prochaine révision. Choisissez un élève pour ouvrir sa fiche.',
+    points: 'Voyez les savoirs à travailler et les erreurs fréquentes.',
+    missions: 'Envoyez une série de questions à un groupe ou à des élèves.',
+    programme: 'Cochez les savoirs que votre groupe voit.',
+    banque: 'Lisez les questions. Approuvez-les ou retirez-les.',
+    groupes: 'Créez un groupe. Ajoutez un élève et donnez-lui un code.'
+  }
+};
 /* Première visite : [icône, couleur, titre, phrase, bouton, onglet]. Sans onglet : essai par niveau. */
 const ETAPES = [
   ['essai', 1, 'Essayez comme un élève', 'Choisissez un niveau. Vos réponses ne sont pas enregistrées.'],
@@ -45,6 +63,7 @@ const ETAPES = [
 ];
 /* Modifications du projet, la plus récente en premier : [version, date, texte]. La première donne la version et la date affichées ; l'écran montre les 10 premières. */
 const MODIFS = [
+  ['0.55', '2026-12-22', 'Page « Guide », en bas de chaque écran : le trajet de l’élève en quatre étapes et le rôle de chaque onglet. Elle peut s’imprimer.'],
   ['0.45', '2026-12-22', 'Niveau 1 : huit nouveaux savoirs, dont l’alphabet, l’heure et la date, les professions et les nationalités.'],
   ['0.45', '2026-12-22', 'Lexique, en bas de l’accueil enseignant : le sens de chaque mot de la plateforme.'],
   ['0.45', '2026-12-22', 'Points difficiles : un savoir par ligne, un élève par colonne. Le nom du savoir reste visible quand le tableau défile.'],

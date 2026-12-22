@@ -125,6 +125,8 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
     const p2 = await nouvelle({ viewport: { width: 390, height: 844 } }); await p2.evaluate(async () => { for (let i = 0; i < 12; i++) await D.ajouterEleve('g1', 'ZZ', 1, '1234'); });
     await p2.click('[data-a=essaiProf]'); await p2.click('nav [data-v=points]'); await p2.waitForSelector('.chaleur'); await p2.evaluate(() => { document.querySelector('.defile').scrollLeft = 200; }); await p2.evaluate(() => document.querySelector('[data-v="1:etre"]').click()); await p2.waitForSelector('#detail'); assert.equal(await p2.evaluate(() => document.querySelector('.defile').scrollLeft), 200, 'défilement gardé'); if (cap) await p2.screenshot({ path: `${cap}/chaleur-large.png` });
   })();
+  /* Imprimé : toujours sur fond blanc, même en thème sombre. */
+  const papier = (async () => { const p = await nouvelle({ colorScheme: 'dark' }), fond = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--fond').trim()); assert.equal(await fond(), '#12171f'); await p.emulateMedia({ media: 'print', colorScheme: 'dark' }); assert.equal(await fond(), '#fff'); })();
   /* Défauts trouvés par le testeur : ne doivent pas revenir. */
   const corriges = (async () => {
     const p = await nouvelle({ viewport: { width: 1280, height: 800 } }), nb = () => p.evaluate(async () => { const b = await D.lire(); return b.tentatives.length + b.series.length; }), avant = await nb();
@@ -155,6 +157,9 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
     const p = await nouvelle({ viewport: { width: w, height: 800 } }); await p.click('#voir-apropos'); await p.waitForSelector('#apropos[open]'); assert.equal(await p.evaluate(() => document.activeElement.id), 'fermer-apropos');
     assert.match(await p.textContent('.etat'), new RegExp(`0 question approuvée sur ${QUESTIONS.length}`)); assert(await p.$$eval('.apropos a', a => a.length > 5 && a.every(x => x.href.startsWith('https://') && x.rel === 'noopener'))); await large(p, 'apropos-' + nom);
     await p.click('#fermer-apropos'); await p.fill('#c-ini', 'AB1'); await p.click('#voir-apropos'); await p.keyboard.press('Escape'); assert.equal(await p.inputValue('#c-ini'), 'AB1', 'rien de perdu'); assert(!await p.isVisible('#apropos'));
+    /* Guide : les deux parties à l'entrée, une phrase par onglet pour l'enseignante, seulement ses étapes pour l'élève ; une page imprimée. */
+    const guide = async (n, pas) => { await p.click('#voir-guide'); await p.waitForSelector('#apropos[open] .pas'); assert.equal(await p.locator('.pas li').count(), pas); assert(!/undefined/.test(await p.textContent('#apropos'))); await large(p, `guide-${n}-${nom}`); if (n === 'prof' && nom === 'ordi') { const pdf = await p.pdf({ format: 'Letter', path: cap && `${cap}/guide.pdf` }); assert.equal(pdf.toString('latin1').match(/\/Type \/Page\b/g).length, 1, 'guide : une seule page'); } await p.click('#fermer-apropos'); };
+    await guide('entree', 11); await p.click('[data-a=essaiProf]'); await p.waitForSelector('nav'); assert.equal(await p.locator('nav button').count(), 7); await guide('prof', 11); await p.click('text=Quitter'); await p.click('text=Élève, niveau 1'); await p.waitForSelector('.afaire'); await guide('eleve', 4);
   });
   /* Répétition espacée, comme un vrai élève : première série, date donnée, retour le lendemain, puis trois jours plus tard. */
   const espace = (async () => {
@@ -188,7 +193,7 @@ assert.equal(/## Versions\s+- \*\*([\d.]+)\*\*/.exec(lireJs('../docs/suivi.md'))
     /* L'enseignante voit la même date, puis le retard. */
     await le('12', '10'); await p.reload(); await p.click('[data-a=essaiProf]'); await p.click('nav [data-v=eleves]'); const l = p.locator('#t-eleves tr', { hasText: 'ZZ1' }); assert.match(await l.textContent(), /À réviser depuis le 8 janv/); await p.selectOption('#f-savoir', 'nb'); assert.doesNotMatch(await p.locator('#t-eleves tr', { hasText: 'ZZ1' }).textContent(), /depuis/, 'date du savoir choisi'); await p.selectOption('#f-savoir', ''); await l.locator('[data-a=fiche]').click(); await p.waitForSelector('text=Dates de révision'); await large(p, 'rdv-fiche');
   })();
-  await Promise.all([...eleves, ...profs, corriges, ecoute, espace, ...apropos]);
+  await Promise.all([...eleves, ...profs, corriges, ecoute, papier, espace, ...apropos]);
   assert.deepEqual(faits.sort(), Object.keys(SAVOIRS).flatMap(v => Object.keys(SAVOIRS[v].n).map(n => v + n)).sort(), 'tous les thèmes essayés');
   await nav.close(); assert.deepEqual(errs, []); console.log(`Tout passe : ${QUESTIONS.length} questions, ${Object.keys(SAVOIRS).length} savoirs, 4 niveaux, élève et enseignant.`);
 })().catch(e => { console.error(e); process.exit(1); });

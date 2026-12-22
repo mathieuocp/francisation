@@ -50,15 +50,26 @@
   const fermerAide = () => { $('#bulle').hidden = true; $('.aide[aria-expanded=true]')?.setAttribute('aria-expanded', 'false'); };
   const VERSION = `<span class="version">Version ${MODIFS[0][0]}<button type="button" class="aide" data-a="modifs" aria-label="Dernières modifications">i</button></span>`;
   const jourLong = d => new Date(d + 'T12:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
-  $('#maj').innerHTML = `<button type="button" class="lien" id="voir-apropos">À propos de la plateforme</button><br>Dernière mise à jour : ${jourLong(MODIFS[0][1])}`;
+  $('#maj').innerHTML = `<button type="button" class="lien" id="voir-guide">${ic('guide')}Guide</button><button type="button" class="lien" id="voir-apropos">À propos de la plateforme</button><br>Dernière mise à jour : ${jourLong(MODIFS[0][1])}`;
   /* Fenêtre par-dessus la page : rien de ce qui est commencé ne se perd ; le chronomètre de la question s'arrête. */
   let ouvert = 0;
+  const fenetre = (titre, contenu) => {
+    const d = $('#apropos'); d.setAttribute('aria-label', titre);
+    d.innerHTML = `<div class="tete"><h1>${titre}</h1><button type="button" id="fermer-apropos">${ic('arreter')}Fermer</button></div>${contenu}`;
+    insecables(d); window.speechSynthesis?.cancel(); ouvert = Date.now(); d.showModal(); d.scrollTop = 0;
+  };
   $('#voir-apropos').addEventListener('click', () => {
     const n = { faits: [1, 2, 3, 4].reduce((s, k) => s + savoirsDe(k).length, 0), reste: Object.values(A_CREER).flat().length, ok: QUESTIONS.filter(q => B.validees.includes(q.id)).length, total: QUESTIONS.length };
-    $('#apropos').innerHTML = `<div class="tete"><h1>À propos de la plateforme</h1><button type="button" id="fermer-apropos">${ic('arreter')}Fermer</button></div>${APROPOS(n).map(([i, c, t, h]) => `<section class="carte"><h2>${tuile(i, c)}${t}</h2>${h}</section>`).join('')}`;
-    insecables($('#apropos')); window.speechSynthesis?.cancel(); ouvert = Date.now(); $('#apropos').showModal(); $('#apropos').scrollTop = 0;
+    fenetre('À propos de la plateforme', APROPOS(n).map(([i, c, t, h]) => `<section class="carte"><h2>${tuile(i, c)}${t}</h2>${h}</section>`).join(''));
   });
-  $('#apropos').addEventListener('click', e => { if (e.target.closest('#fermer-apropos') || horsCadre(e, $('#apropos'))) $('#apropos').close(); });
+  /* Guide : l'élève voit ses étapes ; l'enseignante voit ses onglets, puis les étapes de l'élève ; la page d'entrée montre les deux. */
+  $('#voir-guide').addEventListener('click', () => {
+    const ligne = ([i, c, t, d], k, num) => `<li>${num ? `<span class="no">${k + 1}</span>` : ''}${tuile(i, c)}<div><b>${t}</b><br>${d}</div></li>`, prof = S.vue === 'prof', seul = !prof && S.vue !== 'entree';
+    const eleve = `<section class="carte"><h2>${seul ? 'Quoi faire?' : `${tuile('eleve', 1)}Pour l’élève`}</h2><ol class="pas">${GUIDE.eleve.map((x, k) => ligne(x, k, true)).join('')}</ol></section>`;
+    const onglets = `<section class="carte"><h2>${tuile('enseignant', 2)}Pour l’enseignante ou l’enseignant</h2><ul class="pas sans">${Object.entries(ONGLETS).map(([k, [n, , i, c]]) => ligne([i, c, n, GUIDE.prof[k]])).join('')}</ul><p>Touchez un bouton « i » pour lire une explication.</p></section>`;
+    fenetre('Guide', seul ? eleve : `${prof ? onglets + eleve : eleve + onglets}<button type="button" id="imprimer">${ic('imprimer')}Imprimer le guide</button>`);
+  });
+  $('#apropos').addEventListener('click', e => { if (e.target.closest('#imprimer')) print(); else if (e.target.closest('#fermer-apropos') || horsCadre(e, $('#apropos'))) $('#apropos').close(); });
   $('#apropos').addEventListener('close', () => { if (S.serie) S.serie.t0 += Date.now() - ouvert; });
   $('#modifs').innerHTML = `<div class="tete"><h2>Dernières modifications</h2><button type="button" id="fermer-modifs">${ic('arreter')}Fermer</button></div><ul class="liste">${MODIFS.slice(0, 10).map(([v, d, t]) => `<li>${t}<br><span class="doux">Version ${v}, ${jourLong(d)}</span></li>`).join('')}</ul>`;
   insecables($('#modifs')); insecables($('#maj'));
