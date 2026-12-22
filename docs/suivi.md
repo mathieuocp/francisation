@@ -101,7 +101,5 @@ Demande du 21 décembre 2026, **pas essentielle maintenant**, mais à garder en 
 
 ## Questions ouvertes
 
-- Abréviations du formulaire (n°, C.P., QC, F, H, M, NAS ; programme, p. 44) : pas encore travaillées ; à ajouter si l'enseignante le souhaite.
 - Les approbations restent dans le navigateur de l'enseignante, sans date ni initiales. Pour prouver la vérification, il faudra le serveur.
-- Un « programme-cadre adapté, français langue commune » (2026, ministère de l'Immigration) est apparu dans une recherche. Vérifier avec l'enseignante s'il touche le centre.
 - La fin des règles de gestion du propriétaire (message coupé à « Ce que je… »).
